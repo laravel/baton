@@ -405,7 +405,7 @@ const fetchCaches = async (page: number): Promise<Page<Cache>> => {
 
 ### JSON
 
-A command answers in JSON whenever `--json` is passed, or whenever nobody is there to answer a question: in CI, with stdin piped, with `-n` or `--no-interaction`, or when an AI agent is running it. nib recognizes Claude Code, Cursor, Codex, Gemini, Copilot, and ten others, and honors the `AI_AGENT` variable for the rest.
+A command answers in JSON whenever `--json` is passed, or whenever nobody is there to answer a question: in CI, with stdin or stdout piped, with `-n` or `--no-interaction`, or when an AI agent is running it. nib recognizes Claude Code, Cursor, Codex, Gemini, Copilot, and ten others, and honors the `AI_AGENT` variable for the rest.
 
 JSON goes to stdout as a single compact line, never pretty-printed or colored, so it pipes cleanly into `jq`. The `--fields` option filters it, using dots to reach into nested values and array elements alike:
 

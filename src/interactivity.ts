@@ -52,6 +52,11 @@ export function isInteractive(argv: readonly string[]): boolean {
     return false
   }
 
+  // A prompt drawn into a file or a pipe waits for an answer nobody can see it asking for.
+  if (!process.stdout.isTTY) {
+    return false
+  }
+
   if (argv.includes('--json')) {
     return false
   }
