@@ -2,6 +2,7 @@ import type { Instance } from 'ink'
 import type { ReactElement } from 'react'
 import { render } from 'ink'
 import { Text } from './components/Text.js'
+import { EXIT_CODES } from './exit-codes.js'
 import { AutoComplete } from './components/AutoComplete.js'
 import type { CalloutType } from './components/Callout.js'
 import { Callout, calloutMeasure } from './components/Callout.js'
@@ -66,9 +67,6 @@ import {
  * Everything a command says to a person. One-shot blocks go through `renderToString`, so a static
  * command never mounts a reconciler.
  */
-
-/** The shell's code for a run ended by Ctrl-C: 128 plus SIGINT. */
-const INTERRUPTED = 130
 
 export function note(message: string, type: NoteType): void {
   writeBlock(<Note message={message} type={type} width={measureFor(longestToken(message))} />)
@@ -409,7 +407,7 @@ export function cancel(label: string, value: string): never {
     </>,
   )
 
-  process.exit(INTERRUPTED)
+  process.exit(EXIT_CODES.interrupted)
 }
 
 /** A password prompt takes no default: a pre-filled secret nobody can read is a trap. */

@@ -5,6 +5,7 @@ export default defineConfig({
     entry: [
       'src/index.ts',
       'src/components.ts',
+      'src/contract.ts',
       'src/elements.ts',
       'src/headless.ts',
       'src/highlighting.ts',

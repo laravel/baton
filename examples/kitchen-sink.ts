@@ -1,16 +1,22 @@
 /**
  * The kitchen sink: every piece of nib, in one pretend `create project` command.
  *
- *   pnpm kitchen-sink           the interactive run
- *   pnpm kitchen-sink --json    the same command headless: no prompts, one JSON object on stdout
+ *   pnpm kitchen-sink                        the interactive run
+ *   pnpm kitchen-sink --json                 headless: no prompts, one JSON object on stdout
+ *   pnpm kitchen-sink --json --fields=name   the same object, filtered
+ *
+ * An agent or a CI job running it gets the JSON without asking for it.
  *
  * Nothing here is a real project; the waits stand in for requests.
  */
 import type { DataTableRow } from '../src/components/DataTable.js'
+import { wantsJson as askedForJson, writeJson } from '../src/contract.js'
 import { bulleted, heading, keyValue, link, numbered } from '../src/elements.js'
 import { headlessUi, type Ui } from '../src/headless.js'
 
-const wantsJson = process.argv.includes('--json') || !process.stdout.isTTY || !process.stdin.isTTY
+const argv = process.argv.slice(2)
+const wantsJson = askedForJson(argv)
+const fields = argv.find((arg) => arg.startsWith('--fields='))?.slice('--fields='.length)
 
 // Ink loads only for a person. A JSON run gets the no-op surface and never pays for React.
 const ui: Ui = wantsJson ? headlessUi : await import('../src/index.js')
@@ -201,9 +207,7 @@ ui.warning('A warning ends in a full stop.')
 ui.error('An error says "Could not…", never "Failed to…".')
 
 if (wantsJson) {
-  process.stdout.write(
-    `${JSON.stringify({ name, template, features, port, license, region, releaseAt })}\n`,
-  )
+  writeJson({ name, template, features, port, license, region, releaseAt }, fields)
 }
 
 ui.success(`Project \`${name}\` created.`)
