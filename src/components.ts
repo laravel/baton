@@ -30,4 +30,4 @@ export {
   TitledBox,
   type TitledBoxProps,
 } from './components/TitledBox.js'
-export type { DetailEntry } from './components/DataList.js'
+export type { DetailEntry, DetailItem } from './components/DataList.js'

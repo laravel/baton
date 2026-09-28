@@ -240,7 +240,7 @@ export function details(entries: readonly DetailEntry[]): void {
 
 /** What an update is about to change, old side then new, before anything is sent. */
 export function change(label: string, was: string | null, now: string): void {
-  details([[label, [[`${was ?? '—'} →`, now]]]])
+  details([{ label, value: `${was ?? '—'} →`, suffix: now }])
 }
 
 /** Where the items after `items` come from, for a table over a paged list, and how to search it. */

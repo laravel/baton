@@ -17,61 +17,46 @@ import { Gutter } from './Gutter.js'
  * carries the remainder indented back under the rail, reading as a new value.
  */
 
-export type DataListValue =
-  | string
-  | null
-  | readonly string[]
-  | readonly (readonly [string, string?])[]
+/** One item of a list value, with dim text after it when there is any: a name and its id. */
+export type DetailItem = string | { value: string; suffix?: string | undefined }
 
-export type DetailEntry = readonly [label: string, value: DataListValue]
+export type DetailEntry = {
+  label: string
+  /** `null`, a blank string or an empty list is drawn as a dim dash. */
+  value: string | null | readonly DetailItem[]
+  /** Dim text after a single value, the way an id trails a name. */
+  suffix?: string | undefined
+}
 
 const EM_DASH = '—'
 
-const isPairList = (value: DataListValue): value is readonly (readonly [string, string?])[] =>
-  Array.isArray(value) && Array.isArray(value[0])
-
-function Value({ value }: { value: DataListValue }) {
-  // Dim, not green: green is the color of a value and this is the absence of one.
+/** Every value as a list of items, so one loop draws a single value and a list alike. */
+function itemsOf({ value, suffix }: DetailEntry): { value: string; suffix?: string | undefined }[] {
   if (value === null || (typeof value === 'string' && value.trim() === '')) {
-    return <Text dimColor>{EM_DASH}</Text>
+    return []
   }
 
   if (typeof value === 'string') {
-    return (
-      <Text color="green" wrap="wrap">
-        {value}
-      </Text>
-    )
+    return [{ value, suffix }]
   }
 
-  if (isPairList(value)) {
-    if (value.length === 0) {
-      return <Text dimColor>{EM_DASH}</Text>
-    }
+  return value.map((item) => (typeof item === 'string' ? { value: item } : item))
+}
 
-    return (
-      <>
-        {value.map(([main, suffix]) => (
-          <Text key={`${main}-${suffix ?? ''}`} color="green" wrap="wrap">
-            {main}
-            {suffix ? <Text dimColor> {suffix}</Text> : null}
-          </Text>
-        ))}
-      </>
-    )
-  }
+function Value({ entry }: { entry: DetailEntry }) {
+  const items = itemsOf(entry)
 
-  const lines = value as readonly string[]
-
-  if (lines.length === 0) {
+  // Dim, not green: green is the color of a value and this is the absence of one.
+  if (items.length === 0) {
     return <Text dimColor>{EM_DASH}</Text>
   }
 
   return (
     <>
-      {lines.map((line) => (
-        <Text key={line} color="green" wrap="wrap">
-          {line}
+      {items.map((item, index) => (
+        <Text key={`${index}-${item.value}`} color="green" wrap="wrap">
+          {item.value}
+          {item.suffix ? <Text dimColor> {item.suffix}</Text> : null}
         </Text>
       ))}
     </>
@@ -82,14 +67,14 @@ export function DataList({ entries, width }: { entries: readonly DetailEntry[]; 
   return (
     <Gutter symbol={glyph.dot}>
       <Box flexDirection="column" width={width}>
-        {entries.map(([label, value], index) => (
+        {entries.map((entry, index) => (
           <Box
-            key={label}
+            key={entry.label}
             flexDirection="column"
             marginBottom={index === entries.length - 1 ? 0 : 1}
           >
-            <Text dimColor>{label}</Text>
-            <Value value={value} />
+            <Text dimColor>{entry.label}</Text>
+            <Value entry={entry} />
           </Box>
         ))}
       </Box>
