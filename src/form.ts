@@ -1,4 +1,4 @@
-import { CliError, CommandExit } from './errors.js'
+import { CliError, CommandExit, plain } from './errors.js'
 import { EXIT_CODES } from './exit-codes.js'
 import type { Ui } from './headless.js'
 import { writeErrorJson } from './json-output.js'
@@ -30,7 +30,10 @@ export type FieldSpec<T> = {
    * for truthiness.
    */
   fallback?: () => T | undefined | Promise<T | undefined>
-  /** Turns what a flag carried into the field's own type. */
+  /**
+   * Turns what a single-valued flag carried into the field's own type. A repeatable flag's array
+   * comes through as it is, so its field's type is `string[]`.
+   */
   parse?: (raw: string) => T
   /**
    * What the flag carries is the prompt's default rather than its answer, so the question is
@@ -126,16 +129,20 @@ export function createForm({ flags, args = {}, interactive, wantsJson, ui }: For
 
   const scopedKey = (key: string): string => (prefix === '' ? key : `${prefix}.${key}`)
 
-  const given = (flag: string): string | undefined => {
+  const given = (flag: string): string | string[] | undefined => {
     const value = flags[flag] ?? args[flag]
 
     if (typeof value === 'string') {
       return value
     }
 
-    // A parser hands back booleans and numbers for typed flags; everything else is nothing given.
+    // A parser hands back booleans and numbers for typed flags, and an array for a repeatable one.
     if (typeof value === 'number' || typeof value === 'boolean') {
       return String(value)
+    }
+
+    if (Array.isArray(value)) {
+      return value.map(String)
     }
 
     return undefined
@@ -170,7 +177,9 @@ export function createForm({ flags, args = {}, interactive, wantsJson, ui }: For
       ? (resolved.get(scoped) as T)
       : passed === undefined
         ? undefined
-        : parse(passed)
+        : typeof passed === 'string'
+          ? parse(passed)
+          : (passed as T)
 
     // Recorded even when it came straight off a flag, so a rejection can report what was sent.
     if (current !== undefined) {
@@ -220,6 +229,11 @@ export function createForm({ flags, args = {}, interactive, wantsJson, ui }: For
     fields.set(scoped, { flag, name: key, promptable: false, sensitive: false })
 
     const passed = prefix === '' ? given(flag) : undefined
+
+    // A mistake in the CLI, not the input: said at once rather than read as nothing given.
+    if (Array.isArray(passed)) {
+      throw new Error(`\`declare\` reads a single-valued flag; --${flag} repeats. Use \`field\`.`)
+    }
 
     if (passed !== undefined) {
       resolved.set(scoped, passed)
@@ -272,7 +286,7 @@ export function createForm({ flags, args = {}, interactive, wantsJson, ui }: For
     }
 
     writeErrorJson({
-      message,
+      message: plain(message),
       code: 'validation_failed',
       fields,
       values: rejectedValues(),

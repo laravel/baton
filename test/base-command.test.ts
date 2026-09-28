@@ -28,7 +28,7 @@ class Fail extends BaseCommand {
 
     await this.open('Fail', flags)
 
-    throw new CliError('Nope.', { code: 'not_allowed', exitCode: 4 })
+    throw new CliError('No region named `nope`.', { code: 'not_allowed', exitCode: 4 })
   }
 }
 
@@ -69,13 +69,13 @@ describe('a command on BaseCommand', () => {
     expect(JSON.parse(result.stdout)).toEqual({ secret: 'hunter2' })
   })
 
-  it('reports a CliError on stderr with its code, and exits with its exit code', async () => {
+  it('reports a CliError on stderr, plain, with its code and its exit code', async () => {
     const result = await run(Fail, ['--json'])
 
     expect(result.stdout).toBe('')
     expect(JSON.parse(result.stderr)).toEqual({
       error: true,
-      message: 'Nope.',
+      message: 'No region named nope.',
       code: 'not_allowed',
     })
     expect(result.exitCode).toBe(4)

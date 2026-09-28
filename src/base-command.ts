@@ -436,7 +436,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
     if (error instanceof CliError) {
       if (this.jsonEnabled()) {
         writeErrorJson({
-          message: error.message,
+          message: error.machineMessage,
           code: error.code,
           ...(error.fields ? { fields: error.fields } : {}),
         })

@@ -32,14 +32,14 @@ export default class Create extends BaseCommand {
 
   static override examples = [
     '<%= config.bin %> create',
-    '<%= config.bin %> create --name=demo --template=hono --json',
+    '<%= config.bin %> create --name=demo --template=hono --features=tests,ci --json',
     `<%= config.bin %> create --name=${TAKEN} --json`,
   ]
 
   static override flags = {
     name: Flags.string({ description: 'Project name' }),
     template: Flags.string({ description: 'Starter template' }),
-    features: Flags.string({ description: 'Comma-separated features' }),
+    features: Flags.string({ description: 'Features to include', multiple: true, delimiter: ',' }),
     port: Flags.integer({ description: 'Dev server port', min: 1024, max: 65535 }),
     license: Flags.string({ description: 'License' }),
     description: Flags.string({ description: 'What it does' }),
@@ -129,7 +129,6 @@ export default class Create extends BaseCommand {
       })
 
       const features = await form.field<string[]>('features', {
-        parse: (raw) => raw.split(',').map((feature) => feature.trim()),
         prompt: async (current) => [
           ...(await ui.multiselect({
             label: 'Features',

@@ -86,4 +86,33 @@ describe('a headless form', () => {
       exitCode: 5,
     })
   })
+
+  it('takes a repeatable flag as the array it is', async () => {
+    let features: string[] | undefined
+
+    await stderrOf({ features: ['tests', 'ci'] }, async (form) => {
+      features = await form.field<string[]>('features', { prompt: () => Promise.resolve([]) })
+    })
+
+    expect(features).toEqual(['tests', 'ci'])
+  })
+
+  // Quietly reading an array as nothing given is the bug this replaced.
+  it('refuses to declare a repeatable flag', async () => {
+    const { thrown } = await stderrOf({ tags: ['a', 'b'] }, (form) =>
+      Promise.resolve(form.declare('tags')),
+    )
+
+    expect(thrown).toMatchObject({ message: expect.stringContaining('--tags repeats') })
+  })
+
+  it('writes its error without the backticks a person would see', async () => {
+    const { written } = await stderrOf({ name: 'x' }, async (form) => {
+      await form.field<string>('name', { prompt: () => Promise.resolve('') })
+
+      throw refuse({ name: ['Try `my-app` instead.'] })
+    })
+
+    expect(JSON.parse(written)).toMatchObject({ message: 'Name: Try my-app instead.' })
+  })
 })

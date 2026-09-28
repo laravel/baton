@@ -27,6 +27,14 @@ export class CliError<Code extends string = string> extends Error {
    */
   readonly rejected: boolean
 
+  /**
+   * The message for a machine: backticks mark what a person might type, and on stderr they are
+   * just noise a script has to strip. The human line keeps them.
+   */
+  get machineMessage(): string {
+    return plain(this.message)
+  }
+
   constructor(
     message: string,
     options: {
@@ -61,3 +69,6 @@ export class CommandExit extends Error {
     this.name = 'CommandExit'
   }
 }
+
+/** `` No region named `nope`. `` as `No region named nope.` */
+export const plain = (message: string): string => message.replace(/`([^`]*)`/g, '$1')
