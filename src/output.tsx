@@ -138,8 +138,8 @@ export function table(options: {
 }
 
 /**
- * A language `highlight.ts` registers is highlighted and titled Code; anything else, the default
- * included, is output, shown as it came.
+ * Output by default, or with `result`. Any other language is code, colored once a CLI has
+ * registered it; see `registerLanguage`.
  */
 export function codeBlock(
   code: string,

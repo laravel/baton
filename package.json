@@ -31,6 +31,10 @@
       "types": "./dist/headless.d.ts",
       "import": "./dist/headless.js"
     },
+    "./highlight": {
+      "types": "./dist/highlighting.d.ts",
+      "import": "./dist/highlighting.js"
+    },
     "./utils": {
       "types": "./dist/utils.d.ts",
       "import": "./dist/utils.js"

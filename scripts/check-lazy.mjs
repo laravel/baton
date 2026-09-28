@@ -1,14 +1,14 @@
 /**
  * Fails if an entry that promises not to load Ink reaches it, through any chunk.
  *
- * A CLI imports `headless`, `elements` and `utils` statically on its JSON paths. Ink pulls in
- * React, the reconciler and yoga's wasm, which is most of a CLI's startup cost, and a shared chunk
- * that gains one Ink import would bring all of it along with no test noticing.
+ * A CLI imports `headless`, `elements`, `highlight` and `utils` statically on its JSON paths. Ink
+ * pulls in React, the reconciler and yoga's wasm, which is most of a CLI's startup cost, and a
+ * shared chunk that gains one Ink import would bring all of it along with no test noticing.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-const INK_FREE = ['dist/headless.js', 'dist/elements.js', 'dist/utils.js']
+const INK_FREE = ['dist/headless.js', 'dist/elements.js', 'dist/highlighting.js', 'dist/utils.js']
 const FORBIDDEN = new Set(['ink', 'react', 'react/jsx-runtime', 'react-reconciler', 'yoga-layout'])
 
 const importsOf = (file) =>

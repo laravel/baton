@@ -1,21 +1,6 @@
 import ansis from 'ansis'
+import type { LanguageFn } from 'highlight.js'
 import hljs from 'highlight.js/lib/core'
-import bash from 'highlight.js/lib/languages/bash'
-import css from 'highlight.js/lib/languages/css'
-import diff from 'highlight.js/lib/languages/diff'
-import dockerfile from 'highlight.js/lib/languages/dockerfile'
-import go from 'highlight.js/lib/languages/go'
-import ini from 'highlight.js/lib/languages/ini'
-import javascript from 'highlight.js/lib/languages/javascript'
-import json from 'highlight.js/lib/languages/json'
-import php from 'highlight.js/lib/languages/php'
-import python from 'highlight.js/lib/languages/python'
-import ruby from 'highlight.js/lib/languages/ruby'
-import rust from 'highlight.js/lib/languages/rust'
-import sql from 'highlight.js/lib/languages/sql'
-import typescript from 'highlight.js/lib/languages/typescript'
-import xml from 'highlight.js/lib/languages/xml'
-import yaml from 'highlight.js/lib/languages/yaml'
 
 /**
  * Code, colored for a terminal.
@@ -62,33 +47,13 @@ const ENTITIES: Record<string, string> = {
 
 const TOKEN = /<span class="([^"]*)">|<\/span>|&(?:amp|lt|gt|quot|#x27);|[^<&]+/g
 
-// A fixed set rather than a registry a CLI adds to: the languages a CLI prints, and about 8ms to
-// load. Every highlight.js language tags with the same `hljs-*` classes, so adding one here is
-// the whole job: the palette and the tokenizer below do not change. highlight.js's own aliases
-// come along (`js`, `ts`, `sh`, `yml`, `html`, `toml`).
-//
-// `shell` is left out on purpose. highlight.js means a session transcript by it, `$` prompts and
-// all, which colors a script's output as if it were typed.
-const LANGUAGES = {
-  bash,
-  css,
-  diff,
-  dockerfile,
-  go,
-  ini,
-  javascript,
-  json,
-  php,
-  python,
-  ruby,
-  rust,
-  sql,
-  typescript,
-  xml,
-  yaml,
-}
-
-for (const [name, language] of Object.entries(LANGUAGES)) {
+/**
+ * Makes a language highlightable. nib registers none of its own: a CLI names the languages it
+ * prints, so it pays only for those and a bundler can drop the rest. `language` is a highlight.js
+ * module (`highlight.js/lib/languages/php`), whose aliases come with it. Call it before the first
+ * code block that needs it.
+ */
+export function registerLanguage(name: string, language: LanguageFn): void {
   hljs.registerLanguage(name, language)
 }
 

@@ -1,6 +1,10 @@
 import { stripVTControlCharacters } from 'node:util'
 import { describe, expect, it } from 'vite-plus/test'
-import { canHighlight, highlight } from '../src/highlight.js'
+import lua from 'highlight.js/lib/languages/lua'
+import php from 'highlight.js/lib/languages/php'
+import { canHighlight, highlight, registerLanguage } from '../src/highlight.js'
+
+registerLanguage('php', php)
 
 // highlight.js answers in HTML; what comes back must be the code itself, escapes decoded.
 describe('highlight', () => {
@@ -18,27 +22,18 @@ describe('highlight', () => {
     expect(stripVTControlCharacters(highlight(code, 'php'))).toBe(code)
   })
 
-  it('knows the languages a CLI prints, by highlight.js aliases too', () => {
-    for (const language of [
-      'php',
-      'ts',
-      'js',
-      'json',
-      'sh',
-      'yml',
-      'html',
-      'toml',
-      'sql',
-      'diff',
-    ]) {
-      expect(canHighlight(language), language).toBe(true)
-    }
+  it('knows no language until one is registered', () => {
+    expect(canHighlight('lua')).toBe(false)
   })
 
-  // A code block titles anything it cannot highlight as output, which is what these are.
-  it('leaves output, results and shell sessions alone', () => {
-    for (const language of ['output', 'result', 'shell']) {
-      expect(canHighlight(language), language).toBe(false)
-    }
+  it('highlights a language a CLI registers, by its aliases too', () => {
+    registerLanguage('lua', lua)
+
+    const code = 'local greeting = "hello" -- say it'
+
+    expect(canHighlight('lua')).toBe(true)
+    expect(canHighlight('pluto')).toBe(true)
+    expect(highlight(code, 'lua')).not.toBe(code)
+    expect(stripVTControlCharacters(highlight(code, 'lua'))).toBe(code)
   })
 })

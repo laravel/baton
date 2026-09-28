@@ -7,6 +7,7 @@ export default defineConfig({
       'src/components.ts',
       'src/elements.ts',
       'src/headless.ts',
+      'src/highlighting.ts',
       'src/utils.ts',
     ],
     format: ['esm'],

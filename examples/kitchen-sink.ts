@@ -6,14 +6,24 @@
  *
  * Nothing here is a real project; the waits stand in for requests.
  */
+import type { DataTableRow } from '../src/components/DataTable.js'
 import { bulleted, heading, keyValue, link, numbered } from '../src/elements.js'
 import { headlessUi, type Ui } from '../src/headless.js'
-import type { DataTableRow } from '../src/components/DataTable.js'
 
 const wantsJson = process.argv.includes('--json') || !process.stdout.isTTY || !process.stdin.isTTY
 
 // Ink loads only for a person. A JSON run gets the no-op surface and never pays for React.
 const ui: Ui = wantsJson ? headlessUi : await import('../src/index.js')
+
+if (!wantsJson) {
+  // nib highlights only what a CLI registers; this one prints TypeScript.
+  const [{ registerLanguage }, { default: typescript }] = await Promise.all([
+    import('../src/highlighting.js'),
+    import('highlight.js/lib/languages/typescript'),
+  ])
+
+  registerLanguage('typescript', typescript)
+}
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 

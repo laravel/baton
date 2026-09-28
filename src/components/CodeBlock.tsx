@@ -17,8 +17,9 @@ import { TitledBox } from './TitledBox.js'
 export type CodeBlockProps = {
   code: string
   /**
-   * A language `highlight.ts` registers is highlighted and titled Code; anything else, the default
-   * included, is output, shown as it came.
+   * `output` (the default) and `result` are what running something produced. Anything else is
+   * code, titled Code, and colored when that language has been registered — so a forgotten
+   * registration costs the colors, never what the box says it holds.
    */
   language?: string
   /** Output's title, when `Result` does not say whose it is. */
@@ -39,6 +40,8 @@ const STATE_GLYPH = {
   idle: glyph.idle,
 }
 
+const OUTPUT = new Set(['output', 'result'])
+
 /** The box's padding and right border. */
 export const CHROME = 2
 
@@ -51,7 +54,7 @@ export function CodeBlock({
   empty,
   width,
 }: CodeBlockProps) {
-  const isCode = canHighlight(language)
+  const isCode = !OUTPUT.has(language)
 
   // Wrapped before highlighting, or the escape sequences would be counted as width.
   // Cleaned here rather than by `Text`, since the highlighted lines carry escapes of our own.
@@ -60,7 +63,7 @@ export function CodeBlock({
     .map((line) => line.text)
     .join('\n')
 
-  const rendered = isCode ? highlight(wrapped, language) : wrapped
+  const rendered = isCode && canHighlight(language) ? highlight(wrapped, language) : wrapped
   // Nothing to show is `empty` or no body at all, never one blank line.
   const lines = source === '' ? [] : rendered.split('\n')
 
