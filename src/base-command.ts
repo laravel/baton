@@ -146,7 +146,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
       return
     }
 
-    writeJson(toJsonPayload(this.maskForOutput(data)))
+    this.writePayload(data)
   }
 
   /**
@@ -162,11 +162,16 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
       return
     }
 
-    const fields = this.parsedFlags?.fields
-    const payload = toJsonPayload(this.maskForOutput(data))
+    this.writePayload(data)
 
-    writeJson(payload, typeof data === 'string' ? undefined : fields)
     throw new CommandExit(exitCode)
+  }
+
+  /** Masked, then filtered by `--fields` — except a bare message, which has no fields to pick. */
+  private writePayload(data: unknown): void {
+    const fields = typeof data === 'string' ? undefined : this.parsedFlags?.fields
+
+    writeJson(toJsonPayload(this.maskForOutput(data)), fields)
   }
 
   /** Masking is a parameter, never global state — see `sensitive.ts`. */

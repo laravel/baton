@@ -46,6 +46,18 @@ class Watching extends BaseCommand {
   }
 }
 
+class Stream extends BaseCommand {
+  async run(): Promise<void> {
+    const { flags } = await this.parse(Stream)
+
+    await this.open('Stream', flags)
+
+    this.emitJson({ status: 'building', secret: 'hunter2', at: 1 })
+    this.emitJson({ status: 'live', secret: 'hunter2', at: 2 })
+    this.emitJson('Watching stopped.')
+  }
+}
+
 class Fail extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Fail)
@@ -58,7 +70,7 @@ class Fail extends BaseCommand {
 
 /** Runs a command headlessly, returning what it wrote and the code it ended with. */
 async function run(
-  command: typeof Show | typeof Connection | typeof Watching | typeof Fail,
+  command: typeof Show | typeof Connection | typeof Watching | typeof Stream | typeof Fail,
   argv: string[],
 ) {
   const out: string[] = []
@@ -135,6 +147,21 @@ describe('a command on BaseCommand', () => {
       vi.unstubAllEnvs()
       overrideInteractive(undefined)
     }
+  })
+
+  it('filters and masks every streamed line the way it does an answer', async () => {
+    const result = await run(Stream, ['--json', '--fields=status,secret'])
+
+    expect(
+      result.stdout
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line)),
+    ).toEqual([
+      { status: 'building', secret: '*****' },
+      { status: 'live', secret: '*****' },
+      { message: 'Watching stopped.' },
+    ])
   })
 
   it('reports a CliError on stderr, plain, with its code and its exit code', async () => {
