@@ -1,15 +1,12 @@
 import { CliError } from '@laravel/nib/contract'
-import { BaseCommand } from '@laravel/nib/oclif'
+import { BaseCommand, cli } from '@laravel/nib/oclif'
 import { Args } from '@oclif/core'
 import { REGIONS, wait } from '../data.js'
 
 export default class Region extends BaseCommand {
   static override description = 'Show one pretend region'
 
-  static override examples = [
-    '<%= config.bin %> region region-07',
-    '<%= config.bin %> region region-07 --json',
-  ]
+  static override examples = cli('region region-07', 'region region-07 --json')
 
   static override args = { name: Args.string({ description: 'Region name', required: true }) }
 

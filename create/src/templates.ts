@@ -176,13 +176,13 @@ export const HELP = BaseHelp
 export const COMMAND_NOT_FOUND = commandNotFound
 `
 
-const HELLO = `import { BaseCommand } from '@laravel/nib/oclif'
+const HELLO = `import { BaseCommand, cli } from '@laravel/nib/oclif'
 import { Flags } from '@oclif/core'
 
 export default class Hello extends BaseCommand {
   static override description = 'Say hello'
 
-  static override examples = ['<%= config.bin %> hello', '<%= config.bin %> hello --name=Taylor --json']
+  static override examples = cli('hello', 'hello --name=Taylor --json')
 
   static override flags = {
     name: Flags.string({ description: 'Who to greet' }),

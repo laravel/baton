@@ -3,6 +3,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { Args, Flags } from '@oclif/core'
 import { BaseCommand } from './base-command.js'
+import { cli } from './examples.js'
 import type { CompletionCommand, Shell } from './completions.js'
 import {
   completionFilename,
@@ -26,10 +27,7 @@ export class Completions extends BaseCommand {
     shell: Args.string({ description: 'The shell type (bash, zsh, fish)' }),
   }
 
-  static override examples = [
-    '<%= config.bin %> completions',
-    '<%= config.bin %> completions zsh --print',
-  ]
+  static override examples = cli('completions', 'completions zsh --print')
 
   static override flags = {
     print: Flags.boolean({ description: 'Print the completion script to stdout' }),

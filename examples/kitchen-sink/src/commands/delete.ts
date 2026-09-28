@@ -1,14 +1,11 @@
-import { BaseCommand } from '@laravel/nib/oclif'
+import { BaseCommand, cli } from '@laravel/nib/oclif'
 import { Args, Flags } from '@oclif/core'
 import { wait } from '../data.js'
 
 export default class Delete extends BaseCommand {
   static override description = 'Delete a pretend project'
 
-  static override examples = [
-    '<%= config.bin %> delete demo',
-    '<%= config.bin %> delete demo --force --json',
-  ]
+  static override examples = cli('delete demo', 'delete demo --force --json')
 
   static override args = { name: Args.string({ description: 'Project name', required: true }) }
 

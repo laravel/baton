@@ -1,7 +1,7 @@
 import { CliError, feedFor } from '@laravel/nib/contract'
 import { bulleted, heading, keyValue, link, numbered } from '@laravel/nib/elements'
 import type { Ui } from '@laravel/nib/headless'
-import { BaseCommand } from '@laravel/nib/oclif'
+import { BaseCommand, cli } from '@laravel/nib/oclif'
 import { Flags } from '@oclif/core'
 import {
   FEATURES,
@@ -30,11 +30,11 @@ type Project = {
 export default class Create extends BaseCommand {
   static override description = 'Create a pretend project, using every prompt and block nib has'
 
-  static override examples = [
-    '<%= config.bin %> create',
-    '<%= config.bin %> create --name=demo --template=hono --features=tests,ci --json',
-    `<%= config.bin %> create --name=${TAKEN} --json`,
-  ]
+  static override examples = cli(
+    'create',
+    'create --name=demo --template=hono --features=tests,ci --json',
+    `create --name=${TAKEN} --json`,
+  )
 
   static override flags = {
     name: Flags.string({ description: 'Project name' }),

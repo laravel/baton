@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { CliError } from '@laravel/nib/contract'
 import { heading, numbered } from '@laravel/nib/elements'
 import type { Ui } from '@laravel/nib/headless'
-import { BaseCommand } from '@laravel/nib/oclif'
+import { BaseCommand, cli } from '@laravel/nib/oclif'
 import type { TaskLogger } from '@laravel/nib/utils'
 import { Args, Flags } from '@oclif/core'
 import { DEFAULT_NIB, files } from './templates.js'
@@ -23,12 +23,12 @@ const NAME = /^[a-z0-9][a-z0-9-]*$/
 export default class CreateNib extends BaseCommand {
   static override description = 'Create a CLI built on nib'
 
-  static override examples = [
+  static override examples = cli(
     '<%= config.bin %>',
-    '<%= config.bin %> my-cli',
-    '<%= config.bin %> my-cli --install --git --json',
-    '<%= config.bin %> my-cli --link=../nib',
-  ]
+    'my-cli',
+    'my-cli --install --git --json',
+    'my-cli --link=../nib',
+  )
 
   static override args = {
     name: Args.string({ description: 'The CLI’s name, which is also its command' }),

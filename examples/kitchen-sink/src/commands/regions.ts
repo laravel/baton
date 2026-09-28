@@ -1,13 +1,10 @@
-import { BaseCommand, listFlags } from '@laravel/nib/oclif'
+import { BaseCommand, cli, listFlags } from '@laravel/nib/oclif'
 import { fetchRegions, REGION_COLUMNS } from '../data.js'
 
 export default class Regions extends BaseCommand {
   static override description = 'List the pretend regions, a page at a time'
 
-  static override examples = [
-    '<%= config.bin %> regions',
-    '<%= config.bin %> regions --limit=25 --json',
-  ]
+  static override examples = cli('regions', 'regions --limit=25 --json')
 
   static override flags = { ...listFlags }
 
