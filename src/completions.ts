@@ -16,7 +16,31 @@ export function detectShell(): Shell {
   return shell === 'bash' || shell === 'fish' ? shell : 'zsh'
 }
 
-export function completionScript(shell: Shell, bin: string, commands: CompletionCommand[]): string {
+/**
+ * Ids and flag names land in shell code unquoted — a zsh `case` pattern, a bash word list, a fish
+ * condition that is evaluated — so one from a plugin could run code on every completion. Anything
+ * but a plain name is left out rather than escaped three different ways.
+ */
+const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9:._-]*$/
+
+const completable = (commands: readonly CompletionCommand[]): CompletionCommand[] =>
+  commands
+    .filter((command) => SAFE_NAME.test(command.id))
+    .map((command) => ({
+      ...command,
+      flags: command.flags.filter((flag) => SAFE_NAME.test(flag.name)),
+    }))
+
+/** Single-quoted for zsh and bash alike, for a path shown to paste into a shell's rc file. */
+export const shellQuote = (value: string): string => `'${value.replaceAll("'", "'\\''")}'`
+
+export function completionScript(
+  shell: Shell,
+  bin: string,
+  unfiltered: readonly CompletionCommand[],
+): string {
+  const commands = completable(unfiltered)
+
   if (shell === 'bash') {
     return bashScript(bin, commands)
   }
@@ -117,7 +141,9 @@ complete -o default -F _${bin}_autocomplete ${bin}
 `
 }
 
-const escapeFish = (value: string): string => summarize(value).replaceAll("'", "\\'")
+/** Inside fish's single quotes, a backslash escapes a quote — so it has to be escaped first. */
+const escapeFish = (value: string): string =>
+  summarize(value).replaceAll('\\', '\\\\').replaceAll("'", "\\'")
 
 function fishScript(bin: string, commands: CompletionCommand[]): string {
   const lines = [`complete -c ${bin} -f`]

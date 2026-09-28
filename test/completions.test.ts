@@ -7,6 +7,7 @@ import {
   completionFilename,
   completionScript,
   completionsDirectory,
+  shellQuote,
   type CompletionCommand,
   type Shell,
 } from '../src/completions.js'
@@ -22,6 +23,7 @@ const COMMANDS: CompletionCommand[] = [
     ],
   },
   { id: 'regions:list', summary: 'List regions\nA second line nobody sees', flags: [] },
+  { id: 'escape', summary: "Ends in a backslash \\' then quotes again'", flags: [] },
 ]
 
 const has = (shell: string): boolean => spawnSync('which', [shell]).status === 0
@@ -56,10 +58,50 @@ describe('completion scripts', () => {
     expect(script).toContain("'regions\\:list:List regions'")
   })
 
+  it('escapes a backslash before a quote in fish, so it cannot close the string', () => {
+    const script = completionScript('fish', 'kitchen-sink', COMMANDS)
+
+    expect(script).toContain(String.raw`-d 'Ends in a backslash \\\' then quotes again\''`)
+  })
+
+  it('leaves out any id or flag name that is not a plain name', () => {
+    const hostile: CompletionCommand[] = [
+      {
+        id: 'ok',
+        summary: '',
+        flags: [{ name: 'x; touch pwned', summary: '', takesValue: false }],
+      },
+      { id: "evil'; touch pwned; '", summary: '', flags: [] },
+    ]
+
+    for (const shell of ['zsh', 'bash', 'fish'] as const) {
+      const script = completionScript(shell, 'kitchen-sink', hostile)
+
+      expect(script).not.toContain('pwned')
+      expect(script).toContain('ok')
+    }
+  })
+
   it('keeps only the first line of a summary', () => {
     for (const shell of ['zsh', 'bash', 'fish'] as const) {
       expect(completionScript(shell, 'kitchen-sink', COMMANDS)).not.toContain('second line')
     }
+  })
+})
+
+describe('a path shown to paste into a shell', () => {
+  it('is single-quoted, with its own quotes escaped', () => {
+    expect(shellQuote('/Users/Jo Smith/.zsh/completions')).toBe(
+      "'/Users/Jo Smith/.zsh/completions'",
+    )
+    expect(shellQuote("/home/o'neil")).toBe(String.raw`'/home/o'\''neil'`)
+  })
+
+  it.skipIf(!has('bash'))('reads back as the same path in bash', () => {
+    const path = "/tmp/it's a $HOME `dir`"
+    const result = spawnSync('bash', ['-c', `printf %s ${shellQuote(path)}`], { encoding: 'utf8' })
+
+    expect(result.stdout).toBe(path)
   })
 })
 

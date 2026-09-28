@@ -11,6 +11,7 @@ import {
   completionScript,
   completionsDirectory,
   detectShell,
+  shellQuote,
 } from './completions.js'
 import type { Ui } from './headless.js'
 import { writeOut } from './streams.js'
@@ -117,7 +118,7 @@ export class Completions extends BaseCommand {
     if (shell === 'bash') {
       if (directory.startsWith(homedir()) && directory.includes('.bash_completion.d')) {
         ui.info('Add the following to `~/.bashrc`:')
-        ui.codeBlock(`for f in ${directory}/*; do source "$f"; done`, 'shell')
+        ui.codeBlock(`for f in ${shellQuote(directory)}/*; do source "$f"; done`, 'shell')
       }
 
       ui.info('Reload your shell to enable completions: `exec bash`')
@@ -132,7 +133,7 @@ export class Completions extends BaseCommand {
       return
     }
 
-    const lines = [`fpath=(${directory} $fpath)`, 'autoload -Uz compinit && compinit']
+    const lines = [`fpath=(${shellQuote(directory)} $fpath)`, 'autoload -Uz compinit && compinit']
     const zshrc = join(homedir(), '.zshrc')
 
     ui.codeBlock(lines.join('\n'), 'shell')
