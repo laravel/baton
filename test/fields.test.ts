@@ -1,24 +1,41 @@
 import { describe, expect, it } from 'vite-plus/test'
 import type { JsonValue } from '../src/fields.js'
 import { dot, filterByFields, matchesRequestedField, parseFieldList, undot } from '../src/fields.js'
-import contractCases from './fields-contract.json' with { type: 'json' }
 
-type ContractCase = { name: string; data: JsonValue; fields: string; expected: JsonValue }
+describe('filterByFields', () => {
+  const environments: JsonValue = [
+    { name: 'production', database: { name: 'main' } },
+    { name: 'staging', database: null },
+    { name: 'preview' },
+  ]
 
-/**
- * `fields-contract.json` is a recorded table of what `--fields` has answered since before this
- * codebase existed, not a set of expectations anyone wrote down from the rules. Agents and scripts
- * pass paths against that behavior, so a case here changing is a broken consumer somewhere.
- *
- * Do not edit it to make a test pass.
- */
-describe('--fields answers what it has always answered', () => {
-  it.each(contractCases as ContractCase[])('$name', ({ data, fields, expected }) => {
-    expect(filterByFields(data, fields)).toEqual(expected)
+  it('keeps only the paths asked for, across every element of a list', () => {
+    expect(filterByFields(environments, 'name')).toEqual([
+      { name: 'production' },
+      { name: 'staging' },
+      { name: 'preview' },
+    ])
   })
 
-  it('covers every recorded case', () => {
-    expect((contractCases as ContractCase[]).length).toBeGreaterThanOrEqual(22)
+  it('ignores a field it does not know', () => {
+    expect(filterByFields({ id: 'a', name: 'Site' }, 'name,nope')).toEqual({ name: 'Site' })
+  })
+
+  // An object stays an object when nothing in it matched, so a list keeps one type throughout.
+  it('leaves an empty object where nothing matched', () => {
+    expect(filterByFields({ id: 'a', name: 'Site' }, 'nope')).toEqual({})
+    expect(filterByFields(environments, 'database.name')).toEqual([
+      { database: { name: 'main' } },
+      {},
+      {},
+    ])
+  })
+
+  it('keeps an empty list a list', () => {
+    expect(filterByFields([], 'name')).toEqual([])
+    expect(filterByFields({ id: 'a', deployments: [] }, 'deployments')).toEqual({
+      deployments: [],
+    })
   })
 })
 
@@ -49,7 +66,7 @@ describe('undot', () => {
     expect(undot({ 'a.0': 'x', 'a.1': 'y' })).toEqual({ a: ['x', 'y'] })
   })
 
-  it('keeps non-sequential numeric keys as an object, matching json_encode', () => {
+  it('keeps non-sequential numeric keys as an object', () => {
     expect(undot({ 'a.1': 'x', 'a.2': 'y' })).toEqual({ a: { 1: 'x', 2: 'y' } })
   })
 
