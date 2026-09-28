@@ -26,10 +26,10 @@ export type DataTableAction = { key: string; label: string }
 export type DataTableChoice = { index: number; row: DataTableRow; action: string }
 
 /**
- * Where more rows come from, for a table over a list the API pages.
+ * Where more rows come from, for a table over a paged list.
  *
- * The component owns the viewport and decides when it needs more; the caller owns the fetching.
- * That is the split `DeployMonitor` settled, and it is what keeps this testable with no API.
+ * The component owns the viewport and decides when it needs more; the caller owns the fetching,
+ * which is what keeps this testable with nothing to fetch from.
  */
 export type DataTableFeed = {
   /** Every row there is to reach, when known — what the footer counts and the thumb spans. */

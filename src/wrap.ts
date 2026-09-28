@@ -109,7 +109,7 @@ const isAtomic = (token: string): boolean => new RegExp(ATOMIC, 'i').test(token)
  *
  * **Adjacency survives the split.** Splitting on the atomic pattern cuts the string either side of
  * a match, so the punctuation that followed one started a part of its own — and rejoining with
- * spaces turned ``run `cloud deploy`, then`` into ``run `cloud deploy` , then``. A part that does
+ * spaces turned ``run `npm test`, then`` into ``run `npm test` , then``. A part that does
  * not begin with whitespace is a continuation of the token before it, not a new one.
  */
 export function tokenize(text: string): string[] {

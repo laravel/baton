@@ -88,7 +88,7 @@ function hideCursor(): void {
  * jumps mid-spinner and the view does not fully clear.
  *
  * It happens by accident rather than by intent: a spinner wraps a write, the write re-fetches
- * through a resolver, and the resolver opens a spinner of its own. Four update commands did this.
+ * something, and the fetch opens a spinner of its own.
  * A nested `spin` or `task` therefore runs its work without drawing — the outer view is already
  * saying something, and the inner one has nothing to add.
  */
@@ -116,8 +116,7 @@ export const screenInUse = (): boolean => live > 0
  *
  * `spin` and `task` each had their own copy of this and `task`'s forgot to `release()` — so the
  * first task in a run left the screen claimed for ever and every prompt after it was refused with
- * "another view is on screen". `ship` found it: it creates the application under a `task` and then
- * asks what to enable. `deploy`'s failure path had it too, between `updateCommands` and "Re-deploy?".
+ * "another view is on screen". Any command that ran a `task` and then asked a question hit it.
  *
  * The counter is bookkeeping, and bookkeeping belongs in one function where it cannot be half
  * written. A caller that does not own the screen still runs its work, it just does not draw.
@@ -164,10 +163,10 @@ export function toText(node: ReactNode): string {
 /**
  * The cap, written once by whatever draws first.
  *
- * A live view has to open the timeline too, not just a static block. Resolving the API token is
- * a spinner and then a picker, and it runs *before* the intro in every command — so leaving this
- * to the first `writeBlock` meant the token prompt hung in space with no rail above it, and the
- * cap only appeared once the picker cleared. The settled output is the same either way; what
+ * A live view has to open the timeline too, not just a static block. A command can open with a
+ * spinner and a picker before anything else draws — choosing an account, say — so leaving this to
+ * the first `writeBlock` meant the picker hung in space with no rail above it, and the cap only
+ * appeared once it cleared. The settled output is the same either way; what
  * differs is everything you watch on the way there.
  */
 export function openTimeline(): void {
@@ -207,8 +206,8 @@ export function writeBlock(node: ReactNode): void {
  * A block sized to exactly the terminal puts its last character in the terminal's last cell, and
  * the wrap then arrives a character earlier than the layout expected — the remainder lands on the
  * line below, indented back under the rail, where it reads as a new value rather than the rest of
- * the one above. `command:get`'s output column is where that looks worst, since machine output is
- * full of lines within a character or two of the width.
+ * the one above. Command output is where that looks worst, since it is full of lines within a
+ * character or two of the width.
  *
  * Keeping a column back costs one character and makes the right edge the same everywhere.
  */

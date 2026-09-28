@@ -16,7 +16,10 @@ import { TitledBox } from './TitledBox.js'
 
 export type CodeBlockProps = {
   code: string
-  /** A language `highlight.ts` registers is highlighted and titled Code; anything else is output, shown as it came. */
+  /**
+   * A language `highlight.ts` registers is highlighted and titled Code; anything else, the default
+   * included, is output, shown as it came.
+   */
   language?: string
   /** Output's title, when `Result` does not say whose it is. */
   title?: string
@@ -41,7 +44,7 @@ export const CHROME = 2
 
 export function CodeBlock({
   code,
-  language = 'php',
+  language = 'output',
   title,
   state = 'success',
   footer,

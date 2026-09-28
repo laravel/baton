@@ -143,9 +143,10 @@ ui.table({
   subtext: true,
 })
 
-ui.codeBlock("<?php\n\nreturn ['name' => 'demo', 'debug' => true];", 'php', {
-  title: 'config/app.php',
-})
+ui.codeBlock(
+  `import { defineConfig } from 'vite'\n\nexport default defineConfig({ server: { port: ${port} } })`,
+  'ts',
+)
 
 ui.outputSteps([
   { title: 'Install', output: 'added 212 packages in 3s', state: 'success' },

@@ -147,7 +147,7 @@ function Link({
   label?: string | undefined
   width?: number | undefined
 }) {
-  // Underlined as well as cyan. A bare URL announces itself; a label like `Deployment history`
+  // Underlined as well as cyan. A bare URL announces itself; a label like `Release notes`
   // does not, and a terminal that hangs a hyperlink off it gives no hint of its own — so the text
   // has to say it is one.
   if (!supportsHyperlinks.stdout) {

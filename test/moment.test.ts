@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import {
   clamp,
   floorToMinute,
   movable,
+  pieces,
   relative,
   segmentText,
   step,
@@ -16,8 +17,19 @@ import {
  * can be wrong. The component only moves a cursor and draws.
  */
 
-/** Always `Z`: the prompt works in UTC, so a fixture without a zone would mean two things. */
-const at = (iso: string) => toMoment(new Date(`${iso}Z`))
+/** Always `Z`, and read back as UTC: a fixture without a zone would mean two things. */
+const at = (iso: string) => toMoment(new Date(`${iso}Z`), 'utc')
+
+// Node rereads `TZ` whenever it changes, so a test can set the machine's zone for itself.
+const machineZone = process.env.TZ
+
+afterEach(() => {
+  if (machineZone === undefined) {
+    delete process.env.TZ
+  } else {
+    process.env.TZ = machineZone
+  }
+})
 
 describe('moment', () => {
   it('keeps a short month short', () => {
@@ -39,9 +51,11 @@ describe('moment', () => {
     const earliest = new Date('2026-09-08T00:00Z')
     const latest = new Date('2026-09-15T12:00Z')
 
-    expect(clamp(at('2026-09-01T00:00'), earliest, latest)).toEqual(toMoment(earliest))
-    expect(clamp(at('2026-09-20T00:00'), earliest, latest)).toEqual(toMoment(latest))
-    expect(clamp(at('2026-09-10T09:00'), earliest, latest)).toEqual(at('2026-09-10T09:00'))
+    expect(clamp(at('2026-09-01T00:00'), earliest, latest, 'utc')).toEqual(
+      toMoment(earliest, 'utc'),
+    )
+    expect(clamp(at('2026-09-20T00:00'), earliest, latest, 'utc')).toEqual(toMoment(latest, 'utc'))
+    expect(clamp(at('2026-09-10T09:00'), earliest, latest, 'utc')).toEqual(at('2026-09-10T09:00'))
   })
 
   it('clamps the day when a typed month is shorter', () => {
@@ -55,7 +69,7 @@ describe('moment', () => {
       [floorToMinute(new Date(now.getTime() - days * 86_400_000)), floorToMinute(now)] as const
     const fields = (days: number) =>
       (['year', 'month', 'day', 'hour', 'minute'] as const).filter((segment) =>
-        movable(toMoment(now), segment, ...window(days)),
+        movable(toMoment(now, 'utc'), segment, ...window(days), 'utc'),
       )
 
     // A step bigger than the window can only ever pin you to a boundary, which is what made `↓`
@@ -68,13 +82,36 @@ describe('moment', () => {
     expect(fields(400)).toEqual(['year', 'month', 'day', 'hour', 'minute'])
   })
 
-  it('is UTC, whatever the machine is set to', () => {
+  it('is UTC when asked, whatever the machine is set to', () => {
+    process.env.TZ = 'Asia/Tokyo'
+
     const chosen = at('2026-09-14T14:13:00')
 
-    // What the prompt shows is what the API is sent. Reading the fields back through the local
-    // `Date` constructor — which is what the component used to do — shifts it by the offset.
-    expect(toDate(chosen).toISOString()).toBe('2026-09-14T14:13:00.000Z')
+    // What the prompt shows is what the caller is handed. Reading the fields back through the
+    // local `Date` constructor — which is what the component used to do — shifts it by the offset.
+    expect(toDate(chosen, 'utc').toISOString()).toBe('2026-09-14T14:13:00.000Z')
     expect(segmentText(chosen, 'hour')).toBe('14')
+    expect(pieces(chosen, 'utc').at(-1)?.after).toBe(' UTC')
+  })
+
+  it('is the machine’s local time otherwise, and names its zone', () => {
+    process.env.TZ = 'Asia/Tokyo'
+
+    const chosen = toMoment(new Date('2026-09-14T05:13:00Z'), 'local')
+
+    expect(chosen).toMatchObject({ day: 14, hour: 14, minute: 13 })
+    expect(toDate(chosen, 'local').toISOString()).toBe('2026-09-14T05:13:00.000Z')
+    expect(pieces(chosen, 'local').at(-1)?.after).toBe(' GMT+9')
+  })
+
+  it('names the offset the moment will have, not the one it has now', () => {
+    process.env.TZ = 'America/New_York'
+
+    const summer = toMoment(new Date('2026-07-01T16:00:00Z'), 'local')
+    const winter = toMoment(new Date('2026-12-01T17:00:00Z'), 'local')
+
+    expect(pieces(summer, 'local').at(-1)?.after).toBe(' EDT')
+    expect(pieces(winter, 'local').at(-1)?.after).toBe(' EST')
   })
 
   it('says how long ago in the units a person would', () => {
@@ -82,11 +119,11 @@ describe('moment', () => {
 
     // Minute resolution: seconds are dropped on the way in, so anything inside the current
     // minute is "just now" and the minute before it is a minute ago.
-    expect(relative(at('2026-09-15T12:00:40'), now)).toBe('just now')
-    expect(relative(at('2026-09-15T11:59:50'), now)).toBe('1 minute ago')
-    expect(relative(at('2026-09-15T11:56:00'), now)).toBe('4 minutes ago')
-    expect(relative(at('2026-09-15T11:00:00'), now)).toBe('1 hour ago')
-    expect(relative(at('2026-09-13T12:00:00'), now)).toBe('2 days ago')
-    expect(relative(at('2026-09-15T12:30:00'), now)).toBe('in 30 minutes')
+    expect(relative(at('2026-09-15T12:00:40'), now, 'utc')).toBe('just now')
+    expect(relative(at('2026-09-15T11:59:50'), now, 'utc')).toBe('1 minute ago')
+    expect(relative(at('2026-09-15T11:56:00'), now, 'utc')).toBe('4 minutes ago')
+    expect(relative(at('2026-09-15T11:00:00'), now, 'utc')).toBe('1 hour ago')
+    expect(relative(at('2026-09-13T12:00:00'), now, 'utc')).toBe('2 days ago')
+    expect(relative(at('2026-09-15T12:30:00'), now, 'utc')).toBe('in 30 minutes')
   })
 })

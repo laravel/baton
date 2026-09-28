@@ -11,8 +11,8 @@ const ANY_CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/
 /**
  * A string with nothing in it a terminal would act on.
  *
- * API strings reach the screen — a log line any visitor to a deployed app can put there, command
- * output, resource names — and a terminal obeys what they carry: OSC 52 writes the clipboard,
+ * Strings from outside reach the screen — a log line any visitor to a web app can put there,
+ * command output, names from an API — and a terminal obeys what they carry: OSC 52 writes the clipboard,
  * OSC 8 draws a link that opens somewhere other than it says, and a cursor move overwrites what
  * was printed above it. Whole sequences go first so their parameters do not linger as text.
  */

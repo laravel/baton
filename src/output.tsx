@@ -41,7 +41,7 @@ import { TextInput } from './components/TextInput.js'
 import { TitledBox } from './components/TitledBox.js'
 import type { CalloutContent } from './elements.js'
 import { glyph } from './glyphs.js'
-import { pieces, relative, toMoment } from './moment.js'
+import { pieces, relative, toMoment, type Zone } from './moment.js'
 import { graphemes } from './keys.js'
 import { type Info, infoText } from './options.js'
 import type { RequiredOption } from './validate.js'
@@ -137,10 +137,13 @@ export function table(options: {
   )
 }
 
-/** A language `highlight.ts` registers is highlighted and titled Code; anything else is output, shown as it came. */
+/**
+ * A language `highlight.ts` registers is highlighted and titled Code; anything else, the default
+ * included, is output, shown as it came.
+ */
 export function codeBlock(
   code: string,
-  language = 'php',
+  language = 'output',
   options: {
     title?: string
     footer?: string
@@ -239,7 +242,7 @@ export type DataTableOptions = {
   title?: string | undefined
   headers: readonly string[]
   rows: readonly DataTableRow[]
-  /** For a list the API pages: where the rows after `rows` come from, and how to search it. */
+  /** For a paged list: where the rows after `rows` come from, and how to search it. */
   feed?: DataTableFeed | undefined
   scroll?: number
   /** Extra keys that act on the highlighted row. Enter always selects. */
@@ -571,10 +574,14 @@ export type DateTimeOptions = {
   earliest: Date
   latest: Date
   hint?: string
+  /** Show and take UTC rather than the machine's local time, for a CLI whose timestamps are UTC. */
+  utc?: boolean
 }
 
 /** A moment in time, a field at a time. Resolves with a `Date`; see `DateTime`. */
 export async function dateTime(options: DateTimeOptions): Promise<Date> {
+  const zone: Zone = options.utc === true ? 'utc' : 'local'
+
   return runPrompt<Date, Date>({
     label: options.label,
     element: ({ width, onSubmit, onCancel }) => (
@@ -584,19 +591,23 @@ export async function dateTime(options: DateTimeOptions): Promise<Date> {
         earliest={options.earliest}
         latest={options.latest}
         {...(options.hint === undefined ? {} : { hint: options.hint })}
+        zone={zone}
         width={width}
         onSubmit={onSubmit}
         onCancel={() => onCancel(options.defaultValue ?? options.latest)}
       />
     ),
-    describe: (value) => ({ value: stamp(value), info: relative(toMoment(value), new Date()) }),
-    canceled: (value) => stamp(value),
+    describe: (value) => ({
+      value: stamp(value, zone),
+      info: relative(toMoment(value, zone), new Date(), zone),
+    }),
+    canceled: (value) => stamp(value, zone),
   })
 }
 
-/** `2026-09-15 14:30` — what the prompt showed, not the ISO the API is sent. */
-const stamp = (value: Date): string =>
-  pieces(toMoment(value))
+/** `2026-09-15 14:30 UTC` — what the prompt showed, not the ISO a caller sends on. */
+const stamp = (value: Date, zone: Zone): string =>
+  pieces(toMoment(value, zone), zone)
     .map((piece) => piece.text + piece.after)
     .join('')
 

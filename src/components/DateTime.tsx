@@ -3,7 +3,7 @@ import { Text } from './Text.js'
 import { useState } from 'react'
 import { glyph } from '../glyphs.js'
 import { isCancel, isEnter, keystrokes } from '../keys.js'
-import type { Moment, Segment } from '../moment.js'
+import type { Moment, Segment, Zone } from '../moment.js'
 import {
   SEGMENTS,
   WIDTHS,
@@ -23,10 +23,10 @@ import { TitledBox } from './TitledBox.js'
 /**
  * A moment in time, edited a field at a time.
  *
- * Not a calendar grid: browsing months is the wrong shape for what this is asked for. The one
- * place a timestamp is wanted — restoring a database to just before something broke — the answer
- * is always near now and always inside a window, so the useful thing is a bounded field you nudge,
- * with the distance from now spelled out underneath.
+ * Not a calendar grid: browsing months is the wrong shape for what a CLI asks for. A timestamp is
+ * wanted for things like restoring to just before something broke, where the answer is near now
+ * and inside a window, so the useful thing is a bounded field you nudge, with the distance from
+ * now spelled out underneath.
  *
  * Left and right move between the fields, up and down change the one under the cursor, and digits
  * type into it. Every change is clamped into the window, so an invalid moment cannot be submitted
@@ -35,12 +35,13 @@ import { TitledBox } from './TitledBox.js'
 
 export type DateTimeProps = {
   label: string
-  /** Defaults to `latest`, which is the answer most of the way there for a restore. */
+  /** Defaults to `latest`: the answer is usually close to the most recent moment allowed. */
   defaultValue?: Date | undefined
   earliest: Date
   latest: Date
   /** Defaults to naming the directions and the window; see `guidance`. */
   hint?: string | undefined
+  zone: Zone
   width: number
   onSubmit: (value: Date) => void
   onCancel: (label: string) => void
@@ -54,6 +55,7 @@ export function DateTime({
   earliest: rawEarliest,
   latest: rawLatest,
   hint,
+  zone,
   width,
   onSubmit,
   onCancel,
@@ -62,12 +64,12 @@ export function DateTime({
   const earliest = floorToMinute(rawEarliest)
   const latest = floorToMinute(rawLatest)
 
-  const start = clamp(toMoment(defaultValue ?? latest), earliest, latest)
+  const start = clamp(toMoment(defaultValue ?? latest, zone), earliest, latest, zone)
 
   /** The fields this window can actually move through; see `movable`. */
   const open = (moment: Moment): number[] =>
     SEGMENTS.map((_, index) => index).filter((index) =>
-      movable(moment, SEGMENTS[index] as Segment, earliest, latest),
+      movable(moment, SEGMENTS[index] as Segment, earliest, latest, zone),
     )
 
   /** The coarsest field that moves — the day on a week of history, the hour on a day of it. */
@@ -101,7 +103,7 @@ export function DateTime({
     if (key.upArrow || key.downArrow) {
       const moment = step(current.moment, here, key.upArrow ? 1 : -1)
 
-      return { ...current, moment: clamp(moment, earliest, latest), typed: '' }
+      return { ...current, moment: clamp(moment, earliest, latest, zone), typed: '' }
     }
 
     if (!/^[0-9]$/.test(input)) {
@@ -112,7 +114,7 @@ export function DateTime({
     // be typed straight through without touching the arrows.
     const typed = (current.typed + input).slice(-WIDTHS[here])
     const value = Number.parseInt(typed, 10)
-    const moment = clamp(withSegment(current.moment, here, value), earliest, latest)
+    const moment = clamp(withSegment(current.moment, here, value), earliest, latest, zone)
     const full = typed.length === WIDTHS[here]
 
     return {
@@ -130,9 +132,9 @@ export function DateTime({
     }
 
     if (isEnter(input, key)) {
-      // `toDate`, not the `Date` constructor: the constructor reads its arguments as local time
-      // and the moment is UTC, so building it here shifted the answer by the machine's offset.
-      onSubmit(toDate(state.moment))
+      // `toDate`, not the `Date` constructor: the constructor always reads its arguments as local
+      // time, so a UTC moment built here shifted the answer by the machine's offset.
+      onSubmit(toDate(state.moment, zone))
 
       return
     }
@@ -153,25 +155,26 @@ export function DateTime({
    * long ago the *current* value is, never where the bottom is.
    */
   const guidance =
-    hint ?? `↓ earlier · ↑ later · ←→ move · back to ${relative(toMoment(earliest), latest)}`
+    hint ??
+    `↓ earlier · ↑ later · ←→ move · back to ${relative(toMoment(earliest, zone), latest, zone)}`
 
   return (
     <>
       <Gutter isBox={true} symbol={glyph.pending}>
-        <TitledBox title={label} footer={relative(state.moment, now)} width={width}>
+        <TitledBox title={label} footer={relative(state.moment, now, zone)} width={width}>
           <Box>
             <Text>
-              {pieces(state.moment).map((piece) => {
-                const fixed = !movable(state.moment, piece.segment, earliest, latest)
+              {pieces(state.moment, zone).map((piece) => {
+                const fixed = !movable(state.moment, piece.segment, earliest, latest, zone)
 
                 return (
                   <Text key={piece.segment}>
                     <Text inverse={piece.segment === segment} dimColor={fixed}>
                       {piece.text}
                     </Text>
-                    {/* The separators follow the field before them; ` UTC` is always dim, since
-                        it is a label rather than something the cursor can reach. */}
-                    <Text dimColor={fixed || piece.after === ' UTC'}>{piece.after}</Text>
+                    {/* The separators follow the field before them; the zone after the minute is
+                        always dim, since it is a label rather than something the cursor can reach. */}
+                    <Text dimColor={fixed || piece.segment === 'minute'}>{piece.after}</Text>
                   </Text>
                 )
               })}
