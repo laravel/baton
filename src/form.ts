@@ -2,7 +2,7 @@ import { CliError, CommandExit, plain } from './errors.js'
 import { EXIT_CODES } from './exit-codes.js'
 import type { Ui } from './headless.js'
 import { writeErrorJson } from './json-output.js'
-import { MASK } from './sensitive.js'
+import { isSensitiveKey, MASK } from './sensitive.js'
 
 /**
  * A command's inputs, and the loop that runs it again when a server rejects one of them.
@@ -47,6 +47,9 @@ export type FieldSpec<T> = {
    * The value never leaves this process. A rejected field's value is echoed into the headless
    * error payload so a caller can see what it sent — which is the right call for a name and the
    * wrong one for a secret, since that payload lands in CI logs.
+   *
+   * Defaults to whether the key names a secret (`isSensitiveKey`), so forgetting it on `token`
+   * does not leak one. Pass `false` for a key that only looks like one.
    */
   sensitive?: boolean
 }
@@ -71,7 +74,7 @@ export type Form = {
    * Registers a field that is never asked for, so a validation error can name it, and hands back
    * whatever its flag carried.
    */
-  declare: (key: string, options?: { flag?: string }) => string | undefined
+  declare: (key: string, options?: { flag?: string; sensitive?: boolean }) => string | undefined
   /**
    * Runs `work` with every field it defines filed under `name`.
    *
@@ -156,7 +159,7 @@ export function createForm({ flags, args = {}, interactive, wantsJson, ui }: For
       flag,
       name: key,
       promptable: true,
-      sensitive: spec.sensitive === true,
+      sensitive: spec.sensitive ?? isSensitiveKey(key),
     })
 
     return resolve(scoped, key, flag, spec)
@@ -222,11 +225,19 @@ export function createForm({ flags, args = {}, interactive, wantsJson, ui }: For
     })
   }
 
-  const declare = (key: string, options: { flag?: string } = {}): string | undefined => {
+  const declare = (
+    key: string,
+    options: { flag?: string; sensitive?: boolean } = {},
+  ): string | undefined => {
     const scoped = scopedKey(key)
     const flag = options.flag ?? flagFor(key)
 
-    fields.set(scoped, { flag, name: key, promptable: false, sensitive: false })
+    fields.set(scoped, {
+      flag,
+      name: key,
+      promptable: false,
+      sensitive: options.sensitive ?? isSensitiveKey(key),
+    })
 
     const passed = prefix === '' ? given(flag) : undefined
 

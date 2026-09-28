@@ -66,6 +66,43 @@ describe('a headless form', () => {
     expect(written).toContain(MASK)
   })
 
+  it('does not quote a field whose key names a secret, unmarked', async () => {
+    const { written } = await stderrOf({ 'api-token': 'hunter2' }, async (form) => {
+      await form.field<string>('api_token', { prompt: () => Promise.resolve('') })
+
+      throw refuse({ api_token: ['Invalid.'] })
+    })
+
+    expect(written).not.toContain('hunter2')
+    expect(written).toContain(MASK)
+  })
+
+  it('quotes a secret-looking key marked not sensitive', async () => {
+    const { written } = await stderrOf({ 'token-name': 'ci' }, async (form) => {
+      await form.field<string>('token_name', {
+        sensitive: false,
+        prompt: () => Promise.resolve(''),
+      })
+
+      throw refuse({ token_name: ['Taken.'] })
+    })
+
+    expect(JSON.parse(written)).toMatchObject({ values: { token_name: 'ci' } })
+  })
+
+  it('does not quote a declared value that is sensitive', async () => {
+    const { written } = await stderrOf({ token: 'hunter2', key: 'k-1' }, async (form) => {
+      form.declare('token')
+      form.declare('key', { sensitive: true })
+
+      throw refuse({ token: ['Invalid.'], key: ['Invalid.'] })
+    })
+
+    expect(written).not.toContain('hunter2')
+    expect(written).not.toContain('k-1')
+    expect(JSON.parse(written)).toMatchObject({ values: { token: MASK, key: MASK } })
+  })
+
   // Only a rejection is worth asking again for; anything else is the command's to raise.
   it('throws any other error straight through', async () => {
     const failure = new CliError('Server down.')

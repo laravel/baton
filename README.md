@@ -343,7 +343,7 @@ throw new CliError('The name is taken.', {
 
 Typically, you will throw this from the one place your CLI talks to its API, whenever the API refuses what it was sent. For a Laravel application, that is a `422` response and its `errors` object.
 
-On a headless run, nobody can fix the answer, so the form writes a single JSON error to stderr instead, including the values it sent, and exits with code `5`. A field marked `sensitive` is reported as `*****`, since that output tends to land in CI logs.
+On a headless run, nobody can fix the answer, so the form writes a single JSON error to stderr instead, including the values it sent, and exits with code `5`. A field marked `sensitive` is reported as `*****`, since that output tends to land in CI logs. A field whose key names a secret, such as `token` or `password`, is sensitive unless you pass `sensitive: false`, and `declare` takes the same option.
 
 > [!WARNING]
 > Everything inside `submit` runs again after a rejection, not just the fields. Keep the request that may be rejected as the last thing in the body, and make sure anything before it is safe to repeat.
