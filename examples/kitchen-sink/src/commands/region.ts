@@ -24,7 +24,7 @@ export default class Region extends BaseCommand {
       throw new CliError(`No region named \`${args.name}\`.`, { code: 'not_found' })
     }
 
-    this.emitJsonAndExit(region)
+    this.respond(region)
 
     ui.details([
       ['Name', region.name],

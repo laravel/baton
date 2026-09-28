@@ -5,20 +5,16 @@ import { headlessLogger } from './task-log.js'
  * restated here — restating it meant every new prompt had to be declared twice, and they drifted.
  *
  * `typeof import` is erased, so naming the module costs nothing at runtime and JSON runs still
- * never load Ink. `Omit` rather than a list of names on purpose: a new export belongs to the
- * surface by default, and this file stops compiling until it has a no-op.
- *
- * `cancel` is left out because it returns `never`: it ends the process, and there is no no-op
- * version of that.
+ * never load Ink. The whole module rather than a list of names on purpose: a new export belongs to
+ * the surface by default, and this file stops compiling until it has a no-op.
  *
  * A CLI with views of its own extends both halves the same way: its surface re-exports this one,
  * and its headless object spreads `headlessUi`.
  */
-export type Ui = Omit<typeof import('./output.js'), 'cancel'>
+export type Ui = typeof import('./output.js')
 
 /** Handed back on JSON runs, so human chrome can never leak into machine output. */
 export const headlessUi: Ui = {
-  note: () => {},
   callout: () => {},
   intro: () => {},
   success: () => {},
@@ -28,9 +24,10 @@ export const headlessUi: Ui = {
   value: () => {},
   table: () => {},
   codeBlock: () => {},
-  outputSteps: () => {},
+  outputs: () => {},
   metricChart: () => {},
   details: () => {},
+  change: () => {},
   slideIn: () => Promise.resolve(),
 
   // A headless run answers nothing, so every prompt reports the absence of an answer rather than

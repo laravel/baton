@@ -18,7 +18,7 @@ class Show extends BaseCommand {
 
     await this.open('Show', flags)
 
-    this.emitJsonAndExit({ name: 'nib', secret: 'hunter2' })
+    this.respond({ name: 'nib', secret: 'hunter2' })
   }
 }
 

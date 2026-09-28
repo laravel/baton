@@ -2,7 +2,8 @@
  * The command layer, on oclif. The one entry that imports it: everything else in nib works with
  * any parser, or none.
  */
-export { BaseCommand, type Columns, type Masker } from './base-command.js'
+export { BaseCommand, type Masker } from './base-command.js'
+export type { Columns } from './columns.js'
 export { limitFrom, listFlags, truncatedMessage } from './list-flags.js'
 export { commandNotFound } from './command-not-found.js'
 export { BaseHelp } from './help.js'

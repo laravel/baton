@@ -125,7 +125,7 @@ export default class CreateNib extends BaseCommand {
       await ui.spin('Initializing git...', () => run('git', ['init', '--quiet'], root))
     }
 
-    this.emitJsonAndExit({
+    this.respond({
       name,
       directory: root,
       files: Object.keys(written),

@@ -9,7 +9,6 @@ import {
   LICENSES,
   REGION_COLUMNS,
   REGIONS,
-  type Region,
   TAKEN,
   TEMPLATES,
   wait,
@@ -89,7 +88,7 @@ export default class Create extends BaseCommand {
       }
     })
 
-    this.emitJsonAndExit(project)
+    this.respond(project)
 
     await this.summarize(ui, project)
 
@@ -231,18 +230,15 @@ export default class Create extends BaseCommand {
 
     await ui.spin('Fetching regions...', () => source.more())
 
-    const toRows = (regions: readonly Region[]) =>
-      regions.map((region) => [region.name, ...REGION_COLUMNS.row(region)])
-
-    const row = await ui.dataTable({
+    const region = await ui.dataTable({
       title: 'Region',
-      headers: REGION_COLUMNS.headers,
-      rows: toRows(source.items),
-      feed: feedFor(source, toRows, async (query) => toRows((await fetchRegions(1, query)).items)),
-      describe: (chosen) => ({ value: chosen[0] ?? '', info: chosen[1] }),
+      items: source.items,
+      columns: REGION_COLUMNS,
+      feed: feedFor(source, async (query) => (await fetchRegions(1, query)).items),
+      describe: (chosen) => ({ value: chosen.name, info: chosen.area }),
     })
 
-    return row?.[0] ?? REGIONS[0]?.name ?? 'region-01'
+    return region?.name ?? REGIONS[0]?.name ?? 'region-01'
   }
 
   /** Every static block, for the look of each. */
@@ -284,7 +280,7 @@ export default class Create extends BaseCommand {
       'ts',
     )
 
-    ui.outputSteps([
+    ui.outputs([
       { title: 'Install', output: 'added 212 packages in 3s', state: 'success' },
       { title: 'Build', output: 'dist/index.js  4.2 kB', state: 'success' },
       { title: 'Deploy', output: '', state: 'idle' },
@@ -324,7 +320,7 @@ export default class Create extends BaseCommand {
       { info: project.template },
     )
 
-    ui.note('A note is one line.', 'info')
+    ui.info('An info note is one line.')
     ui.warning('A warning ends in a full stop.')
     ui.error('An error says "Could not…", never "Failed to…".')
   }

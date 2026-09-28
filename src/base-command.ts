@@ -1,4 +1,5 @@
 import { Command, Flags } from '@oclif/core'
+import type { Columns } from './columns.js'
 import { ExitError } from '@oclif/core/errors'
 import { CliError, CommandExit } from './errors.js'
 import { EXIT_CODES } from './exit-codes.js'
@@ -8,9 +9,6 @@ import { isInteractive, wantsJson } from './interactivity.js'
 import { toJsonPayload, writeErrorJson, writeJson, writeWarningJson } from './json-output.js'
 import { limitFrom, truncatedMessage } from './list-flags.js'
 import { feedFor, listing, type Listing, type Page } from './listing.js'
-
-/** How a table shows one kind of item: its headers, and the cells for one of them. */
-export type Columns<T> = { headers: readonly string[]; row: (item: T) => readonly string[] }
 
 /** What masks a command's JSON payload; see `jsonModel`. */
 export type Masker = { mask(value: never, reveal: boolean): unknown }
@@ -134,13 +132,14 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
   }
 
   /**
-   * Applies `--fields`, emits, and ends the run.
+   * On a JSON run, the command's answer: applies `--fields`, emits, and ends the run. For a person
+   * it does nothing, and the command carries on to say the same thing on the timeline.
    *
    * The exit code is a parameter because a command can finish cleanly while what it *ran* did
    * not: one that watches a job emits the job and then exits with its outcome. Everything else
    * leaves it alone and succeeds.
    */
-  protected emitJsonAndExit(data: unknown, exitCode: number = EXIT_CODES.success): void {
+  protected respond(data: unknown, exitCode: number = EXIT_CODES.success): void {
     if (!this.jsonEnabled()) {
       return
     }
@@ -165,10 +164,6 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
     return Array.isArray(data)
       ? data.map((item) => model.mask(item as never, reveal))
       : model.mask(data as never, reveal)
-  }
-
-  protected failAndExit(message: string, exitCode: number = EXIT_CODES.failure): never {
-    throw new CliError(message, { exitCode })
   }
 
   /**
@@ -252,15 +247,15 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
       opens?: string
       /** Ids that command needs before the row's own, when it is scoped to a parent. */
       scope?: readonly string[]
-      /** For an item with no name: what the chosen row reads as once the table collapses. */
-      describe?: (row: readonly string[]) => { value: string; info?: string | undefined }
+      /** For an item with no name: what it reads as once the table collapses. */
+      describe?: (item: T) => { value: string; info?: string | undefined }
       /** `fetchPage` filters by `name` on the server, so the table's search can ask it. */
       filtersByName?: boolean
     },
   ): Promise<void> {
     const source = this.listing((page) => fetchPage(page))
 
-    await this.emitListingAndExit(source)
+    await this.respondWithList(source)
     await ui.spin(options.fetching, () => source.more())
 
     if (source.items.length === 0) {
@@ -269,37 +264,31 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
       return
     }
 
-    this.sayIfLimited(ui, source)
+    this.explainLimit(ui, source)
 
+    // The table's first two columns are the id and the name, which is what a pick collapses into.
     const describe =
-      options.describe ?? ((row: readonly string[]) => ({ value: row[1] ?? '', info: row[0] }))
+      options.describe ??
+      ((item: T) => {
+        const [id, name] = options.columns.row(item)
 
-    const seen = new Map<string, T>()
-
-    const toRows = (items: readonly T[]): string[][] =>
-      items.map((item) => {
-        seen.set(options.id(item), item)
-
-        return [options.id(item), ...options.columns.row(item)]
+        return { value: name ?? '', info: id }
       })
 
-    const chosen = await ui.dataTable({
-      headers: options.columns.headers,
-      rows: toRows(source.items),
+    const picked = await ui.dataTable({
+      items: source.items,
+      columns: options.columns,
       feed: feedFor(
         source,
-        toRows,
         options.filtersByName === true
-          ? async (query) => toRows((await fetchPage(1, query)).items)
+          ? async (query) => (await fetchPage(1, query)).items
           : undefined,
       ),
-      describe: (row) => ({ ...describe(row), title: options.label }),
+      describe: (item) => ({ ...describe(item), title: options.label }),
       announce: options.opens === undefined,
     })
 
-    const picked = chosen === null ? undefined : seen.get(chosen[0] ?? '')
-
-    if (options.opens === undefined || picked === undefined) {
+    if (options.opens === undefined || picked === null) {
       return
     }
 
@@ -311,8 +300,8 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
     return listing(fetchPage, { limit: limitFrom(this.parsedFlags?.limit) })
   }
 
-  /** On a JSON run, every page up to the limit and then the end; otherwise nothing. */
-  protected async emitListingAndExit<T>(source: Listing<T>): Promise<void> {
+  /** On a JSON run, every page up to the limit as the command's answer; otherwise nothing. */
+  protected async respondWithList<T>(source: Listing<T>): Promise<void> {
     if (!this.jsonEnabled()) {
       return
     }
@@ -325,14 +314,14 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
       writeWarningJson(truncatedMessage(source.items.length, source.total, false))
     }
 
-    this.emitJsonAndExit(source.items)
+    this.respond(source.items)
   }
 
   /**
    * Known after the first page, so it is said before the table rather than when someone scrolls
    * into the end of it.
    */
-  protected sayIfLimited<T>(ui: Ui, source: Listing<T>): void {
+  protected explainLimit<T>(ui: Ui, source: Listing<T>): void {
     if (source.total !== null && source.total > source.limit) {
       ui.info(truncatedMessage(source.limit, source.total, true))
     }
@@ -347,7 +336,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
     await this.confirmDestructive(ui, options.confirm)
     await ui.spin(options.spinner, work)
 
-    this.emitJsonAndExit(options.json)
+    this.respond(options.json)
 
     ui.success(options.done)
   }
@@ -374,7 +363,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
     }
 
     if (!this.isInteractive) {
-      this.failAndExit('No fields to update. Provide at least one option.')
+      throw new CliError('No fields to update. Provide at least one option.')
     }
 
     const chosen = await ui.multiselect({
@@ -383,15 +372,10 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
     })
 
     if (chosen.length === 0) {
-      this.failAndExit('No fields to update. Select at least one option.')
+      throw new CliError('No fields to update. Select at least one option.')
     }
 
     return { fields: fields.filter((field) => chosen.includes(field.key)), fromFlags: false }
-  }
-
-  /** Old value then new, before anything is sent. */
-  protected reportChange(ui: Ui, label: string, was: string | null, now: string): void {
-    ui.details([[label, [[`${was ?? '—'} →`, now]]]])
   }
 
   /**
@@ -486,13 +470,13 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
   ): Promise<never> {
     const ui = await this.ui()
 
-    ui.note(message, tone)
+    ui[tone](message)
 
     if (stack !== undefined) {
       if (process.env.DEBUG === undefined) {
         ui.info('Re-run with `DEBUG=*` for the stack trace.')
       } else {
-        ui.note(stack, 'warning')
+        ui.warning(stack)
       }
     }
 

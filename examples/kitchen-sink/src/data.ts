@@ -14,7 +14,7 @@ export const REGIONS: readonly Region[] = Array.from({ length: 60 }, (_, index) 
 
 export const REGION_COLUMNS: Columns<Region> = {
   headers: ['Name', 'Area', 'Latency'],
-  row: (region) => [region.area, `${region.latency}ms`],
+  row: (region) => [region.name, region.area, `${region.latency}ms`],
 }
 
 const PER_PAGE = 20

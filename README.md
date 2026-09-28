@@ -108,7 +108,7 @@ export default class Hello extends BaseCommand {
       }),
     )
 
-    this.emitJsonAndExit({ greeting: `Hello, ${name}!` })
+    this.respond({ greeting: `Hello, ${name}!` })
 
     ui.success(`Said hello to \`${name}\`.`)
   }
@@ -121,7 +121,7 @@ The `open` method draws the command's title and hands back `ui`, the object you 
 
 The `form` asks for the name. If `--name` was passed, the flag answers the question. If a person is at the terminal, they are asked. If nobody is, the `fallback` answers instead.
 
-Finally, `emitJsonAndExit` does exactly what its name says on a JSON run, and nothing at all otherwise. Everything after it is for people.
+Finally, `respond` is the command's answer on a JSON run: it writes the JSON and ends the run. For a person it does nothing at all, so everything after it is for people.
 
 Commands are registered in your CLI's `src/index.ts`:
 
@@ -273,15 +273,18 @@ Once answered, each prompt collapses into a small box that shows its answer, so 
 
 The `dateTime` prompt works in the machine's local time. If every other timestamp your CLI prints is UTC, pass `utc: true`, so the one timestamp people type always agrees with the ones they read.
 
-For a table people choose from, use `dataTable`. Given a `feed`, it loads more rows as you scroll and can search on the server:
+For a table people choose from, use `dataTable`. You give it your items and the columns to show them in, and it gives you back the item that was chosen:
 
 ```ts
-const row = await ui.dataTable({
+const REGION_COLUMNS: Columns<Region> = {
   headers: ['Name', 'Area'],
-  rows: firstPage,
-  feed: { total: 60, done: false, more: loadNextPage, search: searchServer },
-})
+  row: (region) => [region.name, region.area],
+}
+
+const region = await ui.dataTable({ title: 'Region', items: regions, columns: REGION_COLUMNS })
 ```
+
+Given a `feed`, the table loads more items as you scroll and can search on the server. Search results come back as items too, even ones the table never loaded.
 
 <a name="forms"></a>
 
@@ -350,6 +353,15 @@ export default class CacheList extends BaseCommand {
       opens: 'cache:get',
     })
   }
+}
+```
+
+Columns describe every cell in a row, starting with the id, so the headers and cells always line up:
+
+```ts
+const CACHE_COLUMNS: Columns<Cache> = {
+  headers: ['ID', 'Name', 'Region'],
+  row: (cache) => [cache.id, cache.name, cache.region],
 }
 ```
 
@@ -508,7 +520,7 @@ nib is split so that a JSON run never pays for what it does not draw:
 | `@laravel/nib/headless`   | The silent `ui` stand-in, and the `Ui` type                              | No        |
 | `@laravel/nib/callout`    | Callout building blocks                                                  | No        |
 | `@laravel/nib/highlight`  | `registerLanguage`                                                       | No        |
-| `@laravel/nib/utils`      | Wrapping, truncating, keys, and sparklines                               | No        |
+| `@laravel/nib/utils`      | Truncating, relative time, and sparklines                                | No        |
 
 <a name="conventions"></a>
 

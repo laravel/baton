@@ -16,6 +16,8 @@ export {
   writeOpener,
 } from './screen.js'
 export { glyph, RAIL_COLOR } from './glyphs.js'
+export { graphemes, isCancel, isEnter, keystrokes } from './keys.js'
+export { wrapProse } from './wrap.js'
 export { CodeSpans } from './components/Code.js'
 export { Gutter, type GutterProps } from './components/Gutter.js'
 export { Prose } from './components/Prose.js'

@@ -3,6 +3,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { Args, Flags } from '@oclif/core'
 import { BaseCommand } from './base-command.js'
+import { CliError } from './errors.js'
 import { cli } from './examples.js'
 import type { CompletionCommand, Shell } from './completions.js'
 import {
@@ -67,7 +68,7 @@ export class Completions extends BaseCommand {
 
   private async install(ui: Ui, shell: Shell): Promise<void> {
     if (!this.isInteractive) {
-      this.failAndExit(
+      throw new CliError(
         'Shell completions must be installed interactively. Use --print to output the script.',
       )
     }

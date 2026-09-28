@@ -201,7 +201,7 @@ export default class Hello extends BaseCommand {
       }),
     )
 
-    this.emitJsonAndExit({ greeting: \`Hello, \${name}!\` })
+    this.respond({ greeting: \`Hello, \${name}!\` })
 
     ui.success(\`Said hello to \\\`\${name}\\\`.\`)
   }

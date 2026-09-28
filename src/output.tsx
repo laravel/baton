@@ -15,10 +15,11 @@ import { Confirm } from './components/Confirm.js'
 import type { DetailEntry } from './components/DataList.js'
 import { DataList } from './components/DataList.js'
 import { DateTime } from './components/DateTime.js'
+import type { Columns } from './columns.js'
 import type {
   DataTableAction,
-  DataTableChoice,
-  DataTableFeed,
+  DataTableChoice as RowChoice,
+  DataTableFeed as RowFeed,
   DataTableRow,
 } from './components/DataTable.js'
 import { DataTable } from './components/DataTable.js'
@@ -68,7 +69,7 @@ import {
  * command never mounts a reconciler.
  */
 
-export function note(message: string, type: NoteType): void {
+function note(message: string, type: NoteType): void {
   writeBlock(<Note message={message} type={type} width={measureFor(longestToken(message))} />)
 }
 
@@ -197,7 +198,7 @@ const SPARK_WIDTH = 60
  * A sequence of steps, a box each, all at one width: sized per box they would step in and out
  * down the rail, which reads as structure where there is none.
  */
-export function outputSteps(steps: readonly OutputStep[]): void {
+export function outputs(steps: readonly OutputStep[]): void {
   const shown = steps.map((step) => ({ ...step, output: expandTabs(step.output) }))
   const width = measureFor(
     Math.max(0, ...shown.map((step) => outputMeasure(step.output, step.title))),
@@ -237,20 +238,39 @@ export function details(entries: readonly DetailEntry[]): void {
   writeBlock(<DataList entries={entries} width={contentColumns()} />)
 }
 
-export type DataTableOptions = {
+/** What an update is about to change, old side then new, before anything is sent. */
+export function change(label: string, was: string | null, now: string): void {
+  details([[label, [[`${was ?? '—'} →`, now]]]])
+}
+
+/** Where the items after `items` come from, for a table over a paged list, and how to search it. */
+export type DataTableFeed<T> = {
+  /** Every item there is to reach, when known — what the footer counts and the thumb spans. */
+  total: number | null
+  /** `items` was already everything. */
+  done: boolean
+  /** The next page, to append. `capped` when it stopped at a limit with more behind it. */
+  more: () => Promise<{ items: readonly T[]; done: boolean; capped?: boolean }>
+  /**
+   * Search on the server. Without it, searching loads whatever is left and filters that — correct,
+   * and slow only for a list nobody could search on the server anyway.
+   */
+  search?: ((query: string) => Promise<readonly T[]>) | undefined
+}
+
+export type DataTableOptions<T> = {
   title?: string | undefined
-  headers: readonly string[]
-  rows: readonly DataTableRow[]
-  /** For a paged list: where the rows after `rows` come from, and how to search it. */
-  feed?: DataTableFeed | undefined
+  items: readonly T[]
+  columns: Columns<T>
+  feed?: DataTableFeed<T> | undefined
   scroll?: number
   /** Extra keys that act on the highlighted row. Enter always selects. */
   actions?: readonly DataTableAction[]
   /** As `select`'s: false leaves nothing behind when the table collapses. */
   announce?: boolean
-  /** How the chosen row reads once the table collapses. Defaults to joining the cells. */
+  /** How the chosen item reads once the table collapses. Defaults to joining its cells. */
   describe?:
-    | ((row: DataTableRow) => {
+    | ((item: T) => {
         value: string
         info?: string | undefined
         title?: string | undefined
@@ -333,31 +353,64 @@ async function runPrompt<Submitted, Canceled>(
 }
 
 /**
- * With `actions`, the answer says which key was pressed as well as which row — the caller has to
- * know whether Enter or `r` was hit. Without them there is only ever one answer, so it stays the
- * row index and the twenty-one callers that want nothing else are left alone.
+ * With `actions`, the answer says which key was pressed as well as which item — the caller has to
+ * know whether Enter or `r` was hit. Without them there is only ever one answer: the item.
  */
-export async function dataTable(
-  options: DataTableOptions & { actions: readonly DataTableAction[] },
-): Promise<DataTableChoice | null>
-export async function dataTable(options: DataTableOptions): Promise<DataTableRow | null>
-export async function dataTable(
-  options: DataTableOptions,
-): Promise<DataTableChoice | DataTableRow | null> {
+export async function dataTable<T>(
+  options: DataTableOptions<T> & { actions: readonly DataTableAction[] },
+): Promise<{ item: T; action: string } | null>
+export async function dataTable<T>(options: DataTableOptions<T>): Promise<T | null>
+export async function dataTable<T>(
+  options: DataTableOptions<T>,
+): Promise<{ item: T; action: string } | T | null> {
   if (!process.stdout.isTTY) {
     return null
   }
 
-  const chosen = await runPrompt<DataTableChoice | null, void>({
+  // The table deals in rows of text. Each row remembers the item it was drawn from, so what comes
+  // back is the item itself — a search result included, though the table never loaded it.
+  const drawn = new WeakMap<DataTableRow, T>()
+
+  const toRows = (items: readonly T[]): DataTableRow[] =>
+    items.map((item) => {
+      const row = [...options.columns.row(item)]
+
+      drawn.set(row, item)
+
+      return row
+    })
+
+  const feed = options.feed
+  const search = feed?.search
+
+  const rows: RowFeed | undefined =
+    feed === undefined
+      ? undefined
+      : {
+          total: feed.total,
+          done: feed.done,
+          more: async () => {
+            const page = await feed.more()
+
+            return {
+              rows: toRows(page.items),
+              done: page.done,
+              ...(page.capped === undefined ? {} : { capped: page.capped }),
+            }
+          },
+          search: search === undefined ? undefined : async (query) => toRows(await search(query)),
+        }
+
+  const chosen = await runPrompt<RowChoice | null, void>({
     label: options.title ?? '',
     // The width it is handed goes unused: a table fills the terminal rather than sharing the
     // fixed box rhythm, which is why it draws its own right edge.
     element: ({ onSubmit, onCancel }) => (
       <DataTable
         title={options.title}
-        headers={options.headers}
-        rows={options.rows}
-        feed={options.feed}
+        headers={options.columns.headers}
+        rows={toRows(options.items)}
+        feed={rows}
         scroll={options.scroll ?? 10}
         actions={options.actions}
         columns={usable()}
@@ -366,24 +419,26 @@ export async function dataTable(
       />
     ),
     describe: (choice) => {
-      const row = choice?.row
+      const item = choice === null ? undefined : drawn.get(choice.row)
 
-      if (row === undefined || options.announce === false) {
+      if (choice === null || item === undefined || options.announce === false) {
         return null
       }
 
-      const { value, info, title } = options.describe?.(row) ?? { value: row.join(', ') }
+      const { value, info, title } = options.describe?.(item) ?? { value: choice.row.join(', ') }
 
       return { value, info, label: title }
     },
     canceled: () => '',
   })
 
-  if (options.actions !== undefined) {
-    return chosen
+  const item = chosen === null ? undefined : drawn.get(chosen.row)
+
+  if (chosen === null || item === undefined) {
+    return null
   }
 
-  return chosen === null ? null : chosen.row
+  return options.actions === undefined ? item : { item, action: chosen.action }
 }
 
 /**
@@ -392,7 +447,7 @@ export async function dataTable(
  * Ctrl-C is not a value a command has to handle, it ends the run. The frame stays gray — the
  * glyph, title and message carry the state, as everywhere else.
  */
-export function cancel(label: string, value: string): never {
+function cancel(label: string, value: string): never {
   writeBlock(
     <>
       <Gutter isBox={true} symbol={glyph.failure}>
@@ -865,4 +920,12 @@ export async function spin<T>(label: string, work: () => Promise<T>): Promise<T>
   return withScreen(() => render(<Spinner label={label} />, { exitOnCtrlC: false }), work)
 }
 
-export type { DetailEntry, DataTableRow, Info, MultiSelectOption, SelectOption, TableRow }
+export type {
+  Columns,
+  DataTableAction,
+  DetailEntry,
+  Info,
+  MultiSelectOption,
+  SelectOption,
+  TableRow,
+}

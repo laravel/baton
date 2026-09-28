@@ -1,4 +1,5 @@
 import { CliError } from './errors.js'
+import type { DataTableFeed } from './output.js'
 
 /** One page of a list, however the server spells it. A CLI maps its own response shape to this. */
 export type Page<T> = {
@@ -157,24 +158,17 @@ export function listing<T>(
   }
 }
 
-type Row = readonly string[]
-
 /**
  * What a table needs to ask a listing for more — a `DataTableFeed`, built in one place so every
  * table over a listing behaves alike. The total is what the table can reach, so a limit caps it.
  */
 export const feedFor = <T>(
   source: Listing<T>,
-  toRows: (items: readonly T[]) => Row[],
-  search?: (query: string) => Promise<readonly Row[]>,
-) => ({
+  search?: (query: string) => Promise<readonly T[]>,
+): DataTableFeed<T> => ({
   total: source.total === null ? null : Math.min(source.total, source.limit),
   done: source.done,
-  more: async () => {
-    const rows = toRows(await source.more())
-
-    return { rows, done: source.done, capped: source.truncated }
-  },
+  more: async () => ({ items: await source.more(), done: source.done, capped: source.truncated }),
   search,
 })
 
