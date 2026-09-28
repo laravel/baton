@@ -44,15 +44,7 @@
       "strategy": "single",
       "target": "./dist/index.js"
     },
-    "dirname": "create-nib",
-    "exitCodes": {
-      "default": 1,
-      "failedFlagParsing": 2,
-      "invalidArgsSpec": 2,
-      "nonExistentFlag": 2,
-      "requiredArgs": 2,
-      "unexpectedArgs": 2
-    }
+    "dirname": "create-nib"
   },
   "engines": {
     "node": ">=22"

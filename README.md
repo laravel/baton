@@ -88,9 +88,6 @@ npm install @laravel/nib @oclif/core ink react
 
 Then extend `BaseCommand` in your commands, and point your `package.json`'s `oclif.helpClass` and `oclif.hooks.command_not_found` at nib's `BaseHelp` and `commandNotFound`. The scaffolder's output is the best reference for a CLI wired up by hand. For your agent, point your own `AGENTS.md` or `CLAUDE.md` at the guide nib ships in `node_modules/@laravel/nib/docs/AGENTS.md`.
 
-> [!NOTE]
-> Your `package.json` should set `oclif.exitCodes` with a `default` of `1` and every parsing failure at `2`. nib recognizes a usage error by its exit code, so nothing else may carry a `2`. The scaffolder writes this for you.
-
 <a name="your-first-command"></a>
 
 ## Your First Command

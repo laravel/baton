@@ -107,15 +107,6 @@ function packageJson({ name, description, nib }: Answers): string {
       hooks: {
         command_not_found: { target: './dist/index.js', identifier: 'COMMAND_NOT_FOUND' },
       },
-      // `BaseCommand.catch` tells a usage error by its 2, so nothing else may carry one.
-      exitCodes: {
-        default: 1,
-        failedFlagParsing: 2,
-        invalidArgsSpec: 2,
-        nonExistentFlag: 2,
-        requiredArgs: 2,
-        unexpectedArgs: 2,
-      },
     },
   })
 }

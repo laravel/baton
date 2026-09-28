@@ -1,4 +1,4 @@
-import { Command, Flags } from '@oclif/core'
+import { Command, Flags, type Interfaces } from '@oclif/core'
 import type { Columns } from './columns.js'
 import { ExitError } from '@oclif/core/errors'
 import { CliError, CommandExit } from './errors.js'
@@ -29,10 +29,6 @@ export type Masker = { mask(value: never, reveal: boolean): unknown }
  *
  * `U` is the surface `ui()` hands back. A CLI with views of its own passes its surface's type and
  * overrides `ui()` to load it; one without leaves both alone.
- *
- * The CLI's `package.json` must set `oclif.exitCodes` with `default: 1` and every parse failure
- * at 2 (`failedFlagParsing`, `nonExistentFlag`, `requiredArgs`, …). `catch` tells a usage error
- * by that 2, which only works if nothing else carries it.
  */
 export abstract class BaseCommand<U extends Ui = Ui> extends Command {
   static override enableJsonFlag = true
@@ -427,6 +423,26 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
     }
   }
 
+  /**
+   * Whatever the parser throws is input it refused, however it says so: oclif's own errors carry
+   * `parse`, but a flag whose `parse` threw is a plain error, told apart only by an exit code the
+   * CLI would have had to configure.
+   */
+  protected override async parse<
+    F extends Record<string, unknown>,
+    B extends Record<string, unknown>,
+    A extends Record<string, unknown>,
+  >(
+    options?: Interfaces.Input<F, B, A>,
+    argv?: string[],
+  ): Promise<Interfaces.ParserOutput<F, B, A>> {
+    try {
+      return await super.parse(options, argv)
+    } catch (error) {
+      throw new UsageError(error)
+    }
+  }
+
   override async catch(error: unknown): Promise<never> {
     if (error instanceof CommandExit) {
       return this.exit(error.exitCode) as never
@@ -454,7 +470,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
       return this.report(error.message, error.exitCode, undefined, error.tone)
     }
 
-    if (isUsageError(error)) {
+    if (error instanceof UsageError) {
       if (this.jsonEnabled()) {
         writeErrorJson({ message: error.message, code: 'invalid_usage' })
 
@@ -518,13 +534,10 @@ function exitCodeOf(error: unknown): number | undefined {
   return typeof oclif?.exit === 'number' ? oclif.exit : undefined
 }
 
-/**
- * Something the parser refused, which `oclif.exitCodes` says ends in 2.
- *
- * oclif's own parse errors all carry `parse`. A flag whose `parse` threw is a plain error the
- * parser tags with `failedFlagParsing` instead. Matching the tag is safe only because
- * `exitCodes.default` is 1: every other `CLIError` would otherwise carry 2 too.
- */
-const isUsageError = (error: unknown): error is Error =>
-  error instanceof Error &&
-  ('parse' in error || (error as { oclif?: { exit?: number } }).oclif?.exit === EXIT_CODES.usage)
+/** Input the parser refused, which ends in 2 whatever exit code oclif gave it. */
+class UsageError extends Error {
+  constructor(refused: unknown) {
+    super(refused instanceof Error ? refused.message : String(refused), { cause: refused })
+    this.name = 'UsageError'
+  }
+}

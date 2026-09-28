@@ -48,7 +48,7 @@ describe('the templates', () => {
     })
     expect(oclif.helpClass.identifier).toBe('HELP')
     expect(oclif.hooks.command_not_found.identifier).toBe('COMMAND_NOT_FOUND')
-    expect(oclif.exitCodes).toMatchObject({ default: 1, nonExistentFlag: 2, failedFlagParsing: 2 })
+    expect(oclif.exitCodes).toBeUndefined()
   })
 
   // A range let 4.23.15 in, and oclif's dev mode cannot register it.

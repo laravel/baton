@@ -58,6 +58,34 @@ class Stream extends BaseCommand {
   }
 }
 
+class Configure extends BaseCommand {
+  static override flags = {
+    port: Flags.integer(),
+    region: Flags.custom<string>({
+      parse: async (value) => {
+        if (value !== 'us-east-2') {
+          throw new Error(`No region named ${value}.`)
+        }
+
+        return value
+      },
+    })(),
+    broken: Flags.boolean(),
+  }
+
+  async run(): Promise<void> {
+    const { flags } = await this.parse(Configure)
+
+    await this.open('Configure', flags)
+
+    if (flags.broken === true) {
+      this.error('Something broke.')
+    }
+
+    this.respond(flags)
+  }
+}
+
 class Fail extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Fail)
@@ -70,7 +98,13 @@ class Fail extends BaseCommand {
 
 /** Runs a command headlessly, returning what it wrote and the code it ended with. */
 async function run(
-  command: typeof Show | typeof Connection | typeof Watching | typeof Stream | typeof Fail,
+  command:
+    | typeof Show
+    | typeof Connection
+    | typeof Watching
+    | typeof Stream
+    | typeof Configure
+    | typeof Fail,
   argv: string[],
 ) {
   const out: string[] = []
@@ -181,5 +215,38 @@ describe('a command on BaseCommand', () => {
 
     expect(JSON.parse(result.stderr)).toMatchObject({ error: true, code: 'invalid_usage' })
     expect(result.exitCode).toBe(2)
+  })
+
+  // nib's own package.json sets no `oclif.exitCodes`, which is what these rely on not needing.
+  describe('with no exitCodes configured', () => {
+    it('reports a flag value its own parse refused as invalid usage', async () => {
+      const typed = await run(Configure, ['--json', '--port=abc'])
+      const custom = await run(Configure, ['--json', '--region=mars'])
+
+      expect(JSON.parse(typed.stderr)).toMatchObject({ code: 'invalid_usage' })
+      expect(typed.exitCode).toBe(2)
+      expect(JSON.parse(custom.stderr)).toMatchObject({
+        code: 'invalid_usage',
+        message: expect.stringContaining('No region named mars.'),
+      })
+      expect(custom.exitCode).toBe(2)
+    })
+
+    it('reports this.error as a failure, not as usage', async () => {
+      const result = await run(Configure, ['--json', '--broken'])
+
+      expect(JSON.parse(result.stderr)).toMatchObject({
+        code: 'command_failed',
+        message: 'Something broke.',
+      })
+      expect(result.exitCode).toBe(1)
+    })
+
+    it('still runs a command whose flags parse', async () => {
+      const result = await run(Configure, ['--json', '--port=8080', '--region=us-east-2'])
+
+      expect(JSON.parse(result.stdout)).toMatchObject({ port: 8080, region: 'us-east-2' })
+      expect(result.exitCode).toBe(0)
+    })
   })
 })

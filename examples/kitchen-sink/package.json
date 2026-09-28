@@ -14,14 +14,6 @@
       "target": "./src/index.ts"
     },
     "dirname": "kitchen-sink",
-    "exitCodes": {
-      "default": 1,
-      "failedFlagParsing": 2,
-      "invalidArgsSpec": 2,
-      "nonExistentFlag": 2,
-      "requiredArgs": 2,
-      "unexpectedArgs": 2
-    },
     "helpClass": {
       "identifier": "HELP",
       "target": "./src/index.ts"
