@@ -30,7 +30,15 @@ export const overrideInteractive = (value: boolean | undefined): void => {
 }
 
 /** What a run asked for about itself: `--json` and `--no-interaction`. */
-export type Switches = { json: boolean; noInteraction: boolean }
+export type Switches = {
+  json: boolean
+  noInteraction: boolean
+  /**
+   * `<BIN>_INTERACTIVE`: a person is here, whatever the environment suggests. Agent detection
+   * reads variables a person can have exported too, like `COPILOT_GITHUB_TOKEN`.
+   */
+  person?: boolean
+}
 
 /**
  * The switches as raw argv says them, for before a parse has happened — a parser that fails
@@ -50,16 +58,20 @@ export function switchesFrom(argv: readonly string[]): Switches {
 }
 
 /** Where oclif keeps its scoped env vars. Structural, so this module never loads oclif. */
-type EnvScope = { scopedEnvVar?: (key: string) => string | undefined }
+type EnvScope = {
+  scopedEnvVar?: (key: string) => string | undefined
+  scopedEnvVarTrue?: (key: string) => boolean
+}
 
 /**
- * oclif's `<BIN>_CONTENT_TYPE=json`, which asks for JSON without the flag. It means everything
- * `--json` does, so it turns the prompts off too rather than only the output.
+ * The switches a CLI's own env vars add. `<BIN>_CONTENT_TYPE=json` is oclif's, and means
+ * everything `--json` does, so it turns the prompts off too rather than only the output.
  */
-export const withContentType = (switches: Switches, config: EnvScope): Switches =>
-  config.scopedEnvVar?.('CONTENT_TYPE')?.toLowerCase() === 'json'
-    ? { ...switches, json: true }
-    : switches
+export const fromEnvironment = (switches: Switches, config: EnvScope): Switches => ({
+  ...switches,
+  json: switches.json || config.scopedEnvVar?.('CONTENT_TYPE')?.toLowerCase() === 'json',
+  person: config.scopedEnvVarTrue?.('INTERACTIVE') === true,
+})
 
 export function isInteractive(argv: readonly string[], parsed?: Switches): boolean {
   const switches = parsed ?? switchesFrom(argv)
@@ -74,7 +86,8 @@ export function isInteractive(argv: readonly string[], parsed?: Switches): boole
     return override && !switches.json
   }
 
-  if (isNonInteractiveEnvironment()) {
+  // Only the guess gives way: a piped stdin still cannot answer, whoever says they are there.
+  if (switches.person !== true && isNonInteractiveEnvironment()) {
     return false
   }
 

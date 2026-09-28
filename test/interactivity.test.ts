@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { isInteractive, switchesFrom, wantsJson, withContentType } from '../src/interactivity.js'
+import { isInteractive, switchesFrom, wantsJson, fromEnvironment } from '../src/interactivity.js'
 
 /** What would otherwise decide for the test: the agent running it, or the CI it runs in. */
 const ENVIRONMENT = [
@@ -22,6 +22,7 @@ const ENVIRONMENT = [
   'COPILOT_CLI',
   'ANTIGRAVITY_AGENT',
   'PI_CODING_AGENT',
+  'MATTERHORN_SESSION_ID',
   'KIRO_AGENT_PATH',
   'CI',
   'GITHUB_ACTIONS',
@@ -81,18 +82,47 @@ describe('switches read from raw argv', () => {
 })
 
 describe('<BIN>_CONTENT_TYPE', () => {
-  const none = { json: false, noInteraction: false }
+  const none = { json: false, noInteraction: false, person: false }
   const scope = (value: string | undefined) => ({ scopedEnvVar: () => value })
 
   it('asks for JSON the way --json does, in any case', () => {
-    expect(withContentType(none, scope('json'))).toEqual({ json: true, noInteraction: false })
-    expect(withContentType(none, scope('JSON'))).toEqual({ json: true, noInteraction: false })
+    expect(fromEnvironment(none, scope('json'))).toMatchObject({ json: true })
+    expect(fromEnvironment(none, scope('JSON'))).toMatchObject({ json: true })
   })
 
   it('leaves the switches alone when unset or anything else', () => {
-    expect(withContentType(none, scope(undefined))).toEqual(none)
-    expect(withContentType(none, scope('text'))).toEqual(none)
-    expect(withContentType(none, {})).toEqual(none)
+    expect(fromEnvironment(none, scope(undefined))).toEqual(none)
+    expect(fromEnvironment(none, scope('text'))).toEqual(none)
+    expect(fromEnvironment(none, {})).toEqual(none)
+  })
+})
+
+describe('<BIN>_INTERACTIVE', () => {
+  const person = { json: false, noInteraction: false, person: true }
+
+  it('overrides an agent a person only seems to be', () => {
+    terminal({ stdin: true, stdout: true })
+    vi.stubEnv('COPILOT_GITHUB_TOKEN', 'ghp_x')
+
+    expect(isInteractive([])).toBe(false)
+    expect(isInteractive([], person)).toBe(true)
+  })
+
+  it('reads 1 or true from the CLI’s own variable', () => {
+    const scope = (value: boolean) => ({ scopedEnvVarTrue: () => value })
+    const none = { json: false, noInteraction: false }
+
+    expect(fromEnvironment(none, scope(true)).person).toBe(true)
+    expect(fromEnvironment(none, scope(false)).person).toBe(false)
+  })
+
+  it('never overrides what cannot answer, or what was asked for', () => {
+    terminal({ stdin: false, stdout: true })
+    expect(isInteractive([], person)).toBe(false)
+
+    terminal({ stdin: true, stdout: true })
+    expect(isInteractive([], { ...person, json: true })).toBe(false)
+    expect(isInteractive([], { ...person, noInteraction: true })).toBe(false)
   })
 })
 

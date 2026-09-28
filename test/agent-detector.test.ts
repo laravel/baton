@@ -23,6 +23,7 @@ const MANAGED_VARS = [
   'COPILOT_CLI',
   'ANTIGRAVITY_AGENT',
   'PI_CODING_AGENT',
+  'MATTERHORN_SESSION_ID',
   'KIRO_AGENT_PATH',
 ]
 
@@ -62,6 +63,7 @@ describe('agent detection', () => {
       ['CLAUDECODE', 'claude'],
       ['REPL_ID', 'replit'],
       ['COPILOT_CLI', 'copilot'],
+      ['MATTERHORN_SESSION_ID', 'junie'],
       ['KIRO_AGENT_PATH', 'kiro-cli'],
     ]
 

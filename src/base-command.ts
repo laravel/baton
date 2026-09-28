@@ -10,7 +10,7 @@ import {
   switchesFrom,
   type Switches,
   wantsJson,
-  withContentType,
+  fromEnvironment,
 } from './interactivity.js'
 import { toJsonPayload, writeErrorJson, writeJson, writeWarningJson } from './json-output.js'
 import { limitFrom, truncatedMessage } from './list-flags.js'
@@ -91,7 +91,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
   }
 
   private requested(): Switches {
-    return withContentType(this.switches ?? switchesFrom(this.argv), this.config)
+    return fromEnvironment(this.switches ?? switchesFrom(this.argv), this.config)
   }
 
   /** Neutralises oclif's automatic emit and its colorized format, which breaks `jq`. */

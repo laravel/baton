@@ -20,6 +20,7 @@ export const KNOWN_AGENTS = {
   copilot: 'copilot',
   antigravity: 'antigravity',
   pi: 'pi',
+  junie: 'junie',
   kiroCli: 'kiro-cli',
 } as const
 
@@ -45,6 +46,7 @@ const AGENT_ENV_VARS: ReadonlyArray<readonly [string, KnownAgent]> = [
   ['COPILOT_CLI', KNOWN_AGENTS.copilot],
   ['ANTIGRAVITY_AGENT', KNOWN_AGENTS.antigravity],
   ['PI_CODING_AGENT', KNOWN_AGENTS.pi],
+  ['MATTERHORN_SESSION_ID', KNOWN_AGENTS.junie],
   ['KIRO_AGENT_PATH', KNOWN_AGENTS.kiroCli],
 ]
 
