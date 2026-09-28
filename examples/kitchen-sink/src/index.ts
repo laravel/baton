@@ -1,4 +1,4 @@
-import { BaseHelp, commandNotFound } from '@laravel/nib/oclif'
+import { BaseHelp, commandNotFound, Completions } from '@laravel/nib/oclif'
 import Create from './commands/create.js'
 import Delete from './commands/delete.js'
 import Region from './commands/region.js'
@@ -16,6 +16,7 @@ import Regions from './commands/regions.js'
  * so it runs with no build. The command ids here are what `package.json`'s `oclif.commands` names.
  */
 export const COMMANDS = {
+  completions: Completions,
   create: Create,
   delete: Delete,
   region: Region,
