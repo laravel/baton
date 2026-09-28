@@ -56,7 +56,7 @@
     "check:lazy": "node scripts/check-lazy.mjs",
     "verify": "pnpm run build && pnpm run check:lazy && vp check && pnpm run test",
     "fix": "vp lint --fix && vp fmt",
-    "kitchen-sink": "tsx examples/kitchen-sink.ts"
+    "kitchen-sink": "tsx examples/kitchen-sink/bin/dev.ts"
   },
   "dependencies": {
     "ansis": "4.3.1",

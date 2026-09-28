@@ -23,7 +23,14 @@
     "forceConsistentCasingInFileNames": true,
 
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node"],
+
+    // So an example imports nib by name, as a real CLI does, and runs on the source with no build.
+    "paths": {
+      "@laravel/nib": ["./src/index.ts"],
+      "@laravel/nib/highlight": ["./src/highlighting.ts"],
+      "@laravel/nib/*": ["./src/*.ts"]
+    }
   },
   "include": ["src", "test", "scripts", "examples", "*.config.ts"]
 }

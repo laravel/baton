@@ -1,0 +1,36 @@
+{
+  "name": "kitchen-sink",
+  "private": true,
+  "description": "Every piece of nib, as a small oclif CLI",
+  "bin": {
+    "kitchen-sink": "./bin/dev.ts"
+  },
+  "type": "module",
+  "oclif": {
+    "bin": "kitchen-sink",
+    "commands": {
+      "identifier": "COMMANDS",
+      "strategy": "explicit",
+      "target": "./src/index.ts"
+    },
+    "dirname": "kitchen-sink",
+    "exitCodes": {
+      "default": 1,
+      "failedFlagParsing": 2,
+      "invalidArgsSpec": 2,
+      "nonExistentFlag": 2,
+      "requiredArgs": 2,
+      "unexpectedArgs": 2
+    },
+    "helpClass": {
+      "identifier": "HELP",
+      "target": "./src/index.ts"
+    },
+    "hooks": {
+      "command_not_found": {
+        "identifier": "COMMAND_NOT_FOUND",
+        "target": "./src/index.ts"
+      }
+    }
+  }
+}

@@ -4,3 +4,5 @@
  */
 export { BaseCommand, type Columns, type Masker } from './base-command.js'
 export { limitFrom, listFlags, truncatedMessage } from './list-flags.js'
+export { commandNotFound } from './command-not-found.js'
+export { BaseHelp } from './help.js'
