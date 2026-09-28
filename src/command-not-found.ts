@@ -94,7 +94,9 @@ export const commandNotFound: Hook<'command_not_found'> = async function (option
     return process.exit(EXIT_CODES.notFound)
   }
 
-  const run = await ui.confirm({ label: `Did you mean ${suggestion}?`, defaultValue: true })
+  // No by default: the typo's flags go along with it, so a reflexive Enter on `db:wipe-t --force`
+  // would run `db:wipe --force`, and `--force` skips the command's own confirmation.
+  const run = await ui.confirm({ label: `Did you mean ${suggestion}?`, defaultValue: false })
 
   if (!run) {
     return process.exit(EXIT_CODES.notFound)
