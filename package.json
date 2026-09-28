@@ -1,7 +1,6 @@
 {
   "name": "@laravel/nib",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Terminal UI for CLIs that people, CI and agents all run",
   "keywords": [
     "cli",
@@ -9,7 +8,17 @@
     "prompts",
     "terminal"
   ],
+  "homepage": "https://github.com/laravel/nib",
+  "bugs": "https://github.com/laravel/nib/issues",
   "license": "MIT",
+  "author": {
+    "name": "Taylor Otwell",
+    "email": "taylor@laravel.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/laravel/nib.git"
+  },
   "files": [
     "dist"
   ],
@@ -48,6 +57,9 @@
       "import": "./dist/utils.js"
     }
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "vp pack",
     "dev": "vp pack --watch",
@@ -57,7 +69,10 @@
     "verify": "pnpm run build && pnpm run check:lazy && vp check && pnpm run test",
     "fix": "vp lint --fix && vp fmt",
     "kitchen-sink": "tsx examples/kitchen-sink/bin/dev.ts",
-    "create-nib": "tsx create/bin/dev.ts"
+    "create-nib": "tsx create/bin/dev.ts",
+    "build:create": "tsc -p create/tsconfig.build.json",
+    "check:scaffold": "node scripts/check-scaffold.mjs",
+    "version:set": "node scripts/version.mjs"
   },
   "dependencies": {
     "ansis": "4.3.1",

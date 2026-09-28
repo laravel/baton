@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 /**
  * The files a new CLI starts with. Everything nib needs from a CLI is in here, so a CLI made by
  * hand should end up with the same: the `oclif` block, the two bins, the command map.
@@ -12,9 +14,17 @@ export type Answers = {
   pnpm: boolean
 }
 
+/**
+ * nib's range is whatever this package depends on, so a CLI starts on the nib it was made with.
+ * `src` and `dist` both sit one level below `package.json`.
+ */
+const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+  dependencies: Record<string, string>
+}
+
 /** Kept to nib's own peer ranges, so a new CLI installs what nib was built against. */
 const VERSIONS = {
-  nib: '^0.0.0',
+  nib: manifest.dependencies['@laravel/nib'] ?? '*',
   oclif: '^5.0.0',
   ink: '^7.1.1',
   react: '^19.3.0',

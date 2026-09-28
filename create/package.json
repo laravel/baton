@@ -1,17 +1,48 @@
 {
   "name": "@laravel/create-nib",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Create a CLI built on nib",
-  "bin": {
-    "create-nib": "./bin/dev.ts"
+  "keywords": [
+    "cli",
+    "create",
+    "nib",
+    "oclif",
+    "scaffold"
+  ],
+  "homepage": "https://github.com/laravel/nib",
+  "bugs": "https://github.com/laravel/nib/issues",
+  "license": "MIT",
+  "author": {
+    "name": "Taylor Otwell",
+    "email": "taylor@laravel.com"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/laravel/nib.git",
+    "directory": "create"
+  },
+  "bin": {
+    "create-nib": "./bin/run.js"
+  },
+  "files": [
+    "bin/run.js",
+    "dist"
+  ],
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@laravel/nib": "^0.1.0",
+    "@oclif/core": "^5.0.0",
+    "ink": "^7.1.1",
+    "react": "^19.3.0"
+  },
   "oclif": {
     "bin": "create-nib",
     "commands": {
       "strategy": "single",
-      "target": "./src/index.ts"
+      "target": "./dist/index.js"
     },
     "dirname": "create-nib",
     "exitCodes": {
@@ -22,5 +53,8 @@
       "requiredArgs": 2,
       "unexpectedArgs": 2
     }
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
