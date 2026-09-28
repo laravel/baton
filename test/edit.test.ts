@@ -89,6 +89,12 @@ describe('editing a line', () => {
     expect(chord(at('', 0), 'w')).toEqual(at('', 0))
   })
 
+  // Ink reports a chord arriving alone as its letter with `ctrl` set, not as the control code.
+  it('never types the letter of a chord it has no use for', () => {
+    expect(chord(at('ab'), 'k')).toBeNull()
+    expect(chord(at('ab'), 'u')).toBeNull()
+  })
+
   it('leaves keys that are not edits to the caller', () => {
     expect(edit(at('a'), '', NONE)).toBeNull()
     expect(edit(at('a'), 'x', { ...NONE, meta: true })).toBeNull()

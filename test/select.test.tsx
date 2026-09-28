@@ -234,6 +234,16 @@ describe('Select', () => {
     expect(result()).toEqual({ submitted: 'banana' })
   })
 
+  it('clears an error once another option is highlighted', async () => {
+    const { press, frame } = await select({ validate: () => 'Not that one.' })
+
+    await press(KEY.enter)
+    expect(frame()).toContain('Not that one.')
+
+    await press(KEY.down)
+    expect(frame()).not.toContain('Not that one.')
+  })
+
   it('shows a static info string in the footer', async () => {
     const { frame } = await select({ info: 'seasonal' })
 
@@ -247,6 +257,18 @@ describe('Select', () => {
 
     await press(KEY.down)
     expect(frame()).toContain('on banana')
+  })
+
+  it('passes the highlighted option to an info function after a search', async () => {
+    const { press, frame } = await select({
+      searchable: true,
+      info: (option) => `on ${option?.value}`,
+    })
+
+    await press('/', 'c', KEY.enter)
+
+    expect(highlighted(frame())).toBe('Cherry')
+    expect(frame()).toContain('on cherry')
   })
 
   it('cancels with Ctrl-C, handing back the highlighted label', async () => {

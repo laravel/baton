@@ -230,7 +230,7 @@ export function DataTable({
         setState((current) => ({
           ...current,
           looking: current.looking === query ? null : current.looking,
-          found: rows === null ? current.found : { query, rows },
+          found: rows === null || current.query !== query ? current.found : { query, rows },
         }))
 
       search(query).then(settle, () => settle(null))
@@ -265,13 +265,19 @@ export function DataTable({
     // " results" while you filter, and sizing to it would reflow the box as you type.
     const most = Math.max(rows.length, feed?.total ?? 0)
 
+    // Without a server search, a capped feed's message is the longest one the footer can show.
+    const activity =
+      feed !== undefined && feed.search === undefined
+        ? `Searched the first ${most.toLocaleString('en-US')}`
+        : 'Searching...'
+
     const footerFloor =
-      most > scroll ? stringWidth(`Viewing 1-${scroll} of ${most} results · Searching...`) + 4 : 0
+      most > scroll ? stringWidth(`Viewing 1-${scroll} of ${most} results · ${activity}`) + 4 : 0
 
     const floors = [content, stringWidth(title ?? '') + 4, footerFloor, SEARCH_FLOOR]
 
     return Math.min(available, Math.max(...floors))
-  }, [widths, frame, available, title, rows.length, feed?.total, scroll])
+  }, [widths, frame, available, title, rows.length, feed, scroll])
 
   const filtered = useMemo(() => shownRows(state), [state])
   const total = filtered.length

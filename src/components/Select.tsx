@@ -82,7 +82,7 @@ export function Select({
   const { highlighted, firstVisible, error, searching, query } = state
   const filtered = filterOptions(options, query)
 
-  const reduce = (current: State, input: string, key: InputKey): State => {
+  const step = (current: State, input: string, key: InputKey): State => {
     const visible = filterOptions(options, current.query)
     const count = visible.length
     const atTop = { ...current, highlighted: 0, firstVisible: 0 }
@@ -143,6 +143,14 @@ export function Select({
     return moved === null ? current : { ...current, ...moved }
   }
 
+  // Another option is another answer, so an error about the last one no longer applies.
+  const reduce = (current: State, input: string, key: InputKey): State => {
+    const next = step(current, input, key)
+    const moved = next.highlighted !== current.highlighted || next.query !== current.query
+
+    return moved ? { ...next, error: '' } : next
+  }
+
   useInput((input, key) => {
     if (isCancel(input, key)) {
       onCancel(filtered[state.highlighted]?.label ?? '')
@@ -169,7 +177,7 @@ export function Select({
       <Gutter isBox={true} symbol={failed ? glyph.warning : glyph.pending}>
         <TitledBox
           title={label}
-          footer={infoText(info, options[highlighted])}
+          footer={infoText(info, filtered[highlighted])}
           width={width}
           {...(failed ? { titleColor: 'yellow' } : {})}
         >

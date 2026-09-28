@@ -84,7 +84,8 @@ export function edit(current: Edit, input: string, key: EditKey): Edit | null {
     }
   }
 
-  if (input === '' || key.meta || (control !== undefined && control < 32)) {
+  // A chord that arrives alone comes as its letter with `ctrl` set, so the letter is no text.
+  if (input === '' || key.meta || key.ctrl || (control !== undefined && control < 32)) {
     return null
   }
 

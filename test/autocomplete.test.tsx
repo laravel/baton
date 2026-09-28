@@ -99,6 +99,14 @@ describe('AutoComplete', () => {
     expect(frame()).toContain('develop')
   })
 
+  it('accepts the option as written, whatever case was typed', async () => {
+    const { press, result } = await autocomplete({ options: ['Develop'] })
+
+    await press('d', KEY.tab, KEY.enter)
+
+    expect(result()).toEqual({ submitted: 'Develop' })
+  })
+
   it('suggests nothing when no option matches', async () => {
     const { press, frame, result } = await autocomplete()
 

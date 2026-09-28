@@ -99,9 +99,15 @@ export function Textarea({
 
   const textWidth = (scrollable: boolean): number => width - CHROME - (scrollable ? 1 : 0)
 
-  /** Measured against the width the text will actually be wrapped at when it does not scroll. */
-  const linesFor = (candidate: string): ReturnType<typeof wrapLines> =>
-    wrapLines(candidate, textWidth(false))
+  /**
+   * Narrower once the scrollbar takes a column. Narrowing only ever adds lines, so a value that
+   * scrolls at full width still scrolls once rewrapped, and one that fits never needs the bar.
+   */
+  const linesFor = (candidate: string): ReturnType<typeof wrapLines> => {
+    const lines = wrapLines(candidate, textWidth(false))
+
+    return lines.length > rows ? wrapLines(candidate, textWidth(true)) : lines
+  }
 
   /** Moves a row at a time, keeping the column where it can. */
   const move = (current: State, delta: number): Edit => {

@@ -169,6 +169,28 @@ describe('Textarea', () => {
     expect(frame()).not.toContain('L5')
   })
 
+  it('wraps to the width left once the scrollbar shows', async () => {
+    const { press, frame } = await textarea({ width: 20, rows: 3 })
+
+    await press('abcdefghijklmnopqr', KEY.enter, '1', KEY.enter, '2', KEY.enter, '3')
+    await press(KEY.up, KEY.up, KEY.up, KEY.up)
+
+    const rows = frame().split('\n')
+
+    expect(rows.some((row) => row.includes('abcdefghijklmnopq┃'))).toBe(true)
+    expect(rows.some((row) => /^│ +r +│/.test(row))).toBe(true)
+  })
+
+  // Wrapped narrower this would take four rows, but at full width it fits, so no bar is needed.
+  it('keeps the full width when the text fits only without the scrollbar', async () => {
+    const { press, frame } = await textarea({ width: 20, rows: 3 })
+
+    await press('abcdefghijklmnopqr', KEY.enter, '1', KEY.enter, '2')
+
+    expect(frame()).toContain('abcdefghijklmnopqr')
+    expect(frame()).not.toContain('┃')
+  })
+
   it('shows the placeholder only while empty', async () => {
     const { press, frame } = await textarea({ placeholder: 'Release notes' })
 

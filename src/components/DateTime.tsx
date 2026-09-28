@@ -47,7 +47,8 @@ export type DateTimeProps = {
   onCancel: (label: string) => void
 }
 
-type State = { moment: Moment; at: number; typed: string }
+/** `from` is the moment before the first digit of `typed`, which every digit after it builds on. */
+type State = { moment: Moment; at: number; typed: string; from: Moment }
 
 export function DateTime({
   label,
@@ -75,7 +76,12 @@ export function DateTime({
   /** The coarsest field that moves — the day on a week of history, the hour on a day of it. */
   const first = (moment: Moment): number => open(moment)[0] ?? SEGMENTS.length - 1
 
-  const [state, setState] = useState<State>({ moment: start, at: first(start), typed: '' })
+  const [state, setState] = useState<State>({
+    moment: start,
+    at: first(start),
+    typed: '',
+    from: start,
+  })
 
   const segment = SEGMENTS[state.at] as Segment
 
@@ -112,15 +118,20 @@ export function DateTime({
 
     // Digits fill the field left to right and move on once it is full, so a whole timestamp can
     // be typed straight through without touching the arrows.
+    //
+    // Built on `from` rather than the current moment: a partial value like the year 2 is pinned to
+    // an edge, which would otherwise replace every other field before the rest is typed.
+    const from = current.typed === '' ? current.moment : current.from
     const typed = (current.typed + input).slice(-WIDTHS[here])
     const value = Number.parseInt(typed, 10)
-    const moment = clamp(withSegment(current.moment, here, value), earliest, latest, zone)
+    const moment = clamp(withSegment(from, here, value), earliest, latest, zone)
     const full = typed.length === WIDTHS[here]
 
     return {
       moment,
       at: full ? move({ ...current, moment }, 1) : current.at,
       typed: full ? '' : typed,
+      from,
     }
   }
 

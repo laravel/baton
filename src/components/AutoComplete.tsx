@@ -110,7 +110,8 @@ export function AutoComplete({
       return current
     }
 
-    const accepted = current.value + ghost
+    // The option as written: matching ignores case, so what was typed may not share the match's.
+    const accepted = matchesFor(current.value)[current.highlighted] ?? current.value + ghost
 
     return { ...current, value: accepted, cursor: graphemes(accepted).length, highlighted: 0 }
   }

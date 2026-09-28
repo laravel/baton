@@ -86,12 +86,44 @@ describe('NumberInput', () => {
     expect(result()).toEqual({ submitted: '1' })
   })
 
-  it('steps a fraction from its whole part', async () => {
-    const { press, result } = await numberInput({ defaultValue: '1.5' })
+  it('steps a value between steps to the next one in either direction', async () => {
+    const up = await numberInput({ defaultValue: '1.5' })
+
+    await up.press(KEY.up, KEY.enter)
+    expect(up.result()).toEqual({ submitted: '2' })
+    up.unmount()
+
+    const down = await numberInput({ defaultValue: '1.5' })
+
+    await down.press(KEY.down, KEY.enter)
+    expect(down.result()).toEqual({ submitted: '1' })
+  })
+
+  it('steps a negative value toward zero on the way up', async () => {
+    const { press, result } = await numberInput({ defaultValue: '-1.5' })
 
     await press(KEY.up, KEY.enter)
 
-    expect(result()).toEqual({ submitted: '2' })
+    expect(result()).toEqual({ submitted: '-1' })
+  })
+
+  it('steps by a fraction', async () => {
+    const { press, result } = await numberInput({ defaultValue: '0', step: 0.5 })
+
+    await press(KEY.up, KEY.up, KEY.enter)
+
+    expect(result()).toEqual({ submitted: '1' })
+  })
+
+  // 0.1 + 0.2 is 0.30000000000000004, and 0.3 / 0.1 is a hair under 3.
+  it('lands on round numbers with a decimal step', async () => {
+    const { press, frame, result } = await numberInput({ defaultValue: '0', step: 0.1 })
+
+    await press(KEY.up, KEY.up, KEY.up)
+    expect(frame()).toContain('0.3')
+
+    await press(KEY.up, KEY.enter)
+    expect(result()).toEqual({ submitted: '0.4' })
   })
 
   it('replaces text that is not a number when stepped', async () => {

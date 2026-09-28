@@ -402,17 +402,14 @@ describe('DataTable', () => {
 
     it('says a search covered only the first rows when the feed stopped at its cap', async () => {
       const feed = pager()
-      // The long title widens the box: the footer's own width floor does not allow for this message.
-      const { press, frame } = await table({
-        title: 'Every server in every region, sorted by name',
-        feed: { total: 500, done: false, more: feed.more },
-      })
+      const { press, frame } = await table({ feed: { total: 500, done: false, more: feed.more } })
 
       await press('/', 's', 'r', 'v')
       feed.page(0).resolve({ rows: servers(6, 8), done: true, capped: true })
 
       await vi.waitFor(() => expect(frame()).toContain('Searched the first 8'))
-      expect(frame()).toContain('Viewing 1-3 of 8 results')
+      // One line, ending in the box's corner.
+      expect(frame()).toMatch(/Viewing 1-3 of 8 results · Searched the first 8.*╯/)
     })
   })
 
@@ -515,6 +512,28 @@ describe('DataTable', () => {
       await press(KEY.backspace)
 
       expect(names(frame())).not.toContain('srv-77')
+    })
+
+    it('ignores an answer to an older query that lands after the newer one', async () => {
+      const server = searcher()
+      const { press, frame } = await table({
+        feed: { total: 100, done: false, more: pager().more, search: server.search },
+      })
+
+      await press('/', 'x')
+      await vi.waitFor(() => expect(server.search).toHaveBeenCalledWith('x'))
+      await press('y')
+      await vi.waitFor(() => expect(server.search).toHaveBeenCalledWith('xy'))
+
+      server.answer('xy').resolve([['srv-8', 'xy-2']])
+      await vi.waitFor(() => expect(names(frame())).toEqual(['srv-8']))
+
+      server.answer('x').resolve([['srv-7', 'xy-1']])
+      await server.answer('x').promise
+      // Past the stale answer's own render, so a wrong one would be on screen by now.
+      await new Promise((resolve) => setTimeout(resolve, 50))
+
+      expect(names(frame())).toEqual(['srv-8'])
     })
 
     // Once everything is loaded the filter already has every answer.

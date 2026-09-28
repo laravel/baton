@@ -95,6 +95,14 @@ describe('TextInput', () => {
     expect(result()).toEqual({ submitted: 'main' })
   })
 
+  it('ignores a Ctrl chord it has no use for', async () => {
+    const { press, result } = await input()
+
+    await press('ab', KEY.ctrl('k'), KEY.ctrl('u'), KEY.ctrl('l'), KEY.enter)
+
+    expect(result()).toEqual({ submitted: 'ab' })
+  })
+
   it('cancels with Ctrl-C, handing back what was typed', async () => {
     const { press, result } = await input()
 

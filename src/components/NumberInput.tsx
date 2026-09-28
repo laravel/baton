@@ -46,6 +46,28 @@ function Arrows({
   )
 }
 
+/** The decimal places a step is written with, so `0.1 + 0.2` can be put back to `0.3`. */
+const decimalsOf = (step: number): number => {
+  const [mantissa = '', exponent = '0'] = String(step).split('e')
+
+  return Math.max(0, (mantissa.split('.')[1]?.length ?? 0) - Number(exponent))
+}
+
+/**
+ * The next point on the step's grid in the direction pressed, so `1.5` goes up to 2 and down to 1
+ * rather than a whole step either way.
+ */
+function nextOnGrid(value: number, step: number, direction: number): number {
+  const position = value / step
+  const nearest = Math.round(position)
+  // Division leaves a value on the grid a hair off it — `0.3 / 0.1` is under 3 — and floor or
+  // ceil would read that as between steps.
+  const onGrid = Math.abs(position - nearest) < 1e-9
+  const from = onGrid ? nearest : direction > 0 ? Math.floor(position) : Math.ceil(position)
+
+  return Number(((from + direction) * step).toFixed(decimalsOf(step)))
+}
+
 export function NumberInput({ min, max, step = 1, validate, ...props }: NumberInputProps) {
   const clamp = (value: number): number =>
     Math.min(max ?? Number.MAX_SAFE_INTEGER, Math.max(min ?? Number.MIN_SAFE_INTEGER, value))
@@ -58,7 +80,7 @@ export function NumberInput({ min, max, step = 1, validate, ...props }: NumberIn
       return { value: String(start), cursor: String(start).length }
     }
 
-    const next = String(clamp(Math.trunc(Number(current.value)) + delta))
+    const next = String(clamp(nextOnGrid(Number(current.value), step, Math.sign(delta))))
 
     return { value: next, cursor: next.length }
   }

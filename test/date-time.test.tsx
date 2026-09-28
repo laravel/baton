@@ -212,6 +212,41 @@ describe('DateTime', () => {
     expect(submitted(result)).toBe('2026-03-17T12:30:00.000Z')
   })
 
+  // The partial year 2 is before the window; pinning it to earliest must not stick once 2024 is typed.
+  it('keeps the other fields while a typed year is still partial', async () => {
+    const { press, frame, result } = await picker({
+      ...YEARS,
+      defaultValue: new Date('2025-06-15T10:30:00Z'),
+    })
+
+    await press('2', '0', '2', '4')
+    expect(frame()).toContain('2024-06-15 10:30 UTC')
+
+    await press(KEY.enter)
+    expect(submitted(result)).toBe('2024-06-15T10:30:00.000Z')
+  })
+
+  it('keeps the time while a typed day is still partial', async () => {
+    const { press, result } = await picker()
+
+    await press('1', '2', KEY.enter)
+
+    expect(submitted(result)).toBe('2026-03-12T12:30:00.000Z')
+  })
+
+  it('pulls a typed value before the window up to its edge', async () => {
+    const { press, frame, result } = await picker({
+      ...YEARS,
+      defaultValue: new Date('2025-06-15T10:30:00Z'),
+    })
+
+    await press('2', '0', '1', '9')
+    expect(frame()).toContain('2020-01-01 00:00 UTC')
+
+    await press(KEY.enter)
+    expect(submitted(result)).toBe('2020-01-01T00:00:00.000Z')
+  })
+
   it('ignores keys that are not digits', async () => {
     const { press, result } = await picker({ defaultValue: new Date('2026-03-12T08:05:00Z') })
 
