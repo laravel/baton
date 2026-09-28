@@ -3,20 +3,11 @@ import { MASK, isSensitiveKey, mask, maskSensitiveKeys, maskWithSuffix } from '.
 
 describe('sensitive values', () => {
   it('matches every key that names a secret', () => {
-    for (const key of [
-      'password',
-      'SECRET',
-      'api_token',
-      'credentials',
-      'private_key',
-      'dsn',
-      'url',
-      'URI',
-    ]) {
+    for (const key of ['password', 'SECRET', 'api_token', 'credentials', 'private_key', 'dsn']) {
       expect(isSensitiveKey(key), key).toBe(true)
     }
 
-    for (const key of ['name', 'region', 'id', 'key', 'size']) {
+    for (const key of ['name', 'region', 'id', 'key', 'size', 'url', 'homepage_uri']) {
       expect(isSensitiveKey(key), key).toBe(false)
     }
   })
@@ -49,5 +40,20 @@ describe('sensitive values', () => {
     })
 
     expect(maskSensitiveKeys(connection, true)).toEqual(connection)
+  })
+
+  it('takes the CLI’s own idea of a sensitive key', () => {
+    const settings = { database_url: 'postgres://u:p@h/db', password_hint: 'pet', password: 'x' }
+    const isSensitive = (key: string) =>
+      (isSensitiveKey(key) && key !== 'password_hint') || key.endsWith('_url')
+
+    expect(maskSensitiveKeys(settings, false, isSensitive)).toEqual({
+      database_url: MASK,
+      password_hint: 'pet',
+      password: MASK,
+    })
+    expect(maskSensitiveKeys({ nested: settings }, false, isSensitive)).toEqual({
+      nested: { database_url: MASK, password_hint: 'pet', password: MASK },
+    })
   })
 })
