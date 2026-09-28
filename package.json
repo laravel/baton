@@ -1,0 +1,72 @@
+{
+  "name": "@laravel/nib",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Terminal UI for CLIs that people, CI and agents all run",
+  "keywords": [
+    "cli",
+    "ink",
+    "prompts",
+    "terminal"
+  ],
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/components.d.ts",
+      "import": "./dist/components.js"
+    },
+    "./elements": {
+      "types": "./dist/elements.d.ts",
+      "import": "./dist/elements.js"
+    },
+    "./headless": {
+      "types": "./dist/headless.d.ts",
+      "import": "./dist/headless.js"
+    },
+    "./utils": {
+      "types": "./dist/utils.d.ts",
+      "import": "./dist/utils.js"
+    }
+  },
+  "scripts": {
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "test": "vp test run",
+    "check": "vp check",
+    "check:lazy": "node scripts/check-lazy.mjs",
+    "verify": "pnpm run build && pnpm run check:lazy && vp check && pnpm run test",
+    "fix": "vp lint --fix && vp fmt"
+  },
+  "dependencies": {
+    "ansis": "4.3.1",
+    "highlight.js": "11.12.0",
+    "string-width": "8.2.2",
+    "supports-hyperlinks": "4.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.2",
+    "@types/react": "19.3.0",
+    "ink": "7.1.1",
+    "react": "19.3.0",
+    "typescript": "5.9.3",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "ink": "^7.1.1",
+    "react": "^19.3.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.3.4"
+}
