@@ -9,6 +9,7 @@ export default defineConfig({
       'src/elements.ts',
       'src/headless.ts',
       'src/highlighting.ts',
+      'src/oclif.ts',
       'src/utils.ts',
     ],
     format: ['esm'],

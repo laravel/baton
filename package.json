@@ -39,6 +39,10 @@
       "types": "./dist/highlighting.d.ts",
       "import": "./dist/highlighting.js"
     },
+    "./oclif": {
+      "types": "./dist/oclif.d.ts",
+      "import": "./dist/oclif.js"
+    },
     "./utils": {
       "types": "./dist/utils.d.ts",
       "import": "./dist/utils.js"
@@ -61,6 +65,7 @@
     "supports-hyperlinks": "4.5.0"
   },
   "devDependencies": {
+    "@oclif/core": "5.0.0",
     "@types/node": "22.20.2",
     "@types/react": "19.3.0",
     "ink": "7.1.1",
@@ -72,8 +77,14 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@oclif/core": "^5.0.0",
     "ink": "^7.1.1",
     "react": "^19.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@oclif/core": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=22"

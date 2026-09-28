@@ -1,0 +1,90 @@
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vite-plus/test'
+import { BaseCommand } from '../src/base-command.js'
+import { CliError } from '../src/errors.js'
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+
+class Show extends BaseCommand {
+  static override jsonModel = {
+    mask: (value: { name: string; secret: string }, reveal: boolean) => ({
+      ...value,
+      secret: reveal ? value.secret : '*****',
+    }),
+  }
+
+  async run(): Promise<void> {
+    const { flags } = await this.parse(Show)
+
+    await this.open('Show', flags)
+
+    this.emitJsonAndExit({ name: 'nib', secret: 'hunter2' })
+  }
+}
+
+class Fail extends BaseCommand {
+  async run(): Promise<void> {
+    const { flags } = await this.parse(Fail)
+
+    await this.open('Fail', flags)
+
+    throw new CliError('Nope.', { code: 'not_allowed', exitCode: 4 })
+  }
+}
+
+/** Runs a command headlessly, returning what it wrote and the code it ended with. */
+async function run(command: typeof Show | typeof Fail, argv: string[]) {
+  const out: string[] = []
+  const err: string[] = []
+  const stdout = process.stdout.write.bind(process.stdout)
+  const stderr = process.stderr.write.bind(process.stderr)
+  let exitCode: number | undefined
+
+  process.stdout.write = ((chunk: string) => out.push(String(chunk)) > 0) as typeof stdout
+  process.stderr.write = ((chunk: string) => err.push(String(chunk)) > 0) as typeof stderr
+
+  try {
+    await command.run(argv, ROOT)
+  } catch (error) {
+    exitCode = (error as { oclif?: { exit?: number } }).oclif?.exit
+  } finally {
+    process.stdout.write = stdout
+    process.stderr.write = stderr
+  }
+
+  return { stdout: out.join(''), stderr: err.join(''), exitCode }
+}
+
+describe('a command on BaseCommand', () => {
+  it('emits one masked, compact JSON line and exits 0', async () => {
+    const result = await run(Show, ['--json'])
+
+    expect(result.stdout).toBe('{"name":"nib","secret":"*****"}\n')
+    expect(result.exitCode).toBe(0)
+  })
+
+  it('filters with --fields and reveals with --show-sensitive', async () => {
+    const result = await run(Show, ['--json', '--fields=secret', '--show-sensitive'])
+
+    expect(JSON.parse(result.stdout)).toEqual({ secret: 'hunter2' })
+  })
+
+  it('reports a CliError on stderr with its code, and exits with its exit code', async () => {
+    const result = await run(Fail, ['--json'])
+
+    expect(result.stdout).toBe('')
+    expect(JSON.parse(result.stderr)).toEqual({
+      error: true,
+      message: 'Nope.',
+      code: 'not_allowed',
+    })
+    expect(result.exitCode).toBe(4)
+  })
+
+  it('reports a flag the parser refused as invalid usage', async () => {
+    const result = await run(Show, ['--json', '--nope'])
+
+    expect(JSON.parse(result.stderr)).toMatchObject({ error: true, code: 'invalid_usage' })
+    expect(result.exitCode).toBe(2)
+  })
+})
