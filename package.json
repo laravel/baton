@@ -19,7 +19,11 @@
     "type": "git",
     "url": "git+https://github.com/laravel/nib.git"
   },
+  "bin": {
+    "nib-check": "./bin/check.js"
+  },
   "files": [
+    "bin",
     "dist",
     "docs"
   ],

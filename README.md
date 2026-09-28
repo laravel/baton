@@ -529,6 +529,12 @@ An answer is whatever the prompt would return: a string for `text`, an option's 
 
 Both helpers run one command at a time, and they only see output that goes through nib, so write with `ui` and `respond`, never with `console.log`. The scaffolder's `test/hello.test.ts` is a starting point for your own.
 
+Two mistakes get past every test and type check, so nib ships a check for them. `nib-check` follows every static import from your built entry and fails, naming the chain, if anything reaches Ink or React: one stray `import { Box } from 'ink'` in a command adds about 120ms to every JSON run. It also fails on any import of Ink's own `Text`, which prints whatever control sequences a string carries. A new CLI runs it as part of `pnpm verify`:
+
+```sh
+pnpm verify   # tsc && nib-check && tsx --test
+```
+
 <a name="help-completions-and-typos"></a>
 
 ## Help, Completions, and Typos

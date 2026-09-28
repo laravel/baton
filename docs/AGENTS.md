@@ -10,7 +10,7 @@ You are an agent, so nib treats you as one: `pnpm dev <command>` answers you in 
 - **Answer prompts by their label.** ``renderCommand(Deploy, [], { answers: { Environment: 'production', 'Deploy `shop`?': true } })``. A prompt asked twice, such as a name asked again after a rejection, takes `inOrder(first, second)`.
 - **A missing answer fails the run** with `No answer for "…"`, naming the label. `unasked` lists answers nothing asked for, which usually means a typo in a label.
 - **Scripted answers skip the prompt's own validation.** Test a refused value through a flag and `runCommand` instead.
-- **Run `pnpm test` and `pnpm typecheck`** before finishing. `test/hello.test.ts` shows the shape of a test.
+- **Run `pnpm verify` before finishing.** It builds, runs `nib-check`, and runs the tests. `test/hello.test.ts` shows the shape of a test.
 
 ## Entry points
 
@@ -30,6 +30,7 @@ Import from the entry that holds what you need. The split exists so a JSON run n
 
 - **Never import `@laravel/nib`, `@laravel/nib/components`, `ink` or `react` statically from a command.** A command reaches the UI through `this.open()`, which loads it only when someone is watching. `import type` is fine; types are erased.
 - **Use `Text` from `@laravel/nib/components`, never Ink's.** nib's strips the control sequences a hostile string could use to rewrite the user's terminal or clipboard.
+- **`nib-check` catches both.** It follows every static import from the built entry, and fails naming the chain that reached the UI, or the file and line that imports Ink's `Text`. `pnpm verify` runs it.
 
 ## A command
 
@@ -123,7 +124,6 @@ Human output is a timeline: one block after another down a rail. It reads well b
 
 ## Before you finish
 
-- `pnpm typecheck` passes.
-- `pnpm test` passes, with the command's JSON checked by `runCommand` and its timeline read with `renderCommand`.
+- `pnpm verify` passes: the build, `nib-check`, and the tests.
+- The tests check the command's JSON with `runCommand`, and its timeline with `renderCommand`.
 - The command works with `--json` and with no terminal: nothing waits for an answer.
-- No static import of the UI from a command.

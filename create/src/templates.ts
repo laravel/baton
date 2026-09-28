@@ -83,6 +83,8 @@ function packageJson({ name, description, nib }: Answers): string {
       dev: 'tsx bin/dev.ts',
       test: 'tsx --test',
       typecheck: 'tsc --noEmit',
+      // Everything a change has to pass: the build, nib's checks on it, and the tests.
+      verify: 'tsc && nib-check && tsx --test',
     },
     dependencies: {
       '@laravel/nib': nib,
@@ -261,6 +263,7 @@ Built on nib: every command works for a person, a CI job and an agent alike.
 pnpm dev hello            # run from src
 pnpm dev hello --json     # the same command, headless
 pnpm test                 # both, checked: see test/hello.test.ts
+pnpm verify               # build, run nib-check, then the tests: what a change must pass
 pnpm build                # compile to dist
 ./bin/run.js hello        # run what was built
 \`\`\`
