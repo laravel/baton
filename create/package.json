@@ -1,0 +1,26 @@
+{
+  "name": "@laravel/create-nib",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Create a CLI built on nib",
+  "bin": {
+    "create-nib": "./bin/dev.ts"
+  },
+  "type": "module",
+  "oclif": {
+    "bin": "create-nib",
+    "commands": {
+      "strategy": "single",
+      "target": "./src/index.ts"
+    },
+    "dirname": "create-nib",
+    "exitCodes": {
+      "default": 1,
+      "failedFlagParsing": 2,
+      "invalidArgsSpec": 2,
+      "nonExistentFlag": 2,
+      "requiredArgs": 2,
+      "unexpectedArgs": 2
+    }
+  }
+}
