@@ -91,7 +91,9 @@ export default class Hello extends BaseCommand {
 
   async run(): Promise<void> {
     const { flags } = await this.parse(Hello)
+
     const ui = await this.open('Say Hello', flags)
+
     const form = this.form(ui, { flags })
 
     const name = await form.submit(() =>
