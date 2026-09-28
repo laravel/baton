@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 /**
  * The files a new CLI starts with. Everything nib needs from a CLI is in here, so a CLI made by
@@ -21,6 +21,17 @@ export type Answers = {
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
   dependencies: Record<string, string>
 }
+
+/**
+ * The rules for an agent working on the new CLI: nib's `docs/AGENTS.md`, copied into `dist` by
+ * `build:create` so a published scaffolder carries the guide for the nib it scaffolds. Run from
+ * source, it reads nib's copy directly.
+ */
+const built = new URL('./AGENTS.md', import.meta.url)
+const GUIDE = readFileSync(
+  existsSync(built) ? built : new URL('../../docs/AGENTS.md', import.meta.url),
+  'utf8',
+)
 
 /** Kept to nib's own peer ranges, so a new CLI installs what nib was built against. */
 const VERSIONS = {
@@ -52,6 +63,9 @@ export function files(answers: Answers): Record<string, string> {
     'src/index.ts': INDEX,
     'src/commands/hello.ts': HELLO,
     'test/hello.test.ts': HELLO_TEST,
+    'AGENTS.md': GUIDE,
+    // Claude Code reads `CLAUDE.md`, and `@` pulls the shared guide into it.
+    'CLAUDE.md': '@AGENTS.md\n',
     'README.md': readme(answers),
   }
 }

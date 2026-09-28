@@ -83,6 +83,11 @@ describe('create-nib, headless', () => {
     })
     expect(existsSync(join(directory, 'src/commands/hello.ts'))).toBe(true)
     expect(existsSync(join(directory, 'test/hello.test.ts'))).toBe(true)
+    // The rules an agent working on it needs, where Claude Code and the rest look for them.
+    expect(readFileSync(join(directory, 'AGENTS.md'), 'utf8')).toContain(
+      '# Building a CLI with nib',
+    )
+    expect(readFileSync(join(directory, 'CLAUDE.md'), 'utf8')).toBe('@AGENTS.md\n')
     expect(statSync(join(directory, 'bin/run.js')).mode & 0o111).not.toBe(0)
     expect(readFileSync(join(directory, 'package.json'), 'utf8')).toContain(
       '"demo": "./bin/run.js"',

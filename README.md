@@ -72,7 +72,7 @@ The quickest way to start a new CLI is the `create-nib` scaffolder:
 npm create @laravel/nib my-cli
 ```
 
-The scaffolder will ask a few questions, then write a CLI with an example command, shell completions, nib's help screen, and everything oclif needs to run it. Once it finishes, you may try your new command right away:
+The scaffolder will ask a few questions, then write a CLI with an example command and a test for it, shell completions, nib's help screen, and everything oclif needs to run it. It also writes an `AGENTS.md`, the rules an AI agent needs to work on a nib CLI, and a `CLAUDE.md` that pulls them in for Claude Code. Once it finishes, you may try your new command right away:
 
 ```sh
 cd my-cli
@@ -86,7 +86,7 @@ If you would rather add nib to an existing oclif CLI, install it alongside its p
 npm install @laravel/nib @oclif/core ink react
 ```
 
-Then extend `BaseCommand` in your commands, and point your `package.json`'s `oclif.helpClass` and `oclif.hooks.command_not_found` at nib's `BaseHelp` and `commandNotFound`. The scaffolder's output is the best reference for a CLI wired up by hand.
+Then extend `BaseCommand` in your commands, and point your `package.json`'s `oclif.helpClass` and `oclif.hooks.command_not_found` at nib's `BaseHelp` and `commandNotFound`. The scaffolder's output is the best reference for a CLI wired up by hand. For your agent, point your own `AGENTS.md` or `CLAUDE.md` at the guide nib ships in `node_modules/@laravel/nib/docs/AGENTS.md`.
 
 > [!NOTE]
 > Your `package.json` should set `oclif.exitCodes` with a `default` of `1` and every parsing failure at `2`. nib recognizes a usage error by its exit code, so nothing else may carry a `2`. The scaffolder writes this for you.

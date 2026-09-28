@@ -20,7 +20,8 @@
     "url": "git+https://github.com/laravel/nib.git"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ],
   "type": "module",
   "exports": {
@@ -74,7 +75,7 @@
     "fix": "vp lint --fix && vp fmt",
     "kitchen-sink": "tsx examples/kitchen-sink/bin/dev.ts",
     "create-nib": "tsx create/bin/dev.ts",
-    "build:create": "tsc -p create/tsconfig.build.json",
+    "build:create": "tsc -p create/tsconfig.build.json && cp docs/AGENTS.md create/dist/AGENTS.md",
     "check:scaffold": "node scripts/check-scaffold.mjs",
     "version:set": "node scripts/version.mjs"
   },

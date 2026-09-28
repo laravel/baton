@@ -84,6 +84,7 @@ run('an unknown flag is a usage error', 'pnpm', ['dev', 'hello', '--nope', '--js
   expect: 2,
 })
 run('pnpm test runs the starter test', 'pnpm', ['test'])
+run('an agent guide is there to read', 'test', ['-s', 'AGENTS.md'])
 run('pnpm typecheck', 'pnpm', ['typecheck'])
 run('pnpm build', 'pnpm', ['build'])
 run('the built bin runs dist', './bin/run.js', ['hello', '--name=Built', '--json'], {
