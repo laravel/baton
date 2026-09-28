@@ -1,0 +1,536 @@
+# nib
+
+- [Introduction](#introduction)
+- [Installation](#installation)
+- [Your First Command](#your-first-command)
+- [Writing Output](#writing-output)
+  - [Notes](#notes)
+  - [Callouts](#callouts)
+  - [Data Lists and Tables](#data-lists-and-tables)
+  - [Code](#code)
+  - [Spinners and Tasks](#spinners-and-tasks)
+- [Prompts](#prompts)
+- [Forms](#forms)
+- [Lists](#lists)
+- [Machine Output](#machine-output)
+  - [JSON](#json)
+  - [Masking Sensitive Values](#masking-sensitive-values)
+  - [Errors](#errors)
+  - [Exit Codes](#exit-codes)
+- [Destructive Commands and Updates](#destructive-commands-and-updates)
+- [Help, Completions, and Typos](#help-completions-and-typos)
+- [Building Your Own Views](#building-your-own-views)
+- [Entry Points](#entry-points)
+- [Conventions](#conventions)
+- [The Kitchen Sink](#the-kitchen-sink)
+- [License](#license)
+
+<a name="introduction"></a>
+
+## Introduction
+
+nib is a framework for building command line applications that are a joy to use, whether the one running them is a person, a CI job, or an AI agent.
+
+These days, a CLI has three audiences. A person wants beautiful prompts, clear output, and a gentle hand when they mistype a command. A CI job wants predictable exit codes and output it can parse. An agent wants all of that, plus the confidence that a command will never stop and wait for a question nobody is there to answer. Most CLIs serve one of these audiences well and leave the other two to fend for themselves.
+
+nib serves all three from a single code path. You write each command once, and nib decides how it should behave:
+
+```sh
+my-cli deploy                # prompts, spinners, a timeline down the left
+my-cli deploy --json         # one line of JSON on stdout, errors on stderr
+CLAUDECODE=1 my-cli deploy   # an agent: JSON, automatically, with nothing to ask
+```
+
+nib is built on [Ink](https://github.com/vadimdemedes/ink) and [oclif](https://oclif.io), and it is opinionated. The timeline, the colors, the wording of confirmations, and the shape of every JSON error have already been decided, so you may spend your time on what your CLI actually does.
+
+<a name="installation"></a>
+
+## Installation
+
+The quickest way to start a new CLI is the `create-nib` scaffolder:
+
+```sh
+npm create @laravel/nib my-cli
+```
+
+The scaffolder will ask a few questions, then write a CLI with an example command, shell completions, nib's help screen, and everything oclif needs to run it. Once it finishes, you may try your new command right away:
+
+```sh
+cd my-cli
+npm run dev hello
+npm run dev hello --json
+```
+
+If you would rather add nib to an existing oclif CLI, install it alongside its peers:
+
+```sh
+npm install @laravel/nib @oclif/core ink react
+```
+
+Then extend `BaseCommand` in your commands, and point your `package.json`'s `oclif.helpClass` and `oclif.hooks.command_not_found` at nib's `BaseHelp` and `commandNotFound`. The scaffolder's output is the best reference for a CLI wired up by hand.
+
+> [!NOTE]
+> Your `package.json` should set `oclif.exitCodes` with a `default` of `1` and every parsing failure at `2`. nib recognizes a usage error by its exit code, so nothing else may carry a `2`. The scaffolder writes this for you.
+
+<a name="your-first-command"></a>
+
+## Your First Command
+
+Every nib command extends `BaseCommand`. Here is the `hello` command the scaffolder writes for you:
+
+```ts
+import { BaseCommand } from '@laravel/nib/oclif'
+import { Flags } from '@oclif/core'
+
+export default class Hello extends BaseCommand {
+  static override description = 'Say hello'
+
+  static override flags = {
+    name: Flags.string({ description: 'Who to greet' }),
+  }
+
+  async run(): Promise<void> {
+    const { flags } = await this.parse(Hello)
+    const ui = await this.open('Say Hello', flags)
+    const form = this.form(ui, { flags })
+
+    const name = await form.submit(() =>
+      form.field<string>('name', {
+        prompt: (current) =>
+          ui.text({ label: 'Who should we greet?', defaultValue: current ?? '', required: true }),
+        fallback: () => 'world',
+      }),
+    )
+
+    this.emitJsonAndExit({ greeting: `Hello, ${name}!` })
+
+    ui.success(`Said hello to \`${name}\`.`)
+  }
+}
+```
+
+There is a lot packed into these few lines, so let's walk through them.
+
+The `open` method draws the command's title and hands back `ui`, the object you will use for every prompt and every line of output. On a JSON run, `ui` is a silent stand-in: every method is still there, but nothing is drawn, and Ink is never even loaded. So you never need to check whether someone is watching before calling `ui.intro` or `ui.success`.
+
+The `form` asks for the name. If `--name` was passed, the flag answers the question. If a person is at the terminal, they are asked. If nobody is, the `fallback` answers instead.
+
+Finally, `emitJsonAndExit` does exactly what its name says on a JSON run, and nothing at all otherwise. Everything after it is for people.
+
+Commands are registered in your CLI's `src/index.ts`:
+
+```ts
+import { BaseHelp, commandNotFound, Completions } from '@laravel/nib/oclif'
+import Hello from './commands/hello.js'
+
+export const COMMANDS = {
+  completions: Completions,
+  hello: Hello,
+}
+
+export const HELP = BaseHelp
+
+export const COMMAND_NOT_FOUND = commandNotFound
+```
+
+<a name="writing-output"></a>
+
+## Writing Output
+
+All of nib's output hangs off a single timeline: a gray rail down the left edge, with each block of output attached to it. The rail opens with the first block and closes once, when the process exits, so a command that runs another command still reads as one story.
+
+<a name="notes"></a>
+
+### Notes
+
+A note is a single line. nib offers one for each kind of news:
+
+```ts
+ui.info('Your changes are live in about a minute.')
+ui.success('Cache `sessions` created.')
+ui.warning('No registry token, so publishing is off.')
+ui.error('Could not reach the server.')
+```
+
+Every command should open with `ui.intro` (which `open` calls for you) and, typically, end with `ui.success`.
+
+<a name="callouts"></a>
+
+### Callouts
+
+When a message needs more than a line, reach for a callout. A callout is a titled box that may hold prose, headings, lists, key-value pairs, and links. The building blocks live in `@laravel/nib/elements`, which never loads Ink, so you may import them freely:
+
+```ts
+import { heading, keyValue, link, numbered } from '@laravel/nib/elements'
+
+ui.callout(
+  'Your application is ready',
+  [
+    'Nothing is deployed yet. Push a commit to `main`.',
+    heading('Deploy it'),
+    numbered(['Run `my-cli deploy`.', 'Watch it with `my-cli deploy:monitor`.']),
+    keyValue({ Region: 'us-east-2', Environment: 'production' }),
+    link('https://example.com/docs', 'Deployment docs'),
+  ],
+  { type: 'warning', info: 'app-a2249faa' },
+)
+```
+
+<a name="data-lists-and-tables"></a>
+
+### Data Lists and Tables
+
+A data list is the right way to show the details of one thing. Each entry is a label and a value, and a value may be a string, a list of strings, or `[value, suffix]` pairs, where the suffix is drawn dim after the value:
+
+```ts
+ui.dataList([
+  ['Name', [['sessions', 'cache-1']]],
+  ['Region', 'us-east-2'],
+  ['Replicas', null],
+])
+```
+
+An absent value, like `null` above, is drawn as a dim dash. For several things at once, use a table:
+
+```ts
+ui.table({
+  headers: ['Script', 'Runs'],
+  rows: [
+    ['dev', 'vite'],
+    ['test', 'vitest\nWatches unless CI is set.'],
+  ],
+  subtext: true,
+})
+```
+
+When `subtext` is enabled, every line of a cell after the first is drawn dim.
+
+<a name="code"></a>
+
+### Code
+
+The `codeBlock` method shows code or the output of running something:
+
+```ts
+ui.codeBlock('php artisan migrate --force', 'bash')
+ui.codeBlock(output, 'output', { title: 'Migrations' })
+```
+
+When no language is given, or the language is `output` or `result`, the block is shown as output. Any other language is shown as code, and it is colored once you have registered that language with highlight.js. nib registers none of its own, so your CLI only pays for the languages it prints:
+
+```ts
+import { registerLanguage } from '@laravel/nib/highlight'
+import php from 'highlight.js/lib/languages/php'
+
+registerLanguage('php', php)
+```
+
+<a name="spinners-and-tasks"></a>
+
+### Spinners and Tasks
+
+Anything that takes a moment deserves a spinner, and anything that costs a request should say so:
+
+```ts
+const caches = await ui.spin('Fetching caches...', () => fetchCaches())
+```
+
+When the work has more to say while it runs, use a task instead. A task hands your callback a logger, which is always safe to call. On a JSON run it simply goes nowhere:
+
+```ts
+await ui.task({ label: 'Creating `sessions`', keepSummary: true }, async (log) => {
+  log.status('Provisioning')
+  log.line('created cache-1')
+  log.success('Cache is ready.')
+})
+```
+
+<a name="prompts"></a>
+
+## Prompts
+
+nib includes a prompt for every kind of answer:
+
+```ts
+const name = await ui.text({ label: 'Name', placeholder: 'my-app', required: true })
+const secret = await ui.password({ label: 'API token' })
+const notes = await ui.textarea({ label: 'Notes', hint: 'Ctrl-D to finish.' })
+const port = await ui.number({ label: 'Port', defaultValue: 5173, min: 1024, max: 65535 })
+const license = await ui.autocomplete({ label: 'License', options: ['MIT', 'ISC', 'Apache-2.0'] })
+const region = await ui.select({ label: 'Region', options: regions, searchable: true })
+const features = await ui.multiselect({ label: 'Features', options: features })
+const sure = await ui.confirm({ label: 'Delete cache `sessions`?', defaultValue: false })
+const at = await ui.dateTime({ label: 'Restore to', earliest, latest })
+```
+
+Once answered, each prompt collapses into a small box that shows its answer, so the timeline reads as a record of everything that was decided. A `select` or `multiselect` only offers search once there are ten or more options. Below that, the whole list is already on screen.
+
+The `dateTime` prompt works in the machine's local time. If every other timestamp your CLI prints is UTC, pass `utc: true`, so the one timestamp people type always agrees with the ones they read.
+
+For a table people choose from, use `dataTable`. Given a `feed`, it loads more rows as you scroll and can search on the server:
+
+```ts
+const row = await ui.dataTable({
+  headers: ['Name', 'Area'],
+  rows: firstPage,
+  feed: { total: 60, done: false, more: loadNextPage, search: searchServer },
+})
+```
+
+<a name="forms"></a>
+
+## Forms
+
+Asking questions is only half the job. Sooner or later, a server will reject one of the answers. nib's forms handle this for you: when your request is rejected, the form asks again for exactly the fields that were wrong, filled in with the rejected value, and nothing else.
+
+Place your command's body inside `submit`, and resolve every input with `field`:
+
+```ts
+const form = this.form(ui, { flags, args })
+
+const cache = await form.submit(async () => {
+  const name = await form.field<string>('name', {
+    prompt: (current) => ui.text({ label: 'Name', defaultValue: current ?? '', required: true }),
+    fallback: () => 'sessions',
+  })
+
+  const region = await form.field<string>('region', {
+    prompt: (current) => ui.select({ label: 'Region', options: regions, defaultValue: current }),
+    fallback: () => 'us-east-2',
+  })
+
+  return createCache({ name, region })
+})
+```
+
+When `createCache` throws a rejected `CliError`, the body runs again from the top. Fields that were not rejected return their answers instantly, so only the rejected field is asked again:
+
+```ts
+throw new CliError('The name is taken.', {
+  rejected: true,
+  fields: { name: ['has already been taken.'] },
+})
+```
+
+Typically, you will throw this from the one place your CLI talks to its API, whenever the API refuses what it was sent. For a Laravel application, that is a `422` response and its `errors` object.
+
+On a headless run, nobody can fix the answer, so the form writes a single JSON error to stderr instead, including the values it sent, and exits with code `5`. A field marked `sensitive` is reported as `*****`, since that output tends to land in CI logs.
+
+> [!WARNING]
+> Everything inside `submit` runs again after a rejection, not just the fields. Keep the request that may be rejected as the last thing in the body, and make sure anything before it is safe to repeat.
+
+<a name="lists"></a>
+
+## Lists
+
+A list command is a single call to `browse`. It fetches the first page under a spinner, says so when there is nothing to show, draws a table that loads as you scroll, and opens the chosen row in another command:
+
+```ts
+import { BaseCommand, listFlags } from '@laravel/nib/oclif'
+
+export default class CacheList extends BaseCommand {
+  static override flags = { ...listFlags }
+
+  async run(): Promise<void> {
+    const { flags } = await this.parse(CacheList)
+    const ui = await this.open('Caches', flags)
+
+    await this.browse(ui, fetchCaches, {
+      label: 'Cache',
+      fetching: 'Fetching caches...',
+      empty: 'No caches found.',
+      id: (cache) => cache.id,
+      columns: CACHE_COLUMNS,
+      opens: 'cache:get',
+    })
+  }
+}
+```
+
+Your fetcher returns one page at a time, and nib decides how far to go. Printing stops at `--limit`, which defaults to 1,000, and `--limit=0` fetches everything. A lookup that walks the whole list stops at 5,000 items and fails with `too_many_results` rather than quietly returning a partial list that reads as the whole one.
+
+A `Page` is simply the items, whether it is the last page, and the total when the server knows it. So your API's pagination may look however it likes:
+
+```ts
+const fetchCaches = async (page: number): Promise<Page<Cache>> => {
+  const { data, meta } = await api.get('/caches', { page })
+
+  return { items: data, last: meta.current_page >= meta.last_page, total: meta.total }
+}
+```
+
+<a name="machine-output"></a>
+
+## Machine Output
+
+<a name="json"></a>
+
+### JSON
+
+A command answers in JSON whenever `--json` is passed, or whenever nobody is there to answer a question: in CI, with stdin piped, with `-n` or `--no-interaction`, or when an AI agent is running it. nib recognizes Claude Code, Cursor, Codex, Gemini, Copilot, and ten others, and honors the `AI_AGENT` variable for the rest.
+
+JSON goes to stdout as a single compact line, never pretty-printed or colored, so it pipes cleanly into `jq`. The `--fields` option filters it, using dots to reach into nested values and array elements alike:
+
+```sh
+my-cli environment:list --json --fields=name,database.name
+```
+
+<a name="masking-sensitive-values"></a>
+
+### Masking Sensitive Values
+
+Set a command's static `jsonModel` to mask what it emits. Secrets are replaced with `*****` unless `--show-sensitive` is passed:
+
+```ts
+static override jsonModel = {
+  mask: (key: ApiKey, reveal: boolean) => ({ ...key, secret: reveal ? key.secret : '*****' }),
+}
+```
+
+For maps whose keys you do not control, such as connection details, `maskSensitiveKeys` masks any value whose key names a secret: a password, token, credential, private key, or DSN. You may give it your own idea of a sensitive key, typically built on nib's:
+
+```ts
+import { isSensitiveKey, maskSensitiveKeys } from '@laravel/nib/contract'
+
+maskSensitiveKeys(connection, reveal, (key) => isSensitiveKey(key) || /url/i.test(key))
+```
+
+<a name="errors"></a>
+
+### Errors
+
+Throw a `CliError` for anything the person running your command should read. nib draws it on the timeline for people, and writes it to stderr for machines:
+
+```ts
+throw new CliError(`No region named \`${name}\`.`, { code: 'not_found' })
+```
+
+```json
+{ "error": true, "message": "No region named nope.", "code": "not_found" }
+```
+
+Notice that the JSON message has no backticks. Backticks mark what a person might type, and on stderr they are just noise, so nib writes the error's `machineMessage` instead. Scripts should branch on `code`, never on the message.
+
+<a name="exit-codes"></a>
+
+### Exit Codes
+
+| Code  | Meaning                               |
+| ----- | ------------------------------------- |
+| `0`   | Success                               |
+| `1`   | Failure                               |
+| `2`   | A flag or argument the parser refused |
+| `4`   | Authentication is required            |
+| `5`   | An input was rejected                 |
+| `127` | No such command                       |
+| `130` | Interrupted with Ctrl-C               |
+
+<a name="destructive-commands-and-updates"></a>
+
+## Destructive Commands and Updates
+
+A delete command is a single call to `destroy`. It confirms first, defaulting to no, and a headless run must pass `--force` outright rather than being assumed to mean yes:
+
+```ts
+await this.destroy(
+  ui,
+  {
+    confirm: `Delete cache \`${name}\`?`,
+    spinner: 'Deleting cache...',
+    json: `Cache ${name} deleted.`,
+    done: `Cache \`${name}\` deleted.`,
+  },
+  () => deleteCache(id),
+)
+```
+
+For updates, `fieldsToChange` lets the flags decide what changes. When no flags were passed, it asks with a multiselect instead:
+
+```ts
+const { fields, fromFlags } = await this.fieldsToChange(ui, flags, FIELDS, (field) => field.label)
+
+await this.confirmUpdate(ui, 'cache', fromFlags)
+```
+
+<a name="help-completions-and-typos"></a>
+
+## Help, Completions, and Typos
+
+nib's `BaseHelp` lists every command on one page, grouped under its topic. You may keep it as it is, or subclass it to give the page a title of your own:
+
+```ts
+export default class Help extends BaseHelp {
+  protected override title(): string {
+    return 'Acme CLI'
+  }
+}
+```
+
+Add `Completions` to your command map, and your CLI gains a `completions` command that installs completion scripts for zsh, bash, and fish. The scripts are generated from your command list, so they never go stale and never run your CLI on a keystroke.
+
+When someone mistypes a command, `commandNotFound` suggests the closest one and offers to run it, or answers in JSON with exit code `127`:
+
+```
+✘  deplyo is not a my-cli command.
+◆  Did you mean deploy?
+```
+
+<a name="building-your-own-views"></a>
+
+## Building Your Own Views
+
+When your CLI needs something nib does not offer, such as a deployment monitor, you may build it from the same pieces nib uses. The `@laravel/nib/components` entry exports `Gutter`, `TitledBox`, `Text`, `Spinner`, and friends, along with the screen helpers that let your view take its turn on the timeline:
+
+```ts
+import { contentColumns, screenInUse, withScreen } from '@laravel/nib/components'
+```
+
+Always use nib's `Text` rather than Ink's. It strips the control sequences a hostile string could use to rewrite your user's clipboard or terminal. Then give your command's `ui` method your own surface, spreading nib's, and add a matching no-op to its headless stand-in.
+
+<a name="entry-points"></a>
+
+## Entry Points
+
+nib is split so that a JSON run never pays for what it does not draw:
+
+| Entry                     | Holds                                                                    | Loads Ink |
+| ------------------------- | ------------------------------------------------------------------------ | --------- |
+| `@laravel/nib`            | Every prompt and block                                                   | Yes       |
+| `@laravel/nib/components` | The pieces for building your own views                                   | Yes       |
+| `@laravel/nib/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags` | No        |
+| `@laravel/nib/contract`   | JSON, `--fields`, masking, errors, exit codes, forms, and listings       | No        |
+| `@laravel/nib/headless`   | The silent `ui` stand-in, and the `Ui` type                              | No        |
+| `@laravel/nib/elements`   | Callout building blocks                                                  | No        |
+| `@laravel/nib/highlight`  | `registerLanguage`                                                       | No        |
+| `@laravel/nib/utils`      | Wrapping, truncating, keys, and sparklines                               | No        |
+
+<a name="conventions"></a>
+
+## Conventions
+
+nib's output reads well because every command follows the same few rules. We encourage you to follow them too:
+
+- **An intro is the command spelled out, in Title Case.** `Create Cache`, `Cache Details`, `Caches`.
+- **A command's last word is ``Noun `name` verbed.``** For example, ``Cache `sessions` created.`` There is no need for "successfully", since the green checkmark already says so.
+- **A confirmation names the resource the way the success line will.** ``Delete cache `sessions`?``
+- **Backticks mark anything someone might type back**, in prose, notes, titles, and spinners alike.
+- **Errors say "Could not…"**, never "Failed to…".
+- **A yes-or-no question is a verb phrase.** `Enable auto upgrade?` rather than `Auto upgrade?`.
+
+<a name="the-kitchen-sink"></a>
+
+## The Kitchen Sink
+
+The `examples/kitchen-sink` directory holds a small CLI that uses every piece of nib: every prompt, every block, a form that asks again when its name is taken, a paged table, and a destructive command. It is the best place to see how nib looks and feels:
+
+```sh
+pnpm kitchen-sink create
+pnpm kitchen-sink create --name=taken --json
+pnpm kitchen-sink regions
+```
+
+<a name="license"></a>
+
+## License
+
+nib is open-sourced software licensed under the [MIT license](LICENSE.md).
