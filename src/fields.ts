@@ -50,9 +50,10 @@ export function dot(value: JsonValue, prefix = ''): Record<string, JsonValue> {
 
 /** Keys of exactly 0..n-1 become an array; anything else stays an object. */
 export function undot(flattened: Record<string, JsonValue>): JsonValue {
-  // A filter that matched nothing emits `[]` rather than `{}`. Odd, and contract.
+  // An object that matched nothing is still an object, so every element of a filtered list has
+  // the same type and `.[].name` reads null rather than failing on an array.
   if (Object.keys(flattened).length === 0) {
-    return []
+    return {}
   }
 
   const root: JsonObject = {}

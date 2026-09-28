@@ -136,7 +136,7 @@
       "name": "Site"
     },
     "fields": "nope",
-    "expected": []
+    "expected": {}
   },
   {
     "name": "partial unknown",
@@ -262,7 +262,7 @@
       "name": "N"
     },
     "fields": "nope",
-    "expected": []
+    "expected": {}
   },
   {
     "name": "list with unknown field only",
@@ -275,7 +275,7 @@
       }
     ],
     "fields": "nope",
-    "expected": [[], []]
+    "expected": [{}, {}]
   },
   {
     "name": "nested object fully filtered out",
@@ -285,7 +285,7 @@
       }
     },
     "fields": "a.zzz",
-    "expected": []
+    "expected": {}
   },
   {
     "name": "empty object input",
