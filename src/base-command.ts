@@ -5,7 +5,13 @@ import { CliError, CommandExit } from './errors.js'
 import { EXIT_CODES } from './exit-codes.js'
 import { createForm, type Form } from './form.js'
 import type { Ui } from './headless.js'
-import { isInteractive, wantsJson } from './interactivity.js'
+import {
+  isInteractive,
+  switchesFrom,
+  type Switches,
+  wantsJson,
+  withContentType,
+} from './interactivity.js'
 import { toJsonPayload, writeErrorJson, writeJson, writeWarningJson } from './json-output.js'
 import { limitFrom, truncatedMessage } from './list-flags.js'
 import { feedFor, listing, type Listing, type Page } from './listing.js'
@@ -72,13 +78,20 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
       }
     | undefined
 
-  /** Parse-independent on purpose: oclif calls this before `parse()` when rendering an error. */
+  /** `--json` and `--no-interaction` as parsed, once `open` has them; see `switchesFrom`. */
+  private switches: Switches | undefined
+
+  /** Works before `parse()` too: oclif calls this when rendering a parse error. */
   override jsonEnabled(): boolean {
-    return wantsJson(this.argv)
+    return wantsJson(this.argv, this.requested())
   }
 
   get isInteractive(): boolean {
-    return isInteractive(this.argv)
+    return isInteractive(this.argv, this.requested())
+  }
+
+  private requested(): Switches {
+    return withContentType(this.switches ?? switchesFrom(this.argv), this.config)
   }
 
   /** Neutralises oclif's automatic emit and its colorized format, which breaks `jq`. */
@@ -102,6 +115,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
    */
   protected async open(intro: string, flags: Record<string, unknown>): Promise<U> {
     this.parsedFlags = flags as NonNullable<typeof this.parsedFlags>
+    this.switches = { json: flags.json === true, noInteraction: flags['no-interaction'] === true }
 
     const ui = await this.ui()
 

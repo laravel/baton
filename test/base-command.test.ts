@@ -1,7 +1,9 @@
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { BaseCommand } from '../src/base-command.js'
+import { Config, Flags } from '@oclif/core'
 import { CliError } from '../src/errors.js'
+import { overrideInteractive } from '../src/interactivity.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
@@ -32,6 +34,18 @@ class Connection extends BaseCommand {
   }
 }
 
+class Watching extends BaseCommand {
+  static override flags = { force: Flags.boolean({ char: 'f' }) }
+
+  async run(): Promise<void> {
+    const { flags } = await this.parse(Watching)
+
+    await this.open('Watching', flags)
+
+    this.respond({ interactive: this.isInteractive })
+  }
+}
+
 class Fail extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Fail)
@@ -43,7 +57,10 @@ class Fail extends BaseCommand {
 }
 
 /** Runs a command headlessly, returning what it wrote and the code it ended with. */
-async function run(command: typeof Show | typeof Connection | typeof Fail, argv: string[]) {
+async function run(
+  command: typeof Show | typeof Connection | typeof Watching | typeof Fail,
+  argv: string[],
+) {
   const out: string[] = []
   const err: string[] = []
   const stdout = process.stdout.write.bind(process.stdout)
@@ -89,6 +106,35 @@ describe('a command on BaseCommand', () => {
       replicas: [{ api_key: '*****' }],
     })
     expect(JSON.parse(revealed.stdout)).toMatchObject({ password: 'hunter2' })
+  })
+
+  // Raw argv cannot read a bundle; the parse can, and once there is one it decides.
+  it('reads -n inside a bundle of short flags', async () => {
+    overrideInteractive(true)
+
+    try {
+      const result = await run(Watching, ['-fn'])
+
+      expect(JSON.parse(result.stdout)).toEqual({ interactive: false })
+    } finally {
+      overrideInteractive(undefined)
+    }
+  })
+
+  it('answers in JSON, asking nothing, when <BIN>_CONTENT_TYPE is json', async () => {
+    const config = await Config.load(ROOT)
+
+    overrideInteractive(true)
+    vi.stubEnv(config.scopedEnvVarKey('CONTENT_TYPE'), 'json')
+
+    try {
+      const result = await run(Watching, [])
+
+      expect(JSON.parse(result.stdout)).toEqual({ interactive: false })
+    } finally {
+      vi.unstubAllEnvs()
+      overrideInteractive(undefined)
+    }
   })
 
   it('reports a CliError on stderr, plain, with its code and its exit code', async () => {

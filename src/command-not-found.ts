@@ -1,6 +1,6 @@
 import type { Hook } from '@oclif/core'
 import { EXIT_CODES } from './exit-codes.js'
-import { isInteractive, wantsJson } from './interactivity.js'
+import { isInteractive, switchesFrom, wantsJson, withContentType } from './interactivity.js'
 import { writeErrorJson } from './json-output.js'
 
 /**
@@ -68,8 +68,9 @@ export const commandNotFound: Hook<'command_not_found'> = async function (option
   const typed = options.id
   const suggestion = closest(typed, ids)
   const message = `${typed} is not a ${bin} command.`
+  const switches = withContentType(switchesFrom(process.argv), options.config)
 
-  if (wantsJson(process.argv)) {
+  if (wantsJson(process.argv, switches)) {
     writeErrorJson({
       message: suggestion === null ? message : `${message} Did you mean ${suggestion}?`,
       code: 'command_not_found',
@@ -88,7 +89,7 @@ export const commandNotFound: Hook<'command_not_found'> = async function (option
     return process.exit(EXIT_CODES.notFound)
   }
 
-  if (!isInteractive(process.argv)) {
+  if (!isInteractive(process.argv, switches)) {
     ui.info(`Did you mean \`${bin} ${suggestion}\`?`)
 
     return process.exit(EXIT_CODES.notFound)

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { isInteractive, wantsJson } from '../src/interactivity.js'
+import { isInteractive, switchesFrom, wantsJson, withContentType } from '../src/interactivity.js'
 
 /** What would otherwise decide for the test: the agent running it, or the CI it runs in. */
 const ENVIRONMENT = [
@@ -59,6 +59,43 @@ afterEach(() => {
   restore(process.stdout, stdout)
 })
 
+describe('switches read from raw argv', () => {
+  it('finds them, with or without a value', () => {
+    expect(switchesFrom(['--json'])).toEqual({ json: true, noInteraction: false })
+    expect(switchesFrom(['--json=false'])).toEqual({ json: true, noInteraction: false })
+    expect(switchesFrom(['-n'])).toEqual({ json: false, noInteraction: true })
+    expect(switchesFrom(['--no-interaction=1'])).toEqual({ json: false, noInteraction: true })
+  })
+
+  it('stops at `--`, since what follows is an argument', () => {
+    expect(switchesFrom(['--', '--json', '-n'])).toEqual({ json: false, noInteraction: false })
+    expect(switchesFrom(['-n', '--', 'x'])).toEqual({ json: false, noInteraction: true })
+  })
+
+  it('does not match a flag that only starts the same way', () => {
+    expect(switchesFrom(['--jsonl', '--no-interactions'])).toEqual({
+      json: false,
+      noInteraction: false,
+    })
+  })
+})
+
+describe('<BIN>_CONTENT_TYPE', () => {
+  const none = { json: false, noInteraction: false }
+  const scope = (value: string | undefined) => ({ scopedEnvVar: () => value })
+
+  it('asks for JSON the way --json does, in any case', () => {
+    expect(withContentType(none, scope('json'))).toEqual({ json: true, noInteraction: false })
+    expect(withContentType(none, scope('JSON'))).toEqual({ json: true, noInteraction: false })
+  })
+
+  it('leaves the switches alone when unset or anything else', () => {
+    expect(withContentType(none, scope(undefined))).toEqual(none)
+    expect(withContentType(none, scope('text'))).toEqual(none)
+    expect(withContentType(none, {})).toEqual(none)
+  })
+})
+
 describe('who is watching', () => {
   it('is a person when both ends are a terminal', () => {
     terminal({ stdin: true, stdout: true })
@@ -71,6 +108,14 @@ describe('who is watching', () => {
     terminal({ stdin: false, stdout: true })
 
     expect(isInteractive([])).toBe(false)
+  })
+
+  it('prefers parsed flags over argv once there are some', () => {
+    terminal({ stdin: true, stdout: true })
+
+    expect(isInteractive(['-fn'])).toBe(true)
+    expect(isInteractive(['-fn'], { json: false, noInteraction: true })).toBe(false)
+    expect(wantsJson(['--', '--json'], { json: false, noInteraction: false })).toBe(false)
   })
 
   // `my-cli create > out.txt` drew its prompt into the file and waited for ever.
