@@ -82,6 +82,7 @@ describe('create-nib, headless', () => {
       git: false,
     })
     expect(existsSync(join(directory, 'src/commands/hello.ts'))).toBe(true)
+    expect(existsSync(join(directory, 'test/hello.test.ts'))).toBe(true)
     expect(statSync(join(directory, 'bin/run.js')).mode & 0o111).not.toBe(0)
     expect(readFileSync(join(directory, 'package.json'), 'utf8')).toContain(
       '"demo": "./bin/run.js"',

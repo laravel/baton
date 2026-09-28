@@ -17,6 +17,7 @@ CLAUDECODE=1 my-cli deploy   # an agent: JSON automatically, and never a questio
 - **Forms that recover.** When your API rejects an answer, nib asks again for exactly that field, with the rejected value filled in. Headlessly, it reports what was wrong and what was sent, secrets masked, and exits with code `5`.
 - **Lists that never lie.** Tables load as you scroll and search on the server. Output stops at `--limit` and says so, and a lookup fails loudly rather than quietly returning part of a list as if it were all of it.
 - **JSON runs never pay for the UI.** Ink and React load only when there is a person to draw for, which keeps about 120ms off every headless run.
+- **Testable from both sides, by you or your agent.** `runCommand` returns what a script gets; `renderCommand` answers the prompts from a script and returns the timeline as text. An agent building your CLI can check the human side without ever seeing a terminal.
 - **A finished look, already decided.** Prompts, tables, callouts, help, shell completions, and "did you mean…?" for typos, all drawn on one timeline. nib is opinionated, so you spend your time on what your CLI does rather than how it looks.
 
 ```sh
@@ -43,6 +44,7 @@ npm create @laravel/nib my-cli
   - [Errors](#errors)
   - [Exit Codes](#exit-codes)
 - [Destructive Commands and Updates](#destructive-commands-and-updates)
+- [Testing](#testing)
 - [Help, Completions, and Typos](#help-completions-and-typos)
 - [Building Your Own Views](#building-your-own-views)
 - [Entry Points](#entry-points)
@@ -488,6 +490,45 @@ const { fields, fromFlags } = await this.fieldsToChange(ui, flags, FIELDS, (fiel
 await this.confirmUpdate(ui, 'cache', fromFlags)
 ```
 
+<a name="testing"></a>
+
+## Testing
+
+A command has two audiences, so it has two things to check: what a script receives, and what a person sees. The `@laravel/nib/testing` entry checks both, with no terminal at all. That matters most when an agent is building your CLI, since a test is the only way it will ever see the human side of its work.
+
+`runCommand` runs a command the way a script or an agent would, whatever machine the test runs on, and hands back what it wrote and how it ended:
+
+```ts
+import { runCommand } from '@laravel/nib/testing'
+
+const run = await runCommand(CacheGet, ['sessions'])
+
+run.exitCode // 0
+run.json // { id: 'cache-1', name: 'sessions', … }
+run.error // the JSON error on stderr, when there is one
+```
+
+`renderCommand` runs it the way a person would. Each prompt is answered by its label, and the timeline comes back as plain text, exactly as a terminal would draw it:
+
+```ts
+import { inOrder, renderCommand } from '@laravel/nib/testing'
+
+const run = await renderCommand(CacheCreate, [], {
+  answers: {
+    Name: inOrder('taken', 'sessions'),
+    Region: 'us-east-2',
+    'Create cache `sessions`?': true,
+  },
+})
+
+run.output // ╭ ▐ Create Cache … ✔ Cache `sessions` created. ╰
+run.unasked // answers nothing asked for, which usually means a typo
+```
+
+An answer is whatever the prompt would return: a string for `text`, an option's value for `select`, a boolean for `confirm`, an array for `multiselect`, and a `Date` for `dateTime`. A `dataTable` takes a row's index, its first cell, or a function of the item. Use `inOrder` for a prompt that is asked more than once, such as a name asked again after your API rejects it. A prompt with no answer fails the run with an error naming its label, so a missing answer never passes silently.
+
+Both helpers run one command at a time, and they only see output that goes through nib, so write with `ui` and `respond`, never with `console.log`. The scaffolder's `test/hello.test.ts` is a starting point for your own.
+
 <a name="help-completions-and-typos"></a>
 
 ## Help, Completions, and Typos
@@ -537,6 +578,7 @@ nib is split so that a JSON run never pays for what it does not draw:
 | `@laravel/nib/core`       | JSON, `--fields`, masking, errors, exit codes, forms, and listings       | No        |
 | `@laravel/nib/headless`   | The silent `ui` stand-in, and the `Ui` type                              | No        |
 | `@laravel/nib/callout`    | Callout building blocks                                                  | No        |
+| `@laravel/nib/testing`    | `runCommand`, `renderCommand`, `inOrder`                                 | Yes       |
 | `@laravel/nib/highlight`  | `registerLanguage`                                                       | No        |
 | `@laravel/nib/utils`      | Truncating, relative time, and sparklines                                | No        |
 

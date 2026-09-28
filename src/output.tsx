@@ -1,3 +1,4 @@
+import { writeOut } from './streams.js'
 import type { Instance } from 'ink'
 import type { ReactElement } from 'react'
 import { render } from 'ink'
@@ -49,6 +50,7 @@ import { type Info, infoText } from './options.js'
 import type { RequiredOption } from './validate.js'
 import type { TaskLogger, TaskMessage } from './task-log.js'
 import { createTaskStore, headlessLogger } from './task-log.js'
+import { scripting, takeAnswer } from './script.js'
 import {
   boxWidth,
   claim,
@@ -260,6 +262,11 @@ export type DataTableFeed<T> = {
 
 export type DataTableOptions<T> = {
   title?: string | undefined
+  /**
+   * What the table chooses, for a table drawn without a title: it names the box a cancel leaves,
+   * and it is the key a scripted answer goes under. Defaults to `title`.
+   */
+  label?: string | undefined
   items: readonly T[]
   columns: Columns<T>
   feed?: DataTableFeed<T> | undefined
@@ -301,6 +308,8 @@ type PromptSpec<Submitted, Canceled> = {
   ) => { value: string; info?: string | undefined; label?: string | undefined } | null
   /** How the abandoned answer reads in the canceled block. */
   canceled: (value: Canceled) => string
+  /** A scripted answer as the prompt would have submitted it; see `@laravel/nib/testing`. */
+  fromAnswer?: (answer: unknown) => Submitted
 }
 
 /**
@@ -312,6 +321,22 @@ type PromptSpec<Submitted, Canceled> = {
 async function runPrompt<Submitted, Canceled>(
   spec: PromptSpec<Submitted, Canceled>,
 ): Promise<Submitted> {
+  const scripted = takeAnswer(spec.label)
+
+  // Nothing mounts: the answer goes straight to the box a real one collapses into.
+  if (scripted !== undefined) {
+    const submitted = spec.fromAnswer
+      ? spec.fromAnswer(scripted.answer)
+      : (scripted.answer as Submitted)
+    const described = spec.describe(submitted)
+
+    if (described !== null) {
+      value(described.label ?? spec.label, described.value, described.info)
+    }
+
+    return submitted
+  }
+
   if (!claim()) {
     release()
 
@@ -363,7 +388,7 @@ export async function dataTable<T>(options: DataTableOptions<T>): Promise<T | nu
 export async function dataTable<T>(
   options: DataTableOptions<T>,
 ): Promise<{ item: T; action: string } | T | null> {
-  if (!process.stdout.isTTY) {
+  if (!process.stdout.isTTY && !scripting()) {
     return null
   }
 
@@ -402,7 +427,7 @@ export async function dataTable<T>(
         }
 
   const chosen = await runPrompt<RowChoice | null, void>({
-    label: options.title ?? '',
+    label: options.title ?? options.label ?? '',
     // The width it is handed goes unused: a table fills the terminal rather than sharing the
     // fixed box rhythm, which is why it draws its own right edge.
     element: ({ onSubmit, onCancel }) => (
@@ -430,6 +455,28 @@ export async function dataTable<T>(
       return { value, info, label: title }
     },
     canceled: () => '',
+    fromAnswer: (answer) => {
+      const { pick, action } =
+        typeof answer === 'object' && answer !== null && 'pick' in answer
+          ? (answer as { pick: unknown; action: string })
+          : { pick: answer, action: 'select' }
+      const all = toRows(options.items)
+      const index =
+        typeof pick === 'number'
+          ? pick
+          : all.findIndex((row) =>
+              typeof pick === 'function' ? pick(drawn.get(row)) === true : row[0] === pick,
+            )
+      const row = all[index]
+
+      if (row === undefined) {
+        throw new Error(
+          `No row in "${options.title ?? options.label ?? ''}" matches ${String(pick)}.`,
+        )
+      }
+
+      return { index, row, action }
+    },
   })
 
   const item = chosen === null ? undefined : drawn.get(chosen.row)
@@ -553,6 +600,8 @@ export async function number(options: NumberOptions): Promise<number | null> {
     ),
     describe: (value) => ({ value }),
     canceled: (value) => value,
+    fromAnswer: (answer) =>
+      typeof answer === 'number' || typeof answer === 'string' ? String(answer) : '',
   })
 
   return entered.trim() === '' ? null : Number(entered)
@@ -656,6 +705,7 @@ export async function dateTime(options: DateTimeOptions): Promise<Date> {
       info: relative(toMoment(value, zone), new Date(), zone),
     }),
     canceled: (value) => stamp(value, zone),
+    fromAnswer: (answer) => (answer instanceof Date ? answer : new Date(String(answer))),
   })
 }
 
@@ -849,12 +899,21 @@ export async function task<T>(
   options: TaskOptions,
   work: (log: TaskLogger) => Promise<T>,
 ): Promise<T> {
-  if (!process.stdout.isTTY) {
-    return work(headlessLogger)
-  }
-
   const limit = options.limit ?? 10
   const store = createTaskStore(limit, options.status ?? '')
+
+  if (!process.stdout.isTTY) {
+    if (!scripting()) {
+      return work(headlessLogger)
+    }
+
+    // A render with no terminal: nothing live to draw, but the summary it leaves behind is real.
+    const result = await work(store.logger)
+
+    summarize(options, store.snapshot().messages)
+
+    return result
+  }
 
   return withScreen(
     () =>
@@ -862,14 +921,14 @@ export async function task<T>(
         exitOnCtrlC: false,
       }),
     () => work(store.logger),
-    () => {
-      const { messages } = store.snapshot()
-
-      if (options.keepSummary === true && messages.length > 0) {
-        writeBlock(<TaskSummary label={options.label} messages={messages} />)
-      }
-    },
+    () => summarize(options, store.snapshot().messages),
   )
+}
+
+function summarize(options: TaskOptions, messages: readonly TaskMessage[]): void {
+  if (options.keepSummary === true && messages.length > 0) {
+    writeBlock(<TaskSummary label={options.label} messages={messages} />)
+  }
 }
 
 /**
@@ -908,7 +967,7 @@ export async function slideIn(message: string): Promise<void> {
   await finished
   await close(instance)
 
-  process.stdout.write(`${toText(<SlideInFrame message={message} font={font} />)}\n`)
+  writeOut(`${toText(<SlideInFrame message={message} font={font} />)}\n`)
 }
 
 /** A label and the work it stands for. `task` is the same idea when the work has more to say. */

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { renderToString } from 'ink'
 import { Text } from './components/Text.js'
 import { glyph, RAIL_COLOR } from './glyphs.js'
+import { writeOut } from './streams.js'
 
 /**
  * The only place human output reaches the terminal — one door is what lets a mounted Ink view
@@ -41,7 +42,7 @@ function scheduleClose(): void {
     // timeline having one more thing to say.
     //
     // A blank line after, so the shell prompt does not land against the cap.
-    process.stdout.write(
+    writeOut(
       `${toText(<Text color={RAIL_COLOR}>{BOTTOM_CAP}</Text>)}\n\n${
         process.stdout.isTTY ? SHOW_CURSOR : ''
       }`,
@@ -79,7 +80,7 @@ function hideCursor(): void {
   }
 
   scheduleClose()
-  process.stdout.write(HIDE_CURSOR)
+  writeOut(HIDE_CURSOR)
 }
 
 /**
@@ -151,6 +152,17 @@ export async function withScreen<T>(
   }
 }
 
+/**
+ * The timeline as if nothing had drawn yet, for `@laravel/nib/testing` to render one command after
+ * another in a single process. No exit hook is left behind to stamp a cap on the test runner.
+ */
+export function resetScreen(): void {
+  openedTimeline = false
+  wroteFirstBlock = false
+  closeScheduled = true
+  live = 0
+}
+
 /** `||` not `??`: a pty can report 0 columns, and a zero width collapses every box. */
 export function columns(): number {
   return process.stdout.columns || 80
@@ -180,7 +192,7 @@ export function openTimeline(): void {
 
   // A blank line first: the cap would otherwise sit directly under the command someone typed, and
   // nothing else separates what they asked for from what happened.
-  process.stdout.write(`\n${toText(<Text color={RAIL_COLOR}>{TOP_CAP}</Text>)}\n`)
+  writeOut(`\n${toText(<Text color={RAIL_COLOR}>{TOP_CAP}</Text>)}\n`)
 }
 
 /** The blank rail line between blocks. The first block needs none: the cap is already above it. */
@@ -188,7 +200,7 @@ export function writeOpener(): void {
   openTimeline()
 
   if (wroteFirstBlock) {
-    process.stdout.write(`${toText(glyph.bar)}\n`)
+    writeOut(`${toText(glyph.bar)}\n`)
   }
 
   wroteFirstBlock = true
@@ -197,7 +209,7 @@ export function writeOpener(): void {
 export function writeBlock(node: ReactNode): void {
   writeOpener()
 
-  process.stdout.write(`${toText(node)}\n`)
+  writeOut(`${toText(node)}\n`)
 }
 
 /**

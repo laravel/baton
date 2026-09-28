@@ -13,6 +13,7 @@ import {
   detectShell,
 } from './completions.js'
 import type { Ui } from './headless.js'
+import { writeOut } from './streams.js'
 
 const SHELLS: Shell[] = ['zsh', 'bash', 'fish']
 
@@ -43,7 +44,7 @@ export class Completions extends BaseCommand {
 
     // Printing is the headless path: no prompts, nothing written, straight to stdout.
     if (flags.print === true) {
-      process.stdout.write(this.script(given ?? detected))
+      writeOut(this.script(given ?? detected))
 
       return
     }

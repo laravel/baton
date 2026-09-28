@@ -83,6 +83,7 @@ run('a mistyped command suggests the right one', 'pnpm', ['dev', 'helo', '--json
 run('an unknown flag is a usage error', 'pnpm', ['dev', 'hello', '--nope', '--json'], {
   expect: 2,
 })
+run('pnpm test runs the starter test', 'pnpm', ['test'])
 run('pnpm typecheck', 'pnpm', ['typecheck'])
 run('pnpm build', 'pnpm', ['build'])
 run('the built bin runs dist', './bin/run.js', ['hello', '--name=Built', '--json'], {

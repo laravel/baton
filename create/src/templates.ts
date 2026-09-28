@@ -51,6 +51,7 @@ export function files(answers: Answers): Record<string, string> {
     'bin/dev.ts': DEV,
     'src/index.ts': INDEX,
     'src/commands/hello.ts': HELLO,
+    'test/hello.test.ts': HELLO_TEST,
     'README.md': readme(answers),
   }
 }
@@ -66,6 +67,7 @@ function packageJson({ name, description, nib }: Answers): string {
     scripts: {
       build: 'tsc',
       dev: 'tsx bin/dev.ts',
+      test: 'tsx --test',
       typecheck: 'tsc --noEmit',
     },
     dependencies: {
@@ -208,6 +210,30 @@ export default class Hello extends BaseCommand {
 }
 `
 
+/**
+ * Both halves of the command, checked with no terminal: what a script gets, and what a person
+ * sees. An agent working on the CLI runs these to see its work, since a terminal it cannot.
+ */
+const HELLO_TEST = `import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { renderCommand, runCommand } from '@laravel/nib/testing'
+import Hello from '../src/commands/hello.js'
+
+test('answers a script in JSON', async () => {
+  const run = await runCommand(Hello, ['--name=Taylor'])
+
+  assert.equal(run.exitCode, 0)
+  assert.deepEqual(run.json, { greeting: 'Hello, Taylor!' })
+})
+
+test('asks a person, then says hello on the timeline', async () => {
+  const run = await renderCommand(Hello, [], { answers: { 'Who should we greet?': 'Taylor' } })
+
+  assert.equal(run.exitCode, 0)
+  assert.ok(run.output.includes('Said hello to \`Taylor\`.'), run.output)
+})
+`
+
 function readme({ name, description }: Answers): string {
   return `# ${name}
 
@@ -220,6 +246,7 @@ Built on nib: every command works for a person, a CI job and an agent alike.
 \`\`\`sh
 pnpm dev hello            # run from src
 pnpm dev hello --json     # the same command, headless
+pnpm test                 # both, checked: see test/hello.test.ts
 pnpm build                # compile to dist
 ./bin/run.js hello        # run what was built
 \`\`\`

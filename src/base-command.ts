@@ -276,6 +276,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
       })
 
     const picked = await ui.dataTable({
+      label: options.label,
       items: source.items,
       columns: options.columns,
       feed: feedFor(

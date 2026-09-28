@@ -52,6 +52,10 @@
       "types": "./dist/oclif.d.ts",
       "import": "./dist/oclif.js"
     },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    },
     "./utils": {
       "types": "./dist/utils.d.ts",
       "import": "./dist/utils.js"
