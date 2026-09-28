@@ -73,7 +73,7 @@ Then add it to `COMMANDS` in `src/index.ts`. The key there is the command's id.
   ```
 
 - **Anything that costs a request says so** with `ui.spin('Fetching caches...', …)`.
-- **Mask secrets with `static jsonModel`**, a `{ mask(value, reveal) }`. `--show-sensitive` passes `reveal`.
+- **JSON is masked by key by default** (`password`, `token`, `api_key`, …). When the keys don't say what is secret, set `static jsonModel`, a `{ mask(value, reveal) }` that replaces the default. `--show-sensitive` passes `reveal`.
 - **Examples go through `cli(...)`**, which puts the binary in front of each line.
 - **Never write with `console.log`.** Output that doesn't go through `ui`, `respond` or a thrown error is invisible to the tests, and breaks `--json`.
 

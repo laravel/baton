@@ -9,6 +9,7 @@ import { isInteractive, wantsJson } from './interactivity.js'
 import { toJsonPayload, writeErrorJson, writeJson, writeWarningJson } from './json-output.js'
 import { limitFrom, truncatedMessage } from './list-flags.js'
 import { feedFor, listing, type Listing, type Page } from './listing.js'
+import { maskSensitiveKeys } from './sensitive.js'
 
 /** What masks a command's JSON payload; see `jsonModel`. */
 export type Masker = { mask(value: never, reveal: boolean): unknown }
@@ -47,7 +48,10 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
     }),
   }
 
-  /** Masks what the command emits, unless `--show-sensitive` says otherwise. */
+  /**
+   * Masks what the command emits, unless `--show-sensitive` says otherwise. Without one, any value
+   * whose key names a secret is masked, so a command that forgets this cannot leak one.
+   */
   static jsonModel?: Masker
 
   /**
@@ -154,12 +158,11 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
   /** Masking is a parameter, never global state — see `sensitive.ts`. */
   protected maskForOutput(data: unknown): unknown {
     const model = (this.constructor as typeof BaseCommand).jsonModel
+    const reveal = this.parsedFlags?.['show-sensitive'] === true
 
     if (!model) {
-      return data
+      return maskSensitiveKeys(data, reveal)
     }
-
-    const reveal = this.parsedFlags?.['show-sensitive'] === true
 
     return Array.isArray(data)
       ? data.map((item) => model.mask(item as never, reveal))

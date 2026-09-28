@@ -417,7 +417,9 @@ my-cli environment:list --json --fields=name,database.name
 
 ### Masking Sensitive Values
 
-Set a command's static `jsonModel` to mask what it emits. Secrets are replaced with `*****` unless `--show-sensitive` is passed:
+Every command masks its JSON by default: any value whose key names a secret is replaced with `*****` unless `--show-sensitive` is passed. That key is a password, token, credential, private key, API or access key, authorization header, cookie, session id, or DSN, and lists and objects under such a key are masked value by value.
+
+When the keys alone can't say what is secret, set a command's static `jsonModel`, which replaces the default:
 
 ```ts
 static override jsonModel = {
@@ -425,7 +427,7 @@ static override jsonModel = {
 }
 ```
 
-For maps whose keys you do not control, such as connection details, `maskSensitiveKeys` masks any value whose key names a secret: a password, token, credential, private key, API or access key, authorization header, cookie, session id, or DSN. Lists and objects under such a key are masked value by value. You may give it your own idea of a sensitive key, typically built on nib's:
+The default is `maskSensitiveKeys`, which you may call from your own `jsonModel` with your own idea of a sensitive key, typically built on nib's:
 
 ```ts
 import { isSensitiveKey, maskSensitiveKeys } from '@laravel/nib/core'

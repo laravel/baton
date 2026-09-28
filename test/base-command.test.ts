@@ -22,6 +22,16 @@ class Show extends BaseCommand {
   }
 }
 
+class Connection extends BaseCommand {
+  async run(): Promise<void> {
+    const { flags } = await this.parse(Connection)
+
+    await this.open('Connection', flags)
+
+    this.respond({ host: 'db.example.com', password: 'hunter2', replicas: [{ api_key: 'k-1' }] })
+  }
+}
+
 class Fail extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Fail)
@@ -33,7 +43,7 @@ class Fail extends BaseCommand {
 }
 
 /** Runs a command headlessly, returning what it wrote and the code it ended with. */
-async function run(command: typeof Show | typeof Fail, argv: string[]) {
+async function run(command: typeof Show | typeof Connection | typeof Fail, argv: string[]) {
   const out: string[] = []
   const err: string[] = []
   const stdout = process.stdout.write.bind(process.stdout)
@@ -67,6 +77,18 @@ describe('a command on BaseCommand', () => {
     const result = await run(Show, ['--json', '--fields=secret', '--show-sensitive'])
 
     expect(JSON.parse(result.stdout)).toEqual({ secret: 'hunter2' })
+  })
+
+  it('masks secret-looking keys when the command has no jsonModel', async () => {
+    const masked = await run(Connection, ['--json'])
+    const revealed = await run(Connection, ['--json', '--show-sensitive'])
+
+    expect(JSON.parse(masked.stdout)).toEqual({
+      host: 'db.example.com',
+      password: '*****',
+      replicas: [{ api_key: '*****' }],
+    })
+    expect(JSON.parse(revealed.stdout)).toMatchObject({ password: 'hunter2' })
   })
 
   it('reports a CliError on stderr, plain, with its code and its exit code', async () => {
