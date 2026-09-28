@@ -25,6 +25,18 @@ describe('printable', () => {
     expect(printable('a\u0007b\rc\u007Fd\u0085e')).toBe('abcde')
     expect(printable('red\u009B31m text')).toBe('red text')
   })
+
+  it('removes bidi overrides and isolates, which reorder what a name reads as', () => {
+    expect(printable('prod-db\u202Ekcab')).toBe('prod-dbkcab')
+    expect(printable('a\u202Ab\u202Cc\u2066d\u2069')).toBe('abcd')
+  })
+
+  it('keeps the joiner emoji need and the marks right-to-left text uses', () => {
+    const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'
+
+    expect(printable(family)).toBe(family)
+    expect(printable('\u05E9\u05DC\u05D5\u05DD\u200F 1')).toBe('\u05E9\u05DC\u05D5\u05DD\u200F 1')
+  })
 })
 
 describe('rendering untrusted strings', () => {
