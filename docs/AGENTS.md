@@ -65,7 +65,7 @@ Then add it to `COMMANDS` in `src/index.ts`. The key there is the command's id.
 
 - **`this.parse(ThisClass)` at the call site**, so the flags keep their types.
 - **`this.open(title, flags)` first.** It records `--fields`, `--show-sensitive` and `--force` for everything after it, and draws the title before anything can ask a question.
-- **`this.respond(data)` is the command's answer on a JSON run.** It writes the JSON and ends the run. For a person it does nothing, so the human output goes after it. Anything a JSON run needs must happen before it.
+- **`this.respond(data)` is the command's answer on a JSON run.** It writes the JSON and ends the run. For a person it does nothing, so the human output goes after it. Anything a JSON run needs must happen before it. It ends the run by throwing `CommandExit`: never put it inside a `try` whose `catch` doesn't rethrow that.
 - **To fail, throw a `CliError`** with a `code` a script can branch on. Write the message for a person, backticks and all; the JSON copy drops them. Never call `process.exit` yourself.
 
   ```ts

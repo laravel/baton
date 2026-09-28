@@ -140,7 +140,7 @@ The `open` method draws the command's title and hands back `ui`, the object you 
 
 The `form` asks for the name. If `--name` was passed, the flag answers the question. If a person is at the terminal, they are asked. If nobody is, the `fallback` answers instead.
 
-Finally, `respond` is the command's answer on a JSON run: it writes the JSON and ends the run. For a person it does nothing at all, so everything after it is for people.
+Finally, `respond` is the command's answer on a JSON run: it writes the JSON and ends the run. For a person it does nothing at all, so everything after it is for people. It ends the run by throwing a `CommandExit`, the way oclif's `this.exit` does, so a `try` around it must let that through, or the command carries on past its answer.
 
 Commands are registered in your CLI's `src/index.ts`:
 
