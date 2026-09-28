@@ -29,7 +29,9 @@ describe('printable', () => {
 
 describe('rendering untrusted strings', () => {
   it('strips a data list value', () => {
-    const output = renderToString(<DataList entries={[['Name', `app${LINK}`]]} width={60} />)
+    const output = renderToString(
+      <DataList entries={[{ label: 'Name', value: `app${LINK}` }]} width={60} />,
+    )
 
     expect(output).toContain('appdocs')
     expect(output).not.toContain('\u001B]')

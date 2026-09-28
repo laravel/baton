@@ -1,5 +1,30 @@
 # nib
 
+**Build command line applications that people, CI jobs, and AI agents can all use, from one code path.**
+
+Most tools give you one piece of a CLI: a command parser, a prompt library, or a terminal renderer. nib gives you the whole thing, designed around the fact that a modern CLI has three kinds of users, and only one of them is a person at a keyboard:
+
+```sh
+my-cli deploy                # a person: prompts, spinners, a timeline down the left
+my-cli deploy --json         # a script: one line of JSON on stdout, errors on stderr
+CLAUDECODE=1 my-cli deploy   # an agent: JSON automatically, and never a question it can't answer
+```
+
+## Why nib
+
+- **Every command works headlessly, automatically.** nib detects CI and more than a dozen coding agents, and answers them in JSON without the command doing anything special. A prompt nobody can answer falls back to a flag or a default instead of hanging.
+- **The machine contract is built in.** `--json`, `--fields` filtering, secrets masked unless `--show-sensitive` is passed, stable exit codes, and errors on stderr with a `code` to branch on, all without writing any of it yourself.
+- **Forms that recover.** When your API rejects an answer, nib asks again for exactly that field, with the rejected value filled in. Headlessly, it reports what was wrong and what was sent, secrets masked, and exits with code `5`.
+- **Lists that never lie.** Tables load as you scroll and search on the server. Output stops at `--limit` and says so, and a lookup fails loudly rather than quietly returning part of a list as if it were all of it.
+- **JSON runs never pay for the UI.** Ink and React load only when there is a person to draw for, which keeps about 120ms off every headless run.
+- **A finished look, already decided.** Prompts, tables, callouts, help, shell completions, and "did you mean…?" for typos, all drawn on one timeline. nib is opinionated, so you spend your time on what your CLI does rather than how it looks.
+
+```sh
+npm create @laravel/nib my-cli
+```
+
+## Contents
+
 - [Introduction](#introduction)
 - [Installation](#installation)
 - [Your First Command](#your-first-command)
@@ -29,17 +54,9 @@
 
 ## Introduction
 
-nib is a framework for building command line applications that are a joy to use, whether the one running them is a person, a CI job, or an AI agent.
+A person wants beautiful prompts, clear output, and a gentle hand when they mistype a command. A CI job wants predictable exit codes and output it can parse. An agent wants all of that, plus the confidence that a command will never stop and wait for a question nobody is there to answer. Most CLIs serve one of these audiences well and leave the other two to fend for themselves.
 
-These days, a CLI has three audiences. A person wants beautiful prompts, clear output, and a gentle hand when they mistype a command. A CI job wants predictable exit codes and output it can parse. An agent wants all of that, plus the confidence that a command will never stop and wait for a question nobody is there to answer. Most CLIs serve one of these audiences well and leave the other two to fend for themselves.
-
-nib serves all three from a single code path. You write each command once, and nib decides how it should behave:
-
-```sh
-my-cli deploy                # prompts, spinners, a timeline down the left
-my-cli deploy --json         # one line of JSON on stdout, errors on stderr
-CLAUDECODE=1 my-cli deploy   # an agent: JSON, automatically, with nothing to ask
-```
+nib serves all three from a single code path. You write each command once, and nib decides how it should behave for whoever is running it.
 
 nib is built on [Ink](https://github.com/vadimdemedes/ink) and [oclif](https://oclif.io), and it is opinionated. The timeline, the colors, the wording of confirmations, and the shape of every JSON error have already been decided, so you may spend your time on what your CLI actually does.
 
@@ -186,13 +203,14 @@ ui.callout(
 
 ### Details and Tables
 
-To show the details of one thing, use `details`. Each entry is a label and a value, and a value may be a string, a list of strings, or `[value, suffix]` pairs, where the suffix is drawn dim after the value:
+To show the details of one thing, use `details`. Each entry has a label and a value, and may have a `suffix`, drawn dim after the value, the way an id trails a name. A value may also be a list, whose items may carry suffixes of their own:
 
 ```ts
 ui.details([
-  ['Name', [['sessions', 'cache-1']]],
-  ['Region', 'us-east-2'],
-  ['Replicas', null],
+  { label: 'Name', value: 'sessions', suffix: 'cache-1' },
+  { label: 'Region', value: 'us-east-2' },
+  { label: 'Databases', value: [{ value: 'main', suffix: 'db-1' }, 'logs'] },
+  { label: 'Replicas', value: null },
 ])
 ```
 

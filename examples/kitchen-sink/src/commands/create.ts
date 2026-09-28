@@ -247,14 +247,14 @@ export default class Create extends BaseCommand {
       TEMPLATES.find((option) => option.value === project.template)?.label ?? project.template
 
     ui.details([
-      ['Name', project.name],
-      ['Template', [[template, project.template]]],
-      ['Features', project.features.length === 0 ? null : project.features],
-      ['Port', String(project.port)],
-      ['License', project.license],
-      ['Region', project.region],
-      ['Description', project.description === '' ? null : project.description],
-      ['First release', project.releaseAt.slice(0, 16).replace('T', ' ')],
+      { label: 'Name', value: project.name },
+      { label: 'Template', value: template, suffix: project.template },
+      { label: 'Features', value: project.features.length === 0 ? null : project.features },
+      { label: 'Port', value: String(project.port) },
+      { label: 'License', value: project.license },
+      { label: 'Region', value: project.region },
+      { label: 'Description', value: project.description === '' ? null : project.description },
+      { label: 'First release', value: project.releaseAt.slice(0, 16).replace('T', ' ') },
     ])
 
     ui.table({

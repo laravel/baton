@@ -27,9 +27,9 @@ export default class Region extends BaseCommand {
     this.respond(region)
 
     ui.details([
-      ['Name', region.name],
-      ['Area', region.area],
-      ['Latency', `${region.latency}ms`],
+      { label: 'Name', value: region.name },
+      { label: 'Area', value: region.area },
+      { label: 'Latency', value: `${region.latency}ms` },
     ])
   }
 }
