@@ -12,7 +12,7 @@ import { MetricChart } from './components/MetricChart.js'
 import { layoutWidth, metricLayout, type MetricLayout, type MetricRow } from './sparkline.js'
 import stringWidth from 'string-width'
 import { Confirm } from './components/Confirm.js'
-import type { DataListEntry } from './components/DataList.js'
+import type { DetailEntry } from './components/DataList.js'
 import { DataList } from './components/DataList.js'
 import { DateTime } from './components/DateTime.js'
 import type {
@@ -40,7 +40,7 @@ import { Task, TaskMessages } from './components/Task.js'
 import { Textarea } from './components/Textarea.js'
 import { TextInput } from './components/TextInput.js'
 import { TitledBox } from './components/TitledBox.js'
-import type { CalloutContent } from './elements.js'
+import type { CalloutContent } from './callout.js'
 import { glyph } from './glyphs.js'
 import { pieces, relative, toMoment, type Zone } from './moment.js'
 import { graphemes } from './keys.js'
@@ -85,7 +85,7 @@ export const error = (message: string): void => note(message, 'error')
  * A titled block for something that needs more than a line: prose, a list, a link. `note` is the
  * one-liner; this is what to reach for when the message has steps in it.
  *
- * Content is a string or a list of parts built with the factories in `ui/elements.ts`, which hold
+ * Content is a string or a list of parts built with the factories in `callout.ts` (`@laravel/nib/callout`), which hold
  * no Ink and so cost a JSON run nothing to import.
  */
 export function callout(
@@ -108,11 +108,12 @@ export function callout(
   )
 }
 
-export function answered(label: string, value: string, info?: string): void {
+/** A titled box holding one value: what a prompt collapses into, or a value found rather than asked. */
+export function value(label: string, shown: string, info?: string): void {
   writeBlock(
     <Gutter symbol={glyph.success} isBox={true}>
       <TitledBox title={label} footer={info} width={boxWidth()}>
-        <Text>{value}</Text>
+        <Text>{shown}</Text>
       </TitledBox>
     </Gutter>,
   )
@@ -232,7 +233,7 @@ const outputMeasure = (output: string, title: string | undefined): number =>
       .map((line) => stringWidth(line) + CHROME + 1),
   )
 
-export function dataList(entries: readonly DataListEntry[]): void {
+export function details(entries: readonly DetailEntry[]): void {
   writeBlock(<DataList entries={entries} width={contentColumns()} />)
 }
 
@@ -258,8 +259,8 @@ export type DataTableOptions = {
 }
 
 /**
- * The interactive table, the way `dataList` is the static list. On selection it collapses into
- * the box `answered()` draws, so a resolved value reads the same however it was chosen.
+ * The interactive table, the way `details` is the static list. On selection it collapses into
+ * the box `value()` draws, so a resolved value reads the same however it was chosen.
  */
 type PromptHandlers<Submitted, Canceled> = {
   width: number
@@ -320,7 +321,7 @@ async function runPrompt<Submitted, Canceled>(
     const described = spec.describe(submitted)
 
     if (described !== null) {
-      answered(described.label ?? spec.label, described.value, described.info)
+      value(described.label ?? spec.label, described.value, described.info)
     }
 
     return submitted
@@ -425,7 +426,7 @@ export type TextOptions = {
 
 /**
  * Both text prompts, since they differ only in whether the value is shown. The masked value is
- * what reaches `answered()` and the canceled block — the real one is only ever returned.
+ * what reaches `value()` and the canceled block — the real one is only ever returned.
  */
 async function runTextInput(options: TextOptions, masked: boolean): Promise<string> {
   const display = (value: string): string =>
@@ -457,7 +458,7 @@ async function runTextInput(options: TextOptions, masked: boolean): Promise<stri
   })
 }
 
-/** Resolves with the entered value. Collapses into `answered()` on submit. */
+/** Resolves with the entered value. Collapses into `value()` on submit. */
 export const text = (options: TextOptions): Promise<string> => runTextInput(options, false)
 
 /** As `text`, but the value renders as bullets throughout. */
@@ -524,14 +525,14 @@ export type SelectOptions = {
   searchable?: boolean
   validate?: ((value: string) => string | undefined) | undefined
   /**
-   * Whether the answer stays on screen. A picker collapses into `answered()` by default, so a
+   * Whether the answer stays on screen. A picker collapses into `value()` by default, so a
    * value reads the same however it was arrived at — but a caller that is about to print the
    * same thing in full does not want it said twice.
    */
   announce?: boolean
 }
 
-/** Resolves with the chosen option's value. Collapses into `answered()` on submit. */
+/** Resolves with the chosen option's value. Collapses into `value()` on submit. */
 export async function select(options: SelectOptions): Promise<string> {
   const chosen = (value: string): SelectOption | undefined =>
     options.options.find((option) => option.value === value)
@@ -620,7 +621,7 @@ export type ConfirmOptions = {
   validate?: ((value: boolean) => string | undefined) | undefined
 }
 
-/** Resolves with the answer. Collapses into `answered()` with the yes/no label. */
+/** Resolves with the answer. Collapses into `value()` with the yes/no label. */
 export async function confirm(options: ConfirmOptions): Promise<boolean> {
   const yes = options.yes ?? 'Yes'
   const no = options.no ?? 'No'
@@ -864,4 +865,4 @@ export async function spin<T>(label: string, work: () => Promise<T>): Promise<T>
   return withScreen(() => render(<Spinner label={label} />, { exitOnCtrlC: false }), work)
 }
 
-export type { DataListEntry, DataTableRow, Info, MultiSelectOption, SelectOption, TableRow }
+export type { DetailEntry, DataTableRow, Info, MultiSelectOption, SelectOption, TableRow }

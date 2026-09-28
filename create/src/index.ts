@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { CliError } from '@laravel/nib/contract'
-import { heading, numbered } from '@laravel/nib/elements'
+import { CliError } from '@laravel/nib/core'
+import { heading, steps } from '@laravel/nib/callout'
 import type { Ui } from '@laravel/nib/headless'
 import { BaseCommand, cli } from '@laravel/nib/oclif'
 import type { TaskLogger } from '@laravel/nib/utils'
@@ -161,7 +161,7 @@ export default class CreateNib extends BaseCommand {
       [
         `It's in \`${directory}\`, with one command, \`hello\`.`,
         heading('Try it'),
-        numbered([
+        steps([
           `Run \`cd ${directory}\`.`,
           ...(install ? [] : [`Run \`${pm} install\`.`]),
           `Run \`${pm} run dev hello\`, then \`${pm} run dev hello --json\`.`,

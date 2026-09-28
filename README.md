@@ -6,7 +6,7 @@
 - [Writing Output](#writing-output)
   - [Notes](#notes)
   - [Callouts](#callouts)
-  - [Data Lists and Tables](#data-lists-and-tables)
+  - [Details and Tables](#details-and-tables)
   - [Code](#code)
   - [Spinners and Tasks](#spinners-and-tasks)
 - [Prompts](#prompts)
@@ -164,32 +164,32 @@ Every command should open with `ui.intro` (which `open` calls for you) and, typi
 
 ### Callouts
 
-When a message needs more than a line, reach for a callout. A callout is a titled box that may hold prose, headings, lists, key-value pairs, and links. The building blocks live in `@laravel/nib/elements`, which never loads Ink, so you may import them freely:
+When a message needs more than a line, reach for a callout. A callout is a titled box that may hold prose, headings, bullets, numbered steps, key-value pairs, and links. The building blocks live in `@laravel/nib/callout`, which never loads Ink, so you may import them freely:
 
 ```ts
-import { heading, keyValue, link, numbered } from '@laravel/nib/elements'
+import { heading, link, pairs, steps } from '@laravel/nib/callout'
 
 ui.callout(
   'Your application is ready',
   [
     'Nothing is deployed yet. Push a commit to `main`.',
     heading('Deploy it'),
-    numbered(['Run `my-cli deploy`.', 'Watch it with `my-cli deploy:monitor`.']),
-    keyValue({ Region: 'us-east-2', Environment: 'production' }),
+    steps(['Run `my-cli deploy`.', 'Watch it with `my-cli deploy:monitor`.']),
+    pairs({ Region: 'us-east-2', Environment: 'production' }),
     link('https://example.com/docs', 'Deployment docs'),
   ],
   { type: 'warning', info: 'app-a2249faa' },
 )
 ```
 
-<a name="data-lists-and-tables"></a>
+<a name="details-and-tables"></a>
 
-### Data Lists and Tables
+### Details and Tables
 
-A data list is the right way to show the details of one thing. Each entry is a label and a value, and a value may be a string, a list of strings, or `[value, suffix]` pairs, where the suffix is drawn dim after the value:
+To show the details of one thing, use `details`. Each entry is a label and a value, and a value may be a string, a list of strings, or `[value, suffix]` pairs, where the suffix is drawn dim after the value:
 
 ```ts
-ui.dataList([
+ui.details([
   ['Name', [['sessions', 'cache-1']]],
   ['Region', 'us-east-2'],
   ['Replicas', null],
@@ -269,7 +269,7 @@ const sure = await ui.confirm({ label: 'Delete cache `sessions`?', defaultValue:
 const at = await ui.dateTime({ label: 'Restore to', earliest, latest })
 ```
 
-Once answered, each prompt collapses into a small box that shows its answer, so the timeline reads as a record of everything that was decided. A `select` or `multiselect` only offers search once there are ten or more options. Below that, the whole list is already on screen.
+Once answered, each prompt collapses into a small box that shows its answer, so the timeline reads as a record of everything that was decided. You may draw the same box yourself with `ui.value('Region', 'us-east-2')`, for a value your command found rather than asked for. A `select` or `multiselect` only offers search once there are ten or more options. Below that, the whole list is already on screen.
 
 The `dateTime` prompt works in the machine's local time. If every other timestamp your CLI prints is UTC, pass `utc: true`, so the one timestamp people type always agrees with the ones they read.
 
@@ -396,7 +396,7 @@ static override jsonModel = {
 For maps whose keys you do not control, such as connection details, `maskSensitiveKeys` masks any value whose key names a secret: a password, token, credential, private key, or DSN. You may give it your own idea of a sensitive key, typically built on nib's:
 
 ```ts
-import { isSensitiveKey, maskSensitiveKeys } from '@laravel/nib/contract'
+import { isSensitiveKey, maskSensitiveKeys } from '@laravel/nib/core'
 
 maskSensitiveKeys(connection, reveal, (key) => isSensitiveKey(key) || /url/i.test(key))
 ```
@@ -504,9 +504,9 @@ nib is split so that a JSON run never pays for what it does not draw:
 | `@laravel/nib`            | Every prompt and block                                                   | Yes       |
 | `@laravel/nib/components` | The pieces for building your own views                                   | Yes       |
 | `@laravel/nib/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags` | No        |
-| `@laravel/nib/contract`   | JSON, `--fields`, masking, errors, exit codes, forms, and listings       | No        |
+| `@laravel/nib/core`       | JSON, `--fields`, masking, errors, exit codes, forms, and listings       | No        |
 | `@laravel/nib/headless`   | The silent `ui` stand-in, and the `Ui` type                              | No        |
-| `@laravel/nib/elements`   | Callout building blocks                                                  | No        |
+| `@laravel/nib/callout`    | Callout building blocks                                                  | No        |
 | `@laravel/nib/highlight`  | `registerLanguage`                                                       | No        |
 | `@laravel/nib/utils`      | Wrapping, truncating, keys, and sparklines                               | No        |
 

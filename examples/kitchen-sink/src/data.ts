@@ -1,4 +1,4 @@
-import type { Page } from '@laravel/nib/contract'
+import type { Page } from '@laravel/nib/core'
 import type { Columns } from '@laravel/nib/oclif'
 
 /** Stands in for a request, so the spinners have something to wait on. */

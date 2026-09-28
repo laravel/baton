@@ -1,5 +1,5 @@
-import { CliError, feedFor } from '@laravel/nib/contract'
-import { bulleted, heading, keyValue, link, numbered } from '@laravel/nib/elements'
+import { CliError, feedFor } from '@laravel/nib/core'
+import { bullets, heading, pairs, link, steps } from '@laravel/nib/callout'
 import type { Ui } from '@laravel/nib/headless'
 import { BaseCommand, cli } from '@laravel/nib/oclif'
 import { Flags } from '@oclif/core'
@@ -250,7 +250,7 @@ export default class Create extends BaseCommand {
     const template =
       TEMPLATES.find((option) => option.value === project.template)?.label ?? project.template
 
-    ui.dataList([
+    ui.details([
       ['Name', project.name],
       ['Template', [[template, project.template]]],
       ['Features', project.features.length === 0 ? null : project.features],
@@ -311,14 +311,14 @@ export default class Create extends BaseCommand {
       [
         `Your project is in \`./${project.name}\`.`,
         heading('Start it'),
-        numbered([`Run \`cd ${project.name}\`.`, 'Run `pnpm dev`.']),
+        steps([`Run \`cd ${project.name}\`.`, 'Run `pnpm dev`.']),
         heading('Included'),
-        bulleted(
+        bullets(
           project.features.length === 0
             ? ['Nothing extra.']
             : project.features.map((feature) => `\`${feature}\``),
         ),
-        keyValue({ Port: String(project.port), License: project.license }),
+        pairs({ Port: String(project.port), License: project.license }),
         link('https://github.com/laravel', 'Laravel on GitHub'),
       ],
       { info: project.template },

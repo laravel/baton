@@ -1,4 +1,4 @@
-import { CliError } from '@laravel/nib/contract'
+import { CliError } from '@laravel/nib/core'
 import { BaseCommand, cli } from '@laravel/nib/oclif'
 import { Args } from '@oclif/core'
 import { REGIONS, wait } from '../data.js'
@@ -26,7 +26,7 @@ export default class Region extends BaseCommand {
 
     this.emitJsonAndExit(region)
 
-    ui.dataList([
+    ui.details([
       ['Name', region.name],
       ['Area', region.area],
       ['Latency', `${region.latency}ms`],

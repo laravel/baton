@@ -1,7 +1,7 @@
 /**
  * Fails if an entry that promises not to load Ink reaches it, through any chunk.
  *
- * A CLI imports `contract`, `headless`, `elements`, `highlight`, `oclif` and `utils` statically on
+ * A CLI imports `core`, `headless`, `callout`, `highlight`, `oclif` and `utils` statically on
  * its JSON paths. Ink pulls in React, the reconciler and yoga's wasm, which is most of a CLI's startup
  * cost, and a shared chunk that gains one Ink import would bring all of it along with no test
  * noticing.
@@ -10,9 +10,9 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 const INK_FREE = [
-  'dist/contract.js',
+  'dist/core.js',
   'dist/headless.js',
-  'dist/elements.js',
+  'dist/callout.js',
   'dist/highlighting.js',
   'dist/oclif.js',
   'dist/utils.js',

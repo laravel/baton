@@ -28,17 +28,17 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./callout": {
+      "types": "./dist/callout.d.ts",
+      "import": "./dist/callout.js"
+    },
     "./components": {
       "types": "./dist/components.d.ts",
       "import": "./dist/components.js"
     },
-    "./contract": {
-      "types": "./dist/contract.d.ts",
-      "import": "./dist/contract.js"
-    },
-    "./elements": {
-      "types": "./dist/elements.d.ts",
-      "import": "./dist/elements.js"
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
     },
     "./headless": {
       "types": "./dist/headless.d.ts",

@@ -391,7 +391,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
 
   /** Old value then new, before anything is sent. */
   protected reportChange(ui: Ui, label: string, was: string | null, now: string): void {
-    ui.dataList([[label, [[`${was ?? '—'} →`, now]]]])
+    ui.details([[label, [[`${was ?? '—'} →`, now]]]])
   }
 
   /**

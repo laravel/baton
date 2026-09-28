@@ -4,7 +4,7 @@ import { printable } from '../printable.js'
 import type { ReactNode } from 'react'
 import stringWidth from 'string-width'
 import supportsHyperlinks from 'supports-hyperlinks'
-import type { CalloutContent, CalloutElement } from '../elements.js'
+import type { CalloutContent, CalloutElement } from '../callout.js'
 import { glyph } from '../glyphs.js'
 import { Gutter } from './Gutter.js'
 import { Prose } from './Prose.js'
@@ -92,11 +92,11 @@ function Element({ element, width }: { element: CalloutElement; width: number })
     )
   }
 
-  if (element.kind === 'bulleted') {
+  if (element.kind === 'bullets') {
     return <List items={element.items} spaced={element.spaced} marker={() => '· '} width={width} />
   }
 
-  if (element.kind === 'numbered') {
+  if (element.kind === 'steps') {
     const markerWidth = stringWidth(`${element.items.length}.`)
 
     return (
@@ -109,7 +109,7 @@ function Element({ element, width }: { element: CalloutElement; width: number })
     )
   }
 
-  if (element.kind === 'keyValue') {
+  if (element.kind === 'pairs') {
     const widest = Math.max(0, ...element.items.map(([key]) => stringWidth(key)))
 
     return (
@@ -213,17 +213,17 @@ export function calloutMeasure(content: readonly CalloutContent[]): number {
       return longestToken(part.text)
     }
 
-    if (part.kind === 'bulleted') {
+    if (part.kind === 'bullets') {
       return Math.max(0, ...part.items.map((item) => longestToken(item) + BULLET_WIDTH))
     }
 
-    if (part.kind === 'numbered') {
+    if (part.kind === 'steps') {
       const marker = stringWidth(`${part.items.length}.`) + 1
 
       return Math.max(0, ...part.items.map((item) => longestToken(item) + marker))
     }
 
-    if (part.kind === 'keyValue') {
+    if (part.kind === 'pairs') {
       const keys = Math.max(0, ...part.items.map(([key]) => stringWidth(key))) + 2
 
       return Math.max(0, ...part.items.map(([, value]) => longestToken(value) + keys))

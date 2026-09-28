@@ -25,12 +25,12 @@ export const headlessUi: Ui = {
   info: () => {},
   warning: () => {},
   error: () => {},
-  answered: () => {},
+  value: () => {},
   table: () => {},
   codeBlock: () => {},
   outputSteps: () => {},
   metricChart: () => {},
-  dataList: () => {},
+  details: () => {},
   slideIn: () => Promise.resolve(),
 
   // A headless run answers nothing, so every prompt reports the absence of an answer rather than

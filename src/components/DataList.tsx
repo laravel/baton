@@ -23,7 +23,7 @@ export type DataListValue =
   | readonly string[]
   | readonly (readonly [string, string?])[]
 
-export type DataListEntry = readonly [label: string, value: DataListValue]
+export type DetailEntry = readonly [label: string, value: DataListValue]
 
 const EM_DASH = '—'
 
@@ -78,7 +78,7 @@ function Value({ value }: { value: DataListValue }) {
   )
 }
 
-export function DataList({ entries, width }: { entries: readonly DataListEntry[]; width: number }) {
+export function DataList({ entries, width }: { entries: readonly DetailEntry[]; width: number }) {
   return (
     <Gutter symbol={glyph.dot}>
       <Box flexDirection="column" width={width}>
