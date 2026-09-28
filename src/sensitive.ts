@@ -10,7 +10,8 @@ export const MASK = '*****'
  * addresses, so a CLI whose URLs hold credentials passes its own `isSensitive` to
  * `maskSensitiveKeys`, built on this one.
  */
-const SENSITIVE_KEY_PATTERN = /pass|secret|token|credential|private|dsn/i
+const SENSITIVE_KEY_PATTERN =
+  /pass|secret|token|credential|private|dsn|api[-_]?key|access[-_]?key|authori[sz]ation|cookie|session[-_]?id/i
 
 export function isSensitiveKey(key: string): boolean {
   return SENSITIVE_KEY_PATTERN.test(key)
@@ -44,8 +45,8 @@ export function maskWithSuffix(value: string, reveal: boolean, suffix = 4): stri
 
 /**
  * Masks any value whose *key* looks sensitive, covering untyped maps like connection details.
- * Two details: null is left alone, and a nested object is recursed into before the key check, so
- * it is traversed rather than replaced wholesale.
+ * Two details: null is left alone, and everything under a sensitive key is masked leaf by leaf
+ * rather than replaced wholesale, so the shape — and every `--fields` path into it — survives.
  *
  * `isSensitive` decides which keys; it is per call, like `reveal`, so no setting can leak in from
  * elsewhere in the process.
@@ -59,27 +60,27 @@ export function maskSensitiveKeys<T>(
     return value
   }
 
-  return walk(value, isSensitive) as T
+  return walk(value, isSensitive, false) as T
 }
 
-function walk(value: unknown, isSensitive: (key: string) => boolean): unknown {
+/** `hidden` is set once a sensitive key is passed, so a secret held in a list or a map is masked. */
+function walk(value: unknown, isSensitive: (key: string) => boolean, hidden: boolean): unknown {
   if (Array.isArray(value)) {
-    return value.map((item) => walk(item, isSensitive))
+    return value.map((item) => walk(item, isSensitive, hidden))
   }
 
-  if (typeof value !== 'object' || value === null) {
+  if (value === null) {
     return value
+  }
+
+  if (typeof value !== 'object') {
+    return hidden ? MASK : value
   }
 
   const masked: Record<string, unknown> = {}
 
   for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-    if (typeof item === 'object' && item !== null) {
-      masked[key] = walk(item, isSensitive)
-      continue
-    }
-
-    masked[key] = item === null || !isSensitive(key) ? item : MASK
+    masked[key] = walk(item, isSensitive, hidden || isSensitive(key))
   }
 
   return masked

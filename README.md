@@ -425,7 +425,7 @@ static override jsonModel = {
 }
 ```
 
-For maps whose keys you do not control, such as connection details, `maskSensitiveKeys` masks any value whose key names a secret: a password, token, credential, private key, or DSN. You may give it your own idea of a sensitive key, typically built on nib's:
+For maps whose keys you do not control, such as connection details, `maskSensitiveKeys` masks any value whose key names a secret: a password, token, credential, private key, API or access key, authorization header, cookie, session id, or DSN. Lists and objects under such a key are masked value by value. You may give it your own idea of a sensitive key, typically built on nib's:
 
 ```ts
 import { isSensitiveKey, maskSensitiveKeys } from '@laravel/nib/core'

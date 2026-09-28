@@ -99,7 +99,7 @@ CI jobs and agents run with nobody to answer. nib detects them and answers in JS
 - **The key is the API's field name** (`root_directory`), and the flag defaults to it with dashes (`--root-directory`).
 - **When the API rejects a value, throw `new CliError(message, { rejected: true, fields: { name: ['is taken.'] } })`.** The form asks again for exactly those fields. Headlessly, it writes one JSON error, with the values sent, and exits with code 5.
 - **Everything inside `submit` runs again after a rejection.** Keep the one request that can be rejected last, and make anything before it safe to repeat.
-- **Mark a secret field `sensitive: true`**, in `field` or `declare`, so a headless error reports `*****` instead of the value. A key like `token` or `password` is sensitive already; one like `api_key` is not.
+- **Mark a secret field `sensitive: true`**, in `field` or `declare`, so a headless error reports `*****` instead of the value. A key like `token`, `password` or `api_key` is sensitive already; one like `key` is not.
 - **A destructive command confirms, and headlessly requires `--force`.** Use `this.destroy(ui, { confirm, spinner, json, done }, work)`.
 
 ## Lists

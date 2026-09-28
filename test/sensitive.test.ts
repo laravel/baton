@@ -3,11 +3,36 @@ import { MASK, isSensitiveKey, mask, maskSensitiveKeys, maskWithSuffix } from '.
 
 describe('sensitive values', () => {
   it('matches every key that names a secret', () => {
-    for (const key of ['password', 'SECRET', 'api_token', 'credentials', 'private_key', 'dsn']) {
+    for (const key of [
+      'password',
+      'SECRET',
+      'api_token',
+      'credentials',
+      'private_key',
+      'dsn',
+      'api_key',
+      'apiKey',
+      'x-api-key',
+      'aws_access_key_id',
+      'Authorization',
+      'cookie',
+      'session_id',
+    ]) {
       expect(isSensitiveKey(key), key).toBe(true)
     }
 
-    for (const key of ['name', 'region', 'id', 'key', 'size', 'url', 'homepage_uri']) {
+    for (const key of [
+      'name',
+      'region',
+      'id',
+      'key',
+      'size',
+      'url',
+      'homepage_uri',
+      'author',
+      'primary_key',
+      'sessions',
+    ]) {
       expect(isSensitiveKey(key), key).toBe(false)
     }
   })
@@ -40,6 +65,22 @@ describe('sensitive values', () => {
     })
 
     expect(maskSensitiveKeys(connection, true)).toEqual(connection)
+  })
+
+  it('masks everything under a sensitive key, keeping its shape', () => {
+    const response = {
+      tokens: ['t1', 't2'],
+      password: { value: 'p', rotated_at: null },
+      credentials: [{ username: 'u', secret: 's' }],
+      name: 'app',
+    }
+
+    expect(maskSensitiveKeys(response, false)).toEqual({
+      tokens: [MASK, MASK],
+      password: { value: MASK, rotated_at: null },
+      credentials: [{ username: MASK, secret: MASK }],
+      name: 'app',
+    })
   })
 
   it('takes the CLI’s own idea of a sensitive key', () => {
