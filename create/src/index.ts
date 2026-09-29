@@ -48,7 +48,7 @@ export default class CreateNib extends BaseCommand {
     const form = this.form(ui, { flags, args })
 
     const { name, directory, description } = await form.submit(async () => {
-      const name = await form.field<string>('name', {
+      const name = await form.field('name', {
         prompt: (current) =>
           ui.text({
             label: 'Name',
@@ -68,7 +68,7 @@ export default class CreateNib extends BaseCommand {
         })
       }
 
-      const directory = await form.field<string>('directory', {
+      const directory = await form.field('directory', {
         prompt: (current) =>
           ui.text({ label: 'Directory', defaultValue: current ?? `./${name}`, required: true }),
         fallback: () => `./${name}`,
@@ -81,7 +81,7 @@ export default class CreateNib extends BaseCommand {
         })
       }
 
-      const description = await form.field<string>('description', {
+      const description = await form.field('description', {
         prompt: (current) =>
           ui.text({
             label: 'Description',

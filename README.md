@@ -113,7 +113,7 @@ export default class Hello extends BaseCommand {
     const form = this.form(ui, { flags })
 
     const name = await form.submit(() =>
-      form.field<string>('name', {
+      form.field('name', {
         prompt: (current) =>
           ui.text({
             label: 'Who should we greet?',
@@ -315,12 +315,12 @@ Place your command's body inside `submit`, and resolve every input with `field`:
 const form = this.form(ui, { flags, args })
 
 const cache = await form.submit(async () => {
-  const name = await form.field<string>('name', {
+  const name = await form.field('name', {
     prompt: (current) => ui.text({ label: 'Name', defaultValue: current ?? '', required: true }),
     fallback: () => 'sessions',
   })
 
-  const region = await form.field<string>('region', {
+  const region = await form.field('region', {
     prompt: (current) => ui.select({ label: 'Region', options: regions, defaultValue: current }),
     fallback: () => 'us-east-2',
   })
@@ -328,6 +328,8 @@ const cache = await form.submit(async () => {
   return createCache({ name, region })
 })
 ```
+
+A field keyed after a flag or argument takes that input's type, so `name` above is a `string`. A field with no input of its own, or one whose prompt answers with another type, names it: `form.field<number | null>('port', …)`.
 
 When `createCache` throws a rejected `CliError`, the body runs again from the top. Fields that were not rejected return their answers instantly, so only the rejected field is asked again:
 

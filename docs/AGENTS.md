@@ -87,7 +87,7 @@ CI jobs and agents run with nobody to answer. nib detects them and answers in JS
   const form = this.form(ui, { flags, args })
 
   const cache = await form.submit(async () => {
-    const name = await form.field<string>('name', {
+    const name = await form.field('name', {
       prompt: (current) => ui.text({ label: 'Name', defaultValue: current ?? '', required: true }),
       fallback: () => 'sessions',
     })
@@ -97,6 +97,7 @@ CI jobs and agents run with nobody to answer. nib detects them and answers in JS
   ```
 
 - **The key is the API's field name** (`root_directory`), and the flag defaults to it with dashes (`--root-directory`).
+- **A field keyed after a flag or argument takes its type.** Pass the parsed `flags` and `args` to `this.form`, not a `Record<string, unknown>`, or the types are lost. A field with no input of its own, or whose prompt answers with another type, names it: `form.field<number | null>('port', …)`.
 - **When the API rejects a value, throw `new CliError(message, { rejected: true, fields: { name: ['is taken.'] } })`.** The form asks again for exactly those fields. Headlessly, it writes one JSON error, with the values sent, and exits with code 5.
 - **Everything inside `submit` runs again after a rejection.** Keep the one request that can be rejected last, and make anything before it safe to repeat.
 - **Mark a secret field `sensitive: true`**, in `field` or `declare`, so a headless error reports `*****` instead of the value. A key like `token`, `password` or `api_key` is sensitive already; one like `key` is not.

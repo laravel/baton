@@ -19,9 +19,7 @@ export type FieldSpec<T> = {
   /**
    * Asked when we are interactive and the value is missing or was rejected.
    *
-   * Name the field's type at the call site — `field<string>('name', …)`. Inference cannot reach
-   * it: the prompt body is contextually typed by this very parameter, so `current ?? ''` leaves
-   * TypeScript inferring from both ends at once and settling on `{}`.
+   * `current` is why a field needs its type from somewhere other than this: see `Form.field`.
    */
   prompt: (current: T | undefined) => Promise<T>
   /**
@@ -62,9 +60,48 @@ export type FormErrors = {
   messageContains: (field: string, needle: string) => boolean
 }
 
-export type Form = {
-  /** Resolves one input, asking for it if that is what it takes. */
-  field: <T>(key: string, spec: FieldSpec<T>) => Promise<T>
+/** `--root-directory` as the field key `root_directory`, the reverse of `flagFor`. */
+type Underscored<S extends string> = S extends `${infer Head}-${infer Rest}`
+  ? `${Head}_${Underscored<Rest>}`
+  : S
+
+type Dashed<K extends string> = K extends `${infer Head}_${infer Rest}`
+  ? `${Head}-${Dashed<Rest>}`
+  : K
+
+/**
+ * The names an input declares, and none for a `Record<string, unknown>`, whose index signature
+ * would otherwise let any key through as a flag of type `unknown`.
+ */
+type Declared<Input> = {
+  [K in keyof Input]: string extends K ? never : number extends K ? never : K
+} extends { [_ in keyof Input]: infer Name }
+  ? Name & string
+  : never
+
+/** The keys that name a flag or argument, spelled either way. */
+export type FieldKey<Input> = Declared<Input> | Underscored<Declared<Input>>
+
+/** What a field keyed after an input takes: the input's own parsed type. */
+export type FieldType<Input, K extends string> =
+  Dashed<K> extends Declared<Input> ? NonNullable<Input[Dashed<K>]> : never
+
+export type Form<Input = Record<string, unknown>> = {
+  /**
+   * Resolves one input, asking for it if that is what it takes.
+   *
+   * Keyed after a flag or argument, the field takes that input's type. TypeScript cannot infer it
+   * from `prompt` alone: it has to settle the type before it can type `current`, and with nothing
+   * else to go on it settles on `unknown`. Anything else names its type, `field<number | null>`.
+   */
+  field: {
+    // `NoInfer`, or the spec's own values are inferred back into the key.
+    <K extends FieldKey<Input>>(
+      key: K,
+      spec: FieldSpec<FieldType<Input, NoInfer<K>>>,
+    ): Promise<FieldType<Input, K>>
+    <T>(key: string, spec: FieldSpec<T>): Promise<T>
+  }
   /**
    * What a field resolved to, or `undefined` when it was never reached. Only for a command that
    * has to assemble a payload from fields it may or may not have asked about.
@@ -92,9 +129,9 @@ export type Form = {
   ) => Promise<T>
 }
 
-export type FormOptions = {
-  flags: Record<string, unknown>
-  args?: Record<string, unknown>
+export type FormOptions<Flags = Record<string, unknown>, Args = Record<string, unknown>> = {
+  flags: Flags
+  args?: Args
   interactive: boolean
   wantsJson: boolean
   /** Where a rejection is reported to someone who can fix it. */
@@ -113,7 +150,12 @@ const titleCase = (field: string): string => {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-export function createForm({ flags, args = {}, interactive, wantsJson, ui }: FormOptions): Form {
+export function createForm<
+  Flags extends Record<string, unknown> = Record<string, unknown>,
+  // Not `Record<string, unknown>`: intersected with the flags, its index signature swallows
+  // every key they declare.
+  Args extends Record<string, unknown> = Record<never, never>,
+>({ flags, args, interactive, wantsJson, ui }: FormOptions<Flags, Args>): Form<Flags & Args> {
   const resolved = new Map<string, unknown>()
   /**
    * Keyed as the server names them, which is the unscoped key. A scoped field matches on its own
@@ -133,7 +175,7 @@ export function createForm({ flags, args = {}, interactive, wantsJson, ui }: For
   const scopedKey = (key: string): string => (prefix === '' ? key : `${prefix}.${key}`)
 
   const given = (flag: string): string | string[] | undefined => {
-    const value = flags[flag] ?? args[flag]
+    const value = flags[flag] ?? args?.[flag]
 
     if (typeof value === 'string') {
       return value

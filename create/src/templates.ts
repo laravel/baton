@@ -203,7 +203,7 @@ export default class Hello extends BaseCommand {
     const form = this.form(ui, { flags })
 
     const name = await form.submit(() =>
-      form.field<string>('name', {
+      form.field('name', {
         prompt: (current) =>
           ui.text({ label: 'Who should we greet?', defaultValue: current ?? '', required: true }),
         fallback: () => 'world',

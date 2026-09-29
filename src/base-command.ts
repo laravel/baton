@@ -230,13 +230,13 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
    * The command's inputs plus the loop that runs it again when a server rejects one. Built once
    * per run: the fields it holds are what make a second attempt ask only for what was wrong.
    */
-  protected form(
-    ui: Ui,
-    input: { flags: Record<string, unknown>; args?: Record<string, unknown> },
-  ): Form {
-    return createForm({
+  protected form<
+    Flags extends Record<string, unknown>,
+    Args extends Record<string, unknown> = Record<never, never>,
+  >(ui: Ui, input: { flags: Flags; args?: Args }): Form<Flags & Args> {
+    return createForm<Flags, Args>({
       flags: input.flags,
-      args: input.args ?? {},
+      ...(input.args === undefined ? {} : { args: input.args }),
       interactive: this.isInteractive,
       wantsJson: this.jsonEnabled(),
       ui,
