@@ -1,3 +1,4 @@
+import type { RawString } from './printable.js'
 import type { Instance } from 'ink'
 import type { ReactElement } from 'react'
 import { render } from 'ink'
@@ -108,7 +109,7 @@ export function callout(
 }
 
 /** A titled box holding one value: what a prompt collapses into, or a value found rather than asked. */
-export function value(label: string, shown: string, info?: string): void {
+export function value(label: string, shown: string | RawString, info?: string): void {
   writeBlock(
     <Gutter symbol={glyph.success} isBox={true}>
       <TitledBox title={label} footer={info} width={boxWidth()}>

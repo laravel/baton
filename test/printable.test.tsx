@@ -2,7 +2,8 @@ import { renderToString } from 'ink'
 import { describe, expect, it } from 'vite-plus/test'
 import { CodeBlock } from '../src/components/CodeBlock.js'
 import { DataList } from '../src/components/DataList.js'
-import { printable } from '../src/printable.js'
+import { Text } from '../src/components/Text.js'
+import { printable, raw } from '../src/printable.js'
 
 const CLIPBOARD = '\u001B]52;c;Y3VybCBldmlsLnNofHNo\u0007'
 const LINK = '\u001B]8;;https://evil.test\u001B\\docs\u001B]8;;\u001B\\'
@@ -56,5 +57,14 @@ describe('rendering untrusted strings', () => {
 
     expect(output).toContain('Migrated')
     expect(output).not.toContain('\u001B]')
+  })
+})
+
+describe('raw', () => {
+  const DOT = '\u001B[38;5;208m●\u001B[39m'
+
+  it('is printed as given, where a plain string is cleaned', () => {
+    expect(renderToString(<Text>{raw(DOT)}</Text>)).toContain(DOT)
+    expect(renderToString(<Text>{DOT}</Text>)).not.toContain('\u001B[38;5;208m')
   })
 })

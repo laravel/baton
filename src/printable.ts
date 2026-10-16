@@ -25,3 +25,18 @@ export function printable(text: string): string {
 
   return stripVTControlCharacters(text).replace(CONTROL, '')
 }
+
+/**
+ * Text the CLI built itself and means to print as is, escape sequences and all — a colored marker,
+ * say. `Text` leaves it alone where it would clean a plain string. Anything from outside that goes
+ * into one has to be through `printable` first, since nothing downstream will check again.
+ */
+export class RawString {
+  constructor(readonly value: string) {}
+
+  toString(): string {
+    return this.value
+  }
+}
+
+export const raw = (value: string): RawString => new RawString(value)

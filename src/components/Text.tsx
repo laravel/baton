@@ -1,7 +1,7 @@
 // oxlint-disable-next-line no-restricted-imports
 import { Text as InkText } from 'ink'
-import { Children, type ComponentProps } from 'react'
-import { printable } from '../printable.js'
+import { Children, type ComponentProps, type ReactNode } from 'react'
+import { printable, RawString } from '../printable.js'
 
 /**
  * Ink's `Text`, with its string children made safe to print.
@@ -11,10 +11,15 @@ import { printable } from '../printable.js'
  * Ink applies color after squashing children, so our own styling is unaffected. The lint config
  * forbids importing Ink's `Text` anywhere else.
  */
-export function Text({ children, ...props }: ComponentProps<typeof InkText>) {
+export function Text({
+  children,
+  ...props
+}: Omit<ComponentProps<typeof InkText>, 'children'> & { children?: ReactNode | RawString }) {
   return (
     <InkText {...props}>
-      {Children.map(children, (child) => (typeof child === 'string' ? printable(child) : child))}
+      {children instanceof RawString
+        ? children.value
+        : Children.map(children, (child) => (typeof child === 'string' ? printable(child) : child))}
     </InkText>
   )
 }
