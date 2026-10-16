@@ -58,8 +58,6 @@ export default class Create extends BaseCommand {
     const { flags } = await this.parse(Create)
     const ui = await this.open('Create Project', flags)
 
-    await ui.slideIn('LETS *BUILD*')
-
     const project = await this.ask(ui, flags)
 
     if (

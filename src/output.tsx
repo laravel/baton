@@ -1,4 +1,3 @@
-import { writeOut } from './streams.js'
 import type { Instance } from 'ink'
 import type { ReactElement } from 'react'
 import { render } from 'ink'
@@ -36,7 +35,6 @@ import type { TableRow } from './components/Table.js'
 import { Table } from './components/Table.js'
 import type { SelectOption } from './components/Select.js'
 import { Select } from './components/Select.js'
-import { SlideIn, SlideInFrame } from './components/SlideIn.js'
 import { Spinner } from './components/Spinner.js'
 import { Task, TaskMessages } from './components/Task.js'
 import { Textarea } from './components/Textarea.js'
@@ -59,11 +57,9 @@ import {
   measureFor,
   openTimeline,
   release,
-  toText,
   usable,
   withScreen,
   writeBlock,
-  writeOpener,
 } from './screen.js'
 
 /**
@@ -513,14 +509,21 @@ function cancel(label: string, value: string): never {
   process.exit(EXIT_CODES.interrupted)
 }
 
-/** A password prompt takes no default: a pre-filled secret nobody can read is a trap. */
-export type PasswordOptions = Omit<TextOptions, 'defaultValue'>
+/**
+ * A password prompt takes no default: a pre-filled secret nobody can read is a trap. Nor a prefix
+ * or suffix, which would print beside the bullets part of what they are there to hide.
+ */
+export type PasswordOptions = Omit<TextOptions, 'defaultValue' | 'prefix' | 'suffix'>
 
 export type TextOptions = {
   label: string
   placeholder?: string
   defaultValue?: string
   hint?: string
+  /** Dim text before the value, outside it. The collapsed answer reads all three together. */
+  prefix?: string
+  /** Dim text after the value, outside it. */
+  suffix?: string
   required?: RequiredOption
   validate?: ((value: string) => string | undefined) | undefined
   transform?: ((value: string) => string) | undefined
@@ -552,10 +555,17 @@ async function runTextInput(options: TextOptions, masked: boolean): Promise<stri
       return masked ? (
         <Password {...shared} />
       ) : (
-        <TextInput {...shared} defaultValue={options.defaultValue ?? ''} />
+        <TextInput
+          {...shared}
+          defaultValue={options.defaultValue ?? ''}
+          prefix={options.prefix ?? ''}
+          suffix={options.suffix ?? ''}
+        />
       )
     },
-    describe: (value) => ({ value: display(value) }),
+    describe: (value) => ({
+      value: (options.prefix ?? '') + display(value) + (options.suffix ?? ''),
+    }),
     canceled: display,
   })
 }
@@ -929,45 +939,6 @@ function summarize(options: TaskOptions, messages: readonly TaskMessage[]): void
   if (options.keepSummary === true && messages.length > 0) {
     writeBlock(<TaskSummary label={options.label} messages={messages} />)
   }
-}
-
-/**
- * Announces a command in ASCII. `*` marks the loud part of the message.
- *
- * It sits **under** the intro, not above it: the banner is what names the command, and art with no
- * title over it is a riddle. The rail line above it is written before the animation mounts rather
- * than after, so the art arrives in its final place instead of shifting down a line once it
- * settles — which is why this goes through `writeOpener` like every other block.
- */
-export async function slideIn(message: string): Promise<void> {
-  if (!process.stdout.isTTY) {
-    return
-  }
-
-  const { fontFor } = await import('./font.js')
-  const font = fontFor(message, contentColumns())
-
-  // Too narrow for even the smallest face. See `fontFor`.
-  if (font === null) {
-    return
-  }
-
-  let signal = (): void => {}
-
-  const finished = new Promise<void>((resolve) => {
-    signal = resolve
-  })
-
-  writeOpener()
-
-  const instance = render(<SlideIn message={message} font={font} onDone={signal} />, {
-    exitOnCtrlC: false,
-  })
-
-  await finished
-  await close(instance)
-
-  writeOut(`${toText(<SlideInFrame message={message} font={font} />)}\n`)
 }
 
 /** A label and the work it stands for. `task` is the same idea when the work has more to say. */

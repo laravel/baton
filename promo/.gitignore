@@ -1,0 +1,4 @@
+node_modules
+output
+capture/*.rec.json
+capture/*.txt

@@ -1,0 +1,5 @@
+{
+  "script": "{\"name\":\"acme\",\"template\":\"vite\",\"features\":[],\"port\":5173,\"license\":\"MIT\",\"description\":\"\",\"token\":\"\",\"region\":\"region-01\",\"releaseAt\":\"2026-10-13T18:35:31.645Z\"}",
+  "agent": "{\"name\":\"acme\",\"template\":\"vite\",\"features\":[],\"port\":5173,\"license\":\"MIT\",\"description\":\"\",\"token\":\"\",\"region\":\"region-01\",\"releaseAt\":\"2026-10-13T18:35:34.589Z\"}",
+  "reject": "{\"error\":true,\"message\":\"Name: has already been taken.\",\"code\":\"validation_failed\",\"errors\":{\"name\":[\"has already been taken.\"]},\"values\":{\"name\":\"taken\"}}"
+}

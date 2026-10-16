@@ -1,0 +1,1 @@
+{"argv": ["node_modules/.bin/tsx", "examples/kitchen-sink/bin/dev.ts", "create", "--name=taken", "--template=hono", "--json"], "cols": 90, "rows": 12, "steps": [], "tail": 5}

@@ -1,0 +1,2 @@
+{"argv": ["node_modules/.bin/tsx", "examples/kitchen-sink/bin/dev.ts", "create", "--template=hono", "--features=tests", "--port=5173", "--license=MIT", "--description=A tiny API.", "--token=abc", "--region=region-02", "--release-at=2026-11-01T10:00:00Z"], "cols": 90, "rows": 40,
+ "steps": [[3.0,"t"],[0.1,"a"],[0.1,"k"],[0.1,"e"],[0.1,"n"],[0.5,"\r"],[2.5,"\u007f"],[0.08,"\u007f"],[0.08,"\u007f"],[0.08,"\u007f"],[0.08,"\u007f"],[0.3,"a"],[0.1,"c"],[0.1,"m"],[0.1,"e"],[0.5,"\r"],[2.0,"\r"]], "tail": 5}

@@ -24,6 +24,13 @@ export type TextInputProps = {
   placeholder?: string
   defaultValue?: string
   hint?: string
+  /** Dim text right before the value, never part of it: the `https://` of a URL's host. */
+  prefix?: string
+  /**
+   * Dim text right after the value, never part of it: the `@example.com` of an address whose
+   * domain was already chosen, or the zone of a subdomain.
+   */
+  suffix?: string
   required?: RequiredOption
   /** Returns an error message, or undefined when the value is fine. */
   validate?: ((value: string) => string | undefined) | undefined
@@ -118,6 +125,8 @@ export function TextInput({
   placeholder = '',
   defaultValue = '',
   hint = '',
+  prefix = '',
+  suffix = '',
   required = false,
   validate,
   transform,
@@ -197,13 +206,17 @@ export function TextInput({
       <Gutter isBox={true} symbol={failed ? glyph.warning : glyph.pending}>
         <TitledBox title={label} width={width} {...(failed ? { titleColor: 'yellow' } : {})}>
           <Box>
+            {prefix === '' ? null : <Text dimColor>{prefix}</Text>}
             <ValueWithCursor
               value={state.value}
               cursor={state.cursor}
               placeholder={placeholder}
-              maxWidth={width - 4 - (trailing === undefined ? 0 : TRAILING)}
+              maxWidth={
+                width - 4 - stringWidth(prefix + suffix) - (trailing === undefined ? 0 : TRAILING)
+              }
               mask={mask}
             />
+            {suffix === '' ? null : <Text dimColor>{suffix}</Text>}
             {trailing === undefined ? null : (
               <>
                 <Box flexGrow={1} />

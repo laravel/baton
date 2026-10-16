@@ -119,6 +119,16 @@ describe('TextInput', () => {
     await press('x')
     expect(frame()).not.toContain('my-app')
   })
+
+  it('draws the prefix and suffix around the value and leaves them out of what is submitted', async () => {
+    const { press, frame, result } = await input({ prefix: 'https://', suffix: '.laravel.cloud' })
+
+    await press('s', 't', 'o', 'r', 'e')
+    expect(frame()).toMatch(/https:\/\/store.*\.laravel\.cloud/)
+
+    await press(KEY.enter)
+    expect(result()).toEqual({ submitted: 'store' })
+  })
 })
 
 describe('Password', () => {
