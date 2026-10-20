@@ -18,7 +18,7 @@ class Show extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Show)
 
-    await this.open('Show', flags)
+    this.open('Show', flags)
 
     this.respond({ name: 'nib', secret: 'hunter2' })
   }
@@ -28,7 +28,7 @@ class Connection extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Connection)
 
-    await this.open('Connection', flags)
+    this.open('Connection', flags)
 
     this.respond({ host: 'db.example.com', password: 'hunter2', replicas: [{ api_key: 'k-1' }] })
   }
@@ -40,7 +40,7 @@ class Watching extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Watching)
 
-    await this.open('Watching', flags)
+    this.open('Watching', flags)
 
     this.respond({ interactive: this.isInteractive })
   }
@@ -50,7 +50,7 @@ class Stream extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Stream)
 
-    await this.open('Stream', flags)
+    this.open('Stream', flags)
 
     this.emitJson({ status: 'building', secret: 'hunter2', at: 1 })
     this.emitJson({ status: 'live', secret: 'hunter2', at: 2 })
@@ -76,7 +76,7 @@ class Configure extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Configure)
 
-    await this.open('Configure', flags)
+    this.open('Configure', flags)
 
     if (flags.broken === true) {
       this.error('Something broke.')
@@ -90,7 +90,7 @@ class Fail extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Fail)
 
-    await this.open('Fail', flags)
+    this.open('Fail', flags)
 
     throw new CliError('No region named `nope`.', { code: 'not_allowed', exitCode: 4 })
   }

@@ -6,7 +6,7 @@
  * a real one does. Needs nib built first, since the new CLI reads its `dist`.
  */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -87,20 +87,8 @@ run('pnpm test runs the starter test', 'pnpm', ['test'])
 run('an agent guide is there to read', 'test', ['-s', 'AGENTS.md'])
 run('pnpm typecheck', 'pnpm', ['typecheck'])
 run('pnpm build', 'pnpm', ['build'])
-run('pnpm verify passes: the build, nib-check and the tests', 'pnpm', ['verify'])
+run('pnpm verify passes: the build and the tests', 'pnpm', ['verify'])
 
-// The check has to fail when it should, or passing it proves nothing.
-const hello = join(cli, 'src/commands/hello.ts')
-const original = readFileSync(hello, 'utf8')
-
-writeFileSync(hello, `import { Box } from 'ink'\nexport const box = Box\n${original}`)
-run('a static Ink import is rebuilt', 'pnpm', ['build'])
-run('nib-check refuses it', 'pnpm', ['exec', 'nib-check'], {
-  expect: 1,
-  stdout: () => true,
-})
-writeFileSync(hello, original)
-run('and the CLI builds clean again', 'pnpm', ['build'])
 run('the built bin runs dist', './bin/run.js', ['hello', '--name=Built', '--json'], {
   stdout: json((out) => out.greeting === 'Hello, Built!'),
 })

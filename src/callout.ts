@@ -2,9 +2,8 @@
  * The pieces a callout is built from: `ui.callout('Title', ['Prose.', heading('Next'), steps([…])])`.
  *
  * Plain tagged data rather than components: a command assembles the content and hands it over,
- * the way it hands `details` its entries, and nothing outside `output.tsx` draws anything.
- * That also keeps the module free of Ink, so a JSON run can import it without paying for the
- * renderer.
+ * the way it hands `details` its entries, and nothing outside `views/callout.ts` draws anything.
+ * That also keeps the module free of the timeline, so a JSON run can import it for nothing.
  */
 
 export type CalloutElement =

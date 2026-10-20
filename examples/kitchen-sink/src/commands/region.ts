@@ -12,7 +12,7 @@ export default class Region extends BaseCommand {
 
   async run(): Promise<void> {
     const { args, flags } = await this.parse(Region)
-    const ui = await this.open('Region Details', flags)
+    const ui = this.open('Region Details', flags)
 
     const region = await ui.spin(`Fetching \`${args.name}\`...`, async () => {
       await wait(300)

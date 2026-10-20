@@ -1,17 +1,30 @@
 import { headlessLogger } from './task-log.js'
+import { run, type View } from './terminal/view.js'
 
 /**
  * The human-output surface, taken straight from the module that implements it rather than
  * restated here — restating it meant every new prompt had to be declared twice, and they drifted.
  *
- * `typeof import` is erased, so naming the module costs nothing at runtime and JSON runs still
- * never load Ink. The whole module rather than a list of names on purpose: a new export belongs to
- * the surface by default, and this file stops compiling until it has a no-op.
- *
- * A CLI with views of its own extends both halves the same way: its surface re-exports this one,
- * and its headless object spreads `headlessUi`.
+ * The whole module rather than a list of names on purpose: a new export belongs to the surface by
+ * default, and this file stops compiling until it has a no-op.
  */
 export type Ui = typeof import('./output.js')
+
+/**
+ * A view with nobody watching: whatever it starts still runs to its end, and nothing is drawn.
+ * One that waits on a keystroke would wait for ever, so it is refused instead.
+ */
+function runUnseen<State, Result>(view: View<State, Result>): Promise<Result> {
+  if (view.keypress !== undefined) {
+    return Promise.reject(
+      new Error(
+        'A view that takes input cannot be shown with nobody at the terminal. Check `isInteractive` first, or use `ask` with a `headless` answer.',
+      ),
+    )
+  }
+
+  return run(view, { columns: () => 80, draw: () => {} }).result
+}
 
 /** Handed back on JSON runs, so human chrome can never leak into machine output. */
 export const headlessUi: Ui = {
@@ -29,6 +42,7 @@ export const headlessUi: Ui = {
   metricChart: () => {},
   details: () => {},
   change: () => {},
+  block: () => {},
 
   // A headless run answers nothing, so every prompt reports the absence of an answer rather than
   // a value someone might act on. `confirm` says no: it guards the destructive commands.
@@ -46,4 +60,13 @@ export const headlessUi: Ui = {
 
   task: (_options, work) => work(headlessLogger),
   spin: (_label, work) => work(),
+  show: runUnseen,
+  ask: (prompt) =>
+    prompt.headless === undefined
+      ? Promise.reject(
+          new Error(
+            `Cannot ask "${prompt.label}" with nobody at the terminal. Give the prompt a \`headless\` answer, or check \`isInteractive\` first.`,
+          ),
+        )
+      : Promise.resolve(prompt.headless()),
 }

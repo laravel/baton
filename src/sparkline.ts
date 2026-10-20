@@ -3,7 +3,7 @@ import stringWidth from 'string-width'
 /**
  * A series drawn as one line of block characters.
  *
- * Kept free of Ink so it can be tested as strings. The component only lays the result out.
+ * Kept apart from the chart so it can be tested as strings. The chart only lays the result out.
  */
 
 const LEVELS = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'] as const

@@ -8,7 +8,7 @@ import { writeErrorJson } from './json-output.js'
  * in JSON like every other error. Without a hook, oclif prints a stack trace and exits 1.
  *
  * In place of `@oclif/plugin-not-found`, which brings `@inquirer/prompts`: a second prompt library
- * reading stdin and writing stdout beside Ink interleaves with it. It also printed a warning *and*
+ * reading stdin and writing stdout beside the timeline interleaves with it. It also printed a warning *and*
  * an error for one event, in oclif's ` › ` chrome, outside the timeline.
  *
  * Exit code 127 is the shell's for a command that does not exist, and that is what this is.

@@ -84,11 +84,9 @@ export function rowAt(lines: readonly WrappedLine[], cursor: number): number {
  * Line breaking for prose, which knows what it must not break.
  *
  * `wrapLines` above is for an editable value: it breaks on characters so a cursor offset maps
- * back onto a row and column. Prose has no cursor and a different problem — Ink hands a `<Text>`
- * to `wrap-ansi` at `hard: true`, so anything longer than the line is cut through the middle and
- * a URL or a `php artisan` command cannot be copied out of the terminal in one piece. Nesting a
- * `<Text>` around it does not help: Ink flattens Text children into one string before wrapping,
- * so there is nowhere to opt out.
+ * back onto a row and column. Prose has no cursor and a different problem — a wrap at characters
+ * cuts anything longer than the line through the middle, and a URL or a `php artisan` command
+ * cannot be copied out of the terminal in one piece.
  *
  * So prose breaks on tokens. A span that must stay whole is one token however long it is, and
  * lands on a line of its own rather than being cut. Two things are atomic, and neither needs a
@@ -156,7 +154,7 @@ export function tokenize(text: string): string[] {
 /**
  * Greedy wrap to `width`, keeping atomic tokens whole.
  *
- * A token wider than the whole line still gets its own line: Ink breaks it there as a last
+ * A token wider than the whole line still gets its own line, broken there only as a last
  * resort, which beats a sentence with a URL chopped through the middle of it. Explicit newlines
  * are honored — each paragraph is wrapped on its own.
  */

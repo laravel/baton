@@ -56,7 +56,7 @@ describe('the templates', () => {
     expect(pkg().devDependencies.tsx).toMatch(/^\d/)
   })
 
-  it('give pnpm its settings, and a linked nib its shared peers', () => {
+  it('give pnpm its settings, and a linked nib its shared peer', () => {
     const published = files({ name: 'demo', description: '', nib: '^0.0.0', pnpm: true })
     const linked = files({ name: 'demo', description: '', nib: 'link:../nib', pnpm: true })
     const npm = files({ name: 'demo', description: '', nib: '^0.0.0', pnpm: false })
@@ -65,7 +65,7 @@ describe('the templates', () => {
     expect(linked['pnpm-workspace.yaml']).toContain(
       "'@oclif/core': link:../nib/node_modules/@oclif/core",
     )
-    expect(linked['pnpm-workspace.yaml']).toContain('react: link:../nib/node_modules/react')
+    expect(linked['pnpm-workspace.yaml']).not.toContain('react')
     expect(npm['pnpm-workspace.yaml']).toBeUndefined()
   })
 })

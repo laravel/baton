@@ -10,27 +10,25 @@ You are an agent, so nib treats you as one: `pnpm dev <command>` answers you in 
 - **Answer prompts by their label.** ``renderCommand(Deploy, [], { answers: { Environment: 'production', 'Deploy `shop`?': true } })``. A prompt asked twice, such as a name asked again after a rejection, takes `inOrder(first, second)`.
 - **A missing answer fails the run** with `No answer for "…"`, naming the label. `unasked` lists answers nothing asked for, which usually means a typo in a label.
 - **Scripted answers skip the prompt's own validation.** Test a refused value through a flag and `runCommand` instead.
-- **Run `pnpm verify` before finishing.** It builds, runs `nib-check`, and runs the tests. `test/hello.test.ts` shows the shape of a test.
+- **Run `pnpm verify` before finishing.** It builds and runs the tests. `test/hello.test.ts` shows the shape of a test.
 
 ## Entry points
 
-Import from the entry that holds what you need. The split exists so a JSON run never loads Ink and React, which costs about 120ms.
+Import from the entry that holds what you need.
 
-| Entry                     | Holds                                                                                                              | Loads Ink |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------- |
-| `@laravel/nib/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags`, `booleanFlag`, `cli`, `Columns`          | No        |
-| `@laravel/nib/core`       | `CliError`, `CommandExit`, `EXIT_CODES`, `createForm`, `listing`, `allOf`, `feedFor`, `Page`, masking, `wantsJson` | No        |
-| `@laravel/nib/callout`    | `heading`, `bullets`, `steps`, `pairs`, `link`                                                                     | No        |
-| `@laravel/nib/utils`      | `truncate`, `relativeTime`, `printable`, sparklines                                                                | No        |
-| `@laravel/nib/highlight`  | `registerLanguage`                                                                                                 | No        |
-| `@laravel/nib/headless`   | `headlessUi`, the `Ui` type                                                                                        | No        |
-| `@laravel/nib/testing`    | `runCommand`, `renderCommand`, `inOrder`                                                                           | Yes       |
-| `@laravel/nib`            | every prompt and block                                                                                             | Yes       |
-| `@laravel/nib/components` | pieces for views of your own                                                                                       | Yes       |
+| Entry                     | Holds                                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `@laravel/nib/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags`, `booleanFlag`, `cli`, `Columns`          |
+| `@laravel/nib/core`       | `CliError`, `CommandExit`, `EXIT_CODES`, `createForm`, `listing`, `allOf`, `feedFor`, `Page`, masking, `wantsJson` |
+| `@laravel/nib/callout`    | `heading`, `bullets`, `steps`, `pairs`, `link`                                                                     |
+| `@laravel/nib/utils`      | `truncate`, `relativeTime`, `printable`, sparklines                                                                |
+| `@laravel/nib/highlight`  | `registerLanguage`                                                                                                 |
+| `@laravel/nib/headless`   | `headlessUi`, the `Ui` type                                                                                        |
+| `@laravel/nib/testing`    | `runCommand`, `renderCommand`, `inOrder`, `renderView`, `KEY`                                                      |
+| `@laravel/nib`            | every prompt and block                                                                                             |
+| `@laravel/nib/components` | pieces for views of your own, and every prompt as a value                                                          |
 
-- **Never import `@laravel/nib`, `@laravel/nib/components`, `ink` or `react` statically from a command.** A command reaches the UI through `this.open()`, which loads it only when someone is watching. `import type` is fine; types are erased.
-- **Use `Text` from `@laravel/nib/components`, never Ink's.** nib's strips the control sequences a hostile string could use to rewrite the user's terminal or clipboard.
-- **`nib-check` catches both.** It follows every static import from the built entry, and fails naming the chain that reached the UI, or the file and line that imports Ink's `Text`. `pnpm verify` runs it.
+- **Reach the UI through `this.open()`, not a static import of `@laravel/nib`.** `open` loads the timeline only when someone is watching, so a JSON run never pays for it. `import type` is fine; types are erased.
 
 ## A command
 
@@ -47,7 +45,7 @@ export default class CacheGet extends BaseCommand {
 
   async run(): Promise<void> {
     const { args, flags } = await this.parse(CacheGet)
-    const ui = await this.open('Cache Details', flags)
+    const ui = this.open('Cache Details', flags)
 
     const cache = await ui.spin('Fetching cache...', () => fetchCache(args.name))
 
@@ -103,6 +101,18 @@ CI jobs and agents run with nobody to answer. nib detects them and answers in JS
 - **Mark a secret field `sensitive: true`**, in `field` or `declare`, so a headless error reports `*****` instead of the value. A key like `token`, `password` or `api_key` is sensitive already; one like `key` is not.
 - **A destructive command confirms, and headlessly requires `--force`.** Use `this.destroy(ui, { confirm, spinner, json, done }, work)`.
 
+## Views of your own
+
+When nib has no block or prompt for what you need, build one from `@laravel/nib/components`. Everything on the timeline is a function that returns lines of text, so there is nothing to mount and nothing to mock.
+
+- **A block is a function returning `Lines`**, written with `ui.block(lines)`. Compose it from `gutter`, `titledBox`, `codeSpans`, `prose`, `rule` and the width helpers (`boxWidth`, `contentColumns`).
+- **Build every visible string with `paint`.** It strips the control sequences a hostile string could use to rewrite the user's terminal or clipboard. Wrap text the CLI built itself, escapes and all, in `raw()` first.
+- **A live view is a `View`**: `{ state, render(state, columns), keypress?, start? }`, shown with `ui.show(view)`. `keypress(state, input, key, done)` returns the next state and calls `done(answer)` to finish. `start({ update, done, fail })` runs once for timers and work, and returns its cleanup.
+- **A question is a `Prompt`**: a view with a `label`, asked with `ui.ask(prompt)`. Give it `answer` for the box it collapses into, `canceled` for what Ctrl-C leaves, and `headless` for what a JSON run answers. Draw its box with `promptFrame`.
+- **Adjust a built-in prompt instead of writing one** when it is close: `ui.ask({ ...selectPrompt(options), answer: () => null })`.
+- **Test a view with `renderView`** from `@laravel/nib/testing`: `press(KEY.down, KEY.enter)`, then read `frame()` and `result()`.
+- **A view without `keypress` runs headlessly as written**; its `start` still runs to the end. A view with one is refused on a JSON run, so check `isInteractive` or use a form field with a fallback.
+
 ## Lists
 
 A list command is `this.browse(ui, fetchPage, { label, fetching, empty, id, columns, opens })`. Spread `listFlags` into its flags for `--limit`.
@@ -125,6 +135,6 @@ Human output is a timeline: one block after another down a rail. It reads well b
 
 ## Before you finish
 
-- `pnpm verify` passes: the build, `nib-check`, and the tests.
+- `pnpm verify` passes: the build and the tests.
 - The tests check the command's JSON with `runCommand`, and its timeline with `renderCommand`.
 - The command works with `--json` and with no terminal: nothing waits for an answer.

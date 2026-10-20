@@ -1,7 +1,7 @@
 /**
  * What a running task has to say about itself.
  *
- * The callback is a promise and Ink redraws when this store changes, so there is nothing here but
+ * The callback is a promise and the task view redraws when this store changes, so there is nothing here but
  * a store and a handful of push methods — no child process, no log protocol.
  */
 

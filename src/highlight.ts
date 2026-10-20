@@ -1,6 +1,6 @@
 import ansis from 'ansis'
-import type { LanguageFn } from 'highlight.js'
-import hljs from 'highlight.js/lib/core'
+import type { HLJSApi, LanguageFn } from 'highlight.js'
+import { createRequire } from 'node:module'
 
 /**
  * Code, colored for a terminal.
@@ -54,13 +54,25 @@ const TOKEN = /<span class="([^"]*)">|<\/span>|&(?:amp|lt|gt|quot|#x27);|[^<&]+/
  * code block that needs it.
  */
 export function registerLanguage(name: string, language: LanguageFn): void {
-  hljs.registerLanguage(name, language)
+  engine().registerLanguage(name, language)
+  registered = true
 }
 
-export const canHighlight = (language: string): boolean => hljs.getLanguage(language) !== undefined
+/**
+ * Loaded the first time a language is registered rather than at startup: highlight.js is most of
+ * what the timeline costs to import, and a CLI that registers nothing never colors anything.
+ */
+const load = createRequire(import.meta.url)
+let loaded: HLJSApi | undefined
+let registered = false
+
+const engine = (): HLJSApi => (loaded ??= load('highlight.js/lib/core') as HLJSApi)
+
+export const canHighlight = (language: string): boolean =>
+  registered && engine().getLanguage(language) !== undefined
 
 export function highlight(code: string, language: string): string {
-  const html = hljs.highlight(code, { language, ignoreIllegals: true }).value
+  const html = engine().highlight(code, { language, ignoreIllegals: true }).value
   // One frame per open span: the style it applies, and the text gathered inside it so far.
   const stack: { style: ((text: string) => string) | undefined; text: string }[] = [
     { style: undefined, text: '' },

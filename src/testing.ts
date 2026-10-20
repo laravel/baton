@@ -15,6 +15,7 @@ import { overrideInteractive } from './interactivity.js'
 import { resetScreen } from './screen.js'
 import { inOrder, setScript, unasked } from './script.js'
 import { setSink } from './streams.js'
+import { Interrupted, run, type View } from './terminal/view.js'
 
 export { inOrder }
 
@@ -187,5 +188,90 @@ export async function renderCommand(
 
     setScript(undefined)
     overrideInteractive(undefined)
+  }
+}
+
+/** What a key sends down the wire, for the ones that are not a character. */
+export const KEY = {
+  up: '\u001B[A',
+  down: '\u001B[B',
+  right: '\u001B[C',
+  left: '\u001B[D',
+  enter: '\r',
+  escape: '\u001B',
+  tab: '\t',
+  shiftTab: '\u001B[Z',
+  backspace: '\u007F',
+  delete: '\u001B[3~',
+  pageUp: '\u001B[5~',
+  pageDown: '\u001B[6~',
+  space: ' ',
+  ctrl: (letter: string): string => String.fromCodePoint(letter.codePointAt(0)! - 96),
+} as const
+
+export type ViewRender<Result> = {
+  /** The frame as it stands, colors taken out. */
+  frame: () => string
+  /** The frame as it stands, colors and all. */
+  raw: () => string
+  /** Each argument is one read from the terminal: a key, or a paste. */
+  press: (...keys: string[]) => Promise<void>
+  /** How the view ended, once it has: what it answered, or the state Ctrl-C left it in. */
+  result: () => { answered: Result } | { canceled: unknown } | { failed: unknown } | undefined
+  /** Ends the view, running its cleanup, so its timers do not outlive the test. */
+  stop: () => void
+}
+
+/**
+ * A view on a pretend terminal, for testing one of a CLI's own: keys in, frames out. Nothing is
+ * mocked — the view runs exactly as it does on screen, only drawn to a string.
+ *
+ * ```ts
+ * const picker = renderView(regionPicker(regions), { columns: 60 })
+ *
+ * await picker.press(KEY.down, KEY.enter)
+ * expect(picker.result()).toEqual({ answered: 'eu-central-1' })
+ * ```
+ */
+export function renderView<State, Result>(
+  view: View<State, Result>,
+  options: { columns?: number } = {},
+): ViewRender<Result> {
+  let last = ''
+  let outcome: ReturnType<ViewRender<Result>['result']>
+
+  const running = run(view, {
+    columns: () => options.columns ?? 80,
+    draw: (lines) => {
+      last = lines.join('\n')
+    },
+  })
+
+  running.result.then(
+    (answered) => {
+      outcome = { answered }
+    },
+    (error: unknown) => {
+      outcome = error instanceof Interrupted ? { canceled: error.state } : { failed: error }
+    },
+  )
+
+  return {
+    frame: () => stripVTControlCharacters(last),
+    raw: () => last,
+    press: async (...keys) => {
+      for (const key of keys) {
+        running.input(key)
+
+        // Each read is a whole key, so a lone ESC is the Escape key rather than half a sequence.
+        if (running.holdingEscape()) {
+          running.flushEscape()
+        }
+
+        await new Promise((resolve) => setImmediate(resolve))
+      }
+    },
+    result: () => outcome,
+    stop: () => running.stop(),
   }
 }
