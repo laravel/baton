@@ -248,6 +248,12 @@ import php from 'highlight.js/lib/languages/php'
 registerLanguage('php', php)
 ```
 
+When someone needs to copy the text and paste it somewhere else, such as a command or a line for a dotfile, use `copyable` instead. It draws nothing beside the text and never wraps a line, so each line copies out whole with no border characters in it:
+
+```ts
+ui.copyable('fpath=(~/.zsh/completions $fpath)', { title: 'Add to `~/.zshrc`' })
+```
+
 <a name="spinners-and-tasks"></a>
 
 ### Spinners and Tasks

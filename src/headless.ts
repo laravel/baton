@@ -24,6 +24,7 @@ export const headlessUi: Ui = {
   value: () => {},
   table: () => {},
   codeBlock: () => {},
+  copyable: () => {},
   outputs: () => {},
   metricChart: () => {},
   details: () => {},

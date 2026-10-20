@@ -118,7 +118,7 @@ export class Completions extends BaseCommand {
     if (shell === 'bash') {
       if (directory.startsWith(homedir()) && directory.includes('.bash_completion.d')) {
         ui.info('Add the following to `~/.bashrc`:')
-        ui.codeBlock(`for f in ${shellQuote(directory)}/*; do source "$f"; done`, 'shell')
+        ui.copyable(`for f in ${shellQuote(directory)}/*; do source "$f"; done`)
       }
 
       ui.info('Reload your shell to enable completions: `exec bash`')
@@ -136,13 +136,13 @@ export class Completions extends BaseCommand {
     const lines = [`fpath=(${shellQuote(directory)} $fpath)`, 'autoload -Uz compinit && compinit']
     const zshrc = join(homedir(), '.zshrc')
 
-    ui.codeBlock(lines.join('\n'), 'shell')
+    ui.copyable(lines.join('\n'))
 
     if (existsSync(zshrc) && (await ui.confirm({ label: 'Add the above to your ~/.zshrc?' }))) {
       appendMissing(zshrc, lines)
     } else {
       ui.info('Add the following to `~/.zshrc`:')
-      ui.codeBlock(lines.join('\n'), 'shell')
+      ui.copyable(lines.join('\n'))
     }
 
     ui.info('Reload your shell to enable completions: `exec zsh`')

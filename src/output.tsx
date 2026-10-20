@@ -9,6 +9,7 @@ import type { CalloutType } from './components/Callout.js'
 import { Callout, calloutMeasure } from './components/Callout.js'
 import { expandTabs, longestToken } from './wrap.js'
 import { CHROME, CodeBlock, type CodeBlockState } from './components/CodeBlock.js'
+import { Copyable } from './components/Copyable.js'
 import { MetricChart } from './components/MetricChart.js'
 import { layoutWidth, metricLayout, type MetricLayout, type MetricRow } from './sparkline.js'
 import stringWidth from 'string-width'
@@ -156,6 +157,14 @@ export function codeBlock(
   const width = fit ? measureFor(outputMeasure(shown, rest.title)) : boxWidth()
 
   writeBlock(<CodeBlock code={shown} language={language} {...rest} width={width} />)
+}
+
+/**
+ * Something to copy and paste somewhere else, like a command or a line for a dotfile. Unlike
+ * `codeBlock`, nothing is drawn beside the text and no line is wrapped, so it copies out clean.
+ */
+export function copyable(code: string, options: { title?: string } = {}): void {
+  writeBlock(<Copyable code={expandTabs(code)} title={options.title} width={boxWidth()} />)
 }
 
 export type OutputStep = {
