@@ -68,9 +68,7 @@ export function projectName(taken: readonly string[]): Prompt<SlugState, string>
         label,
         width,
         error: state.error,
-        body: [
-          valueWithCursor({ ...state, placeholder: 'My Great App', maxWidth: width - 4 }),
-        ],
+        body: [valueWithCursor({ ...state, placeholder: 'My Great App', maxWidth: width - 4 })],
         footer: slug === '' ? undefined : paint(slug, { dim: true }),
       })
     },

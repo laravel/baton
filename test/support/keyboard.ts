@@ -35,12 +35,15 @@ export const KEY = {
 const CAPTURE = process.env.NIB_CAPTURE === '1'
 const GOLDEN = process.env.NIB_GOLDEN !== '0' && !CAPTURE
 
+// Fixed rather than beside each test, or one in `test/golden/` writes to `test/golden/golden/frames`.
+const FRAMES = join(import.meta.dirname, '..', 'golden', 'frames')
+
 const goldenFiles = new Map<string, Record<string, string[]>>()
 
 const goldenPath = (): string => {
   const file = expect.getState().testPath ?? ''
 
-  return join(dirname(file), 'golden', 'frames', `${basename(file).replace(/\.tsx?$/, '')}.json`)
+  return join(FRAMES, `${basename(file).replace(/\.tsx?$/, '')}.json`)
 }
 
 const captured: Record<string, string[]> = {}

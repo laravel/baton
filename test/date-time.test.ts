@@ -1,12 +1,18 @@
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { dateTime, type DateTimeOptions } from '../src/views/prompts/date-time.js'
 import { KEY, type Mounted, mount } from './support/keyboard.js'
 
 let mounted: Mounted | undefined
 
+// The footer says how long ago the chosen moment is, and the golden frames hold that wording.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-20T20:00:00Z') })
+})
+
 afterEach(() => {
   mounted?.unmount()
   mounted = undefined
+  vi.useRealTimers()
 })
 
 /** A week of history ending mid-afternoon, with seconds the prompt should drop. */

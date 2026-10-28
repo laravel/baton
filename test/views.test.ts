@@ -80,9 +80,10 @@ describe('a view of your own', () => {
 
   it('answers headlessly with what the prompt says, or refuses', async () => {
     await expect(headlessUi.ask(rating)).resolves.toBe(3)
-    await expect(headlessUi.ask({ ...rating, headless: undefined })).rejects.toThrow(
-      'Cannot ask "How was it?"',
-    )
+
+    const { headless: _, ...unanswerable } = rating
+
+    await expect(headlessUi.ask(unanswerable)).rejects.toThrow('Cannot ask "How was it?"')
   })
 
   it('builds blocks from the same pieces as nib', () => {
@@ -103,7 +104,7 @@ describe('a view of your own', () => {
   })
 
   it('adjusts a built-in prompt rather than starting over', async () => {
-    const view = renderView({
+    const region: ReturnType<typeof selectPrompt> = {
       ...selectPrompt({
         label: 'Region',
         options: [
@@ -112,7 +113,9 @@ describe('a view of your own', () => {
         ],
       }),
       answer: () => null,
-    })
+    }
+
+    const view = renderView(region)
 
     await view.press(KEY.down, KEY.enter)
 

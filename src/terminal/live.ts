@@ -26,7 +26,32 @@ const stack: Entry[] = []
 const SHOW_CURSOR = '\u001B[?25h'
 const HIDE_CURSOR = '\u001B[?25l'
 
+const SIGNALS: readonly NodeJS.Signals[] = ['SIGINT', 'SIGTERM', 'SIGHUP']
+
 let cursorHidden = false
+
+let restoring = false
+
+function showCursor(): void {
+  if (cursorHidden) {
+    cursorHidden = false
+    writeOut(SHOW_CURSOR)
+  }
+}
+
+/**
+ * A signal's default handler ends the process without `exit` firing, which would leave the
+ * person's shell with no cursor. Once it is back, the signal is raised again so the process still
+ * ends the way it would have — unless the CLI listens for it too, and so decides for itself.
+ */
+function restoreOnSignal(signal: NodeJS.Signals): void {
+  showCursor()
+
+  if (process.listenerCount(signal) === 1) {
+    process.off(signal, restoreOnSignal)
+    process.kill(process.pid, signal)
+  }
+}
 
 /**
  * Nothing on the timeline wants the terminal's own cursor — a text prompt draws its own — so it
@@ -40,7 +65,17 @@ function hideCursor(): void {
 
   cursorHidden = true
   writeOut(HIDE_CURSOR)
-  process.once('exit', () => writeOut(SHOW_CURSOR))
+
+  if (restoring) {
+    return
+  }
+
+  restoring = true
+  process.once('exit', showCursor)
+
+  for (const signal of SIGNALS) {
+    process.on(signal, restoreOnSignal)
+  }
 }
 
 const top = (): Entry | undefined => stack.findLast((entry) => entry.visible)
