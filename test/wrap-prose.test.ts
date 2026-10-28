@@ -15,7 +15,7 @@ describe('prose wrapping', () => {
   })
 
   it('keeps a backticked span whole', () => {
-    // Ink would cut this mid-command at `hard: true`, and a command you cannot copy is no help.
+    // A wrap at characters would cut this mid-command, and a command you cannot copy is no help.
     expect(wrapProse('run `php artisan queue:work --tries=3` to start it', 24)).toEqual([
       'run',
       '`php artisan queue:work --tries=3`',

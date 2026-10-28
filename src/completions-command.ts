@@ -39,7 +39,7 @@ export class Completions extends BaseCommand {
   async run(): Promise<void> {
     const { args, flags } = await this.parse(Completions)
 
-    const ui = await this.open('Install Shell Completions', flags)
+    const ui = this.open('Install Shell Completions', flags)
     const detected = detectShell()
     const given = asShell(args.shell)
 

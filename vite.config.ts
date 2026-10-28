@@ -39,19 +39,6 @@ export default defineConfig({
     rules: {
       curly: 'error',
       'house-style/padded-statements': 'error',
-      // Ink's `Text` prints strings raw; ours strips what a terminal would act on.
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'ink',
-              importNames: ['Text'],
-              message: 'Import Text from src/components/Text.tsx, which cleans what it prints.',
-            },
-          ],
-        },
-      ],
     },
   },
 
@@ -69,6 +56,8 @@ export default defineConfig({
   },
 
   test: {
-    include: ['test/**/*.test.ts', 'test/**/*.test.tsx'],
+    include: ['test/**/*.test.ts'],
+    // The golden frames were captured in color, and the comparison is of colors as well as text.
+    env: { FORCE_COLOR: '3' },
   },
 })

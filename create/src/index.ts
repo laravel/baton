@@ -44,7 +44,7 @@ export default class CreateNib extends BaseCommand {
 
   async run(): Promise<void> {
     const { args, flags } = await this.parse(CreateNib)
-    const ui = await this.open('Create CLI', flags)
+    const ui = this.open('Create CLI', flags)
     const form = this.form(ui, { flags, args })
 
     const { name, directory, description } = await form.submit(async () => {

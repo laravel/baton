@@ -37,10 +37,7 @@ const GUIDE = readFileSync(
 const VERSIONS = {
   nib: manifest.dependencies['@laravel/nib'] ?? '*',
   oclif: '^5.0.0',
-  ink: '^7.1.1',
-  react: '^19.3.0',
   typesNode: '^22.20.2',
-  typesReact: '^19.3.0',
   // Exact: from 4.23.15 tsx registers its loader relative to the file oclif imports it through,
   // which does not exist, so `bin/dev.ts` silently falls back to `dist`.
   tsx: '4.23.13',
@@ -83,18 +80,15 @@ function packageJson({ name, description, nib }: Answers): string {
       dev: 'tsx bin/dev.ts',
       test: 'tsx --test',
       typecheck: 'tsc --noEmit',
-      // Everything a change has to pass: the build, nib's checks on it, and the tests.
-      verify: 'tsc && nib-check && tsx --test',
+      // Everything a change has to pass: the build and the tests.
+      verify: 'tsc && tsx --test',
     },
     dependencies: {
       '@laravel/nib': nib,
       '@oclif/core': VERSIONS.oclif,
-      ink: VERSIONS.ink,
-      react: VERSIONS.react,
     },
     devDependencies: {
       '@types/node': VERSIONS.typesNode,
-      '@types/react': VERSIONS.typesReact,
       tsx: VERSIONS.tsx,
       typescript: VERSIONS.typescript,
     },
@@ -114,8 +108,8 @@ function packageJson({ name, description, nib }: Answers): string {
 /**
  * pnpm runs no install script it was not told to, and `tsx` needs esbuild's to fetch its binary.
  *
- * A linked nib resolves its peers from its own `node_modules`, so a second React, Ink or oclif
- * would load beside the CLI's. Pointing all three at nib's copies keeps one of each.
+ * A linked nib resolves its peer from its own `node_modules`, so a second oclif would load beside
+ * the CLI's. Pointing it at nib's copy keeps one.
  */
 function workspace(nib: string): string {
   const allow = 'allowBuilds:\n  esbuild: true\n'
@@ -129,8 +123,6 @@ function workspace(nib: string): string {
   return `${allow}overrides:
   '@laravel/nib': ${nib}
   '@oclif/core': link:${root}/node_modules/@oclif/core
-  ink: link:${root}/node_modules/ink
-  react: link:${root}/node_modules/react
 `
 }
 
@@ -199,7 +191,7 @@ export default class Hello extends BaseCommand {
 
   async run(): Promise<void> {
     const { flags } = await this.parse(Hello)
-    const ui = await this.open('Say Hello', flags)
+    const ui = this.open('Say Hello', flags)
     const form = this.form(ui, { flags })
 
     const name = await form.submit(() =>
@@ -254,7 +246,7 @@ Built on nib: every command works for a person, a CI job and an agent alike.
 pnpm dev hello            # run from src
 pnpm dev hello --json     # the same command, headless
 pnpm test                 # both, checked: see test/hello.test.ts
-pnpm verify               # build, run nib-check, then the tests: what a change must pass
+pnpm verify               # build, then the tests: what a change must pass
 pnpm build                # compile to dist
 ./bin/run.js hello        # run what was built
 \`\`\`

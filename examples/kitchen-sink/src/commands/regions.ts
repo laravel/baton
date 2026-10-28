@@ -10,7 +10,7 @@ export default class Regions extends BaseCommand {
 
   async run(): Promise<void> {
     const { flags } = await this.parse(Regions)
-    const ui = await this.open('Regions', flags)
+    const ui = this.open('Regions', flags)
 
     await this.browse(ui, fetchRegions, {
       label: 'Region',

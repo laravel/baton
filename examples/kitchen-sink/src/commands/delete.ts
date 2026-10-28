@@ -15,7 +15,7 @@ export default class Delete extends BaseCommand {
 
   async run(): Promise<void> {
     const { args, flags } = await this.parse(Delete)
-    const ui = await this.open('Delete Project', flags)
+    const ui = this.open('Delete Project', flags)
 
     await this.destroy(
       ui,

@@ -28,7 +28,7 @@ function keys(start: Edit, ...steps: (string | Partial<EditKey>)[]): Edit {
   return current
 }
 
-/** A Ctrl chord, the way Ink reports one arriving alone. */
+/** A Ctrl chord, the way one arriving alone is reported. */
 function chord(current: Edit, letter: string): Edit | null {
   return edit(current, letter, { ...NONE, ctrl: true })
 }
@@ -55,7 +55,7 @@ describe('editing a line', () => {
     expect(chord(at('abc', 0), 'f')).toEqual(at('abc', 1))
   })
 
-  // Ink only sets `ctrl` for a control character that arrives alone; coalesced, it comes raw.
+  // `ctrl` is only set for a control character that arrives alone; coalesced, it comes raw.
   it('reads a raw control character the same as the chord', () => {
     expect(edit(at('abc'), '\u0001', NONE)).toEqual(at('abc', 0))
   })
@@ -89,7 +89,7 @@ describe('editing a line', () => {
     expect(chord(at('', 0), 'w')).toEqual(at('', 0))
   })
 
-  // Ink reports a chord arriving alone as its letter with `ctrl` set, not as the control code.
+  // A chord arriving alone is reported as its letter with `ctrl` set, not as the control code.
   it('never types the letter of a chord it has no use for', () => {
     expect(chord(at('ab'), 'k')).toBeNull()
     expect(chord(at('ab'), 'u')).toBeNull()

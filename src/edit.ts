@@ -51,7 +51,7 @@ export function edit(current: Edit, input: string, key: EditKey): Edit | null {
     return { ...current, cursor: characters.length }
   }
 
-  // Ctrl-W deletes the word before the cursor. Option-Backspace would too, but Ink reports it as
+  // Ctrl-W deletes the word before the cursor. Option-Backspace would too, but it arrives as
   // a plain delete with no meta flag, so it cannot be told apart from forward-delete.
   if (ctrl(input, key, 'w')) {
     const start = wordStartBefore(current.value, current.cursor)

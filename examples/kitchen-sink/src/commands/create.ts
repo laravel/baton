@@ -56,7 +56,7 @@ export default class Create extends BaseCommand {
 
   async run(): Promise<void> {
     const { flags } = await this.parse(Create)
-    const ui = await this.open('Create Project', flags)
+    const ui = this.open('Create Project', flags)
 
     const project = await this.ask(ui, flags)
 

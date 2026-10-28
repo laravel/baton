@@ -4,7 +4,7 @@ import { ExitError } from '@oclif/core/errors'
 import { CliError, CommandExit } from './errors.js'
 import { EXIT_CODES } from './exit-codes.js'
 import { createForm, type Form } from './form.js'
-import type { Ui } from './headless.js'
+import { headlessUi, type Ui } from './headless.js'
 import {
   isInteractive,
   switchesFrom,
@@ -27,8 +27,9 @@ export type Masker = { mask(value: never, reveal: boolean): unknown }
  * pretty-printed and colorized — so `jsonEnabled` and `logJson` are overridden and commands emit
  * explicitly instead of returning a value.
  *
- * `U` is the surface `ui()` hands back. A CLI with views of its own passes its surface's type and
- * overrides `ui()` to load it; one without leaves both alone.
+ * `U` is the surface `ui()` hands back. A CLI's own views need no surface of their own — `ui.show`,
+ * `ui.ask` and `ui.block` take them — but one that wants named methods passes its surface's type
+ * and overrides `ui()` to return it.
  */
 export abstract class BaseCommand<U extends Ui = Ui> extends Command {
   static override enableJsonFlag = true
@@ -109,31 +110,57 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
    * The title comes first, before anything that can ask a question: a picker with no heading
    * above it is a question with no context.
    */
-  protected async open(intro: string, flags: Record<string, unknown>): Promise<U> {
+  protected open(intro: string, flags: Record<string, unknown>): U {
     this.parsedFlags = flags as NonNullable<typeof this.parsedFlags>
     this.switches = { json: flags.json === true, noInteraction: flags['no-interaction'] === true }
 
-    const ui = await this.ui()
+    const ui = this.ui()
 
     ui.intro(intro)
 
     return ui
   }
 
+  /** The timeline, once `init` has loaded it for a person to see. */
+  private surface: Ui | undefined
+
+  private initialized = false
+
+  /**
+   * Loads the timeline before `run`, and only when someone is watching: a JSON run never imports
+   * it. Measuring text means compiling Unicode tables, which is most of what the timeline costs to
+   * load, and a headless run draws nothing to measure.
+   */
+  override async init(): Promise<void> {
+    await super.init()
+
+    this.initialized = true
+
+    if (!this.jsonEnabled()) {
+      this.surface = (await import('./index.js')) as unknown as Ui
+    }
+  }
+
   /**
    * No-ops on JSON runs, so a command can call `ui.intro(...)` unconditionally without leaking
-   * chrome into machine output — and Ink is only imported when there is a person to draw for.
+   * chrome into machine output.
    *
    * The cast holds for the default `U`. A CLI that names its own surface overrides this.
    */
-  protected async ui(): Promise<U> {
+  protected ui(): U {
     if (this.jsonEnabled()) {
-      const { headlessUi } = await import('./headless.js')
-
       return headlessUi as U
     }
 
-    return (await import('./index.js')) as unknown as U
+    if (!this.initialized) {
+      throw new Error(
+        'The timeline is loaded in `init()`. A command that overrides `init` must call `super.init()` first.',
+      )
+    }
+
+    // The argv said JSON and the parsed flags did not — `--json` given as another flag's value.
+    // oclif reads the argv the same way, so the run is treated as the JSON run it looked like.
+    return (this.surface ?? headlessUi) as U
   }
 
   /** Emits and continues, so a command can stream one line per change. */
@@ -501,13 +528,13 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
    * An error, in the timeline like everything else, rather than oclif's ` › Error:` chrome with
    * no rail.
    */
-  private async report(
+  private report(
     message: string,
     exitCode: number,
     stack?: string,
     tone: 'error' | 'warning' = 'error',
-  ): Promise<never> {
-    const ui = await this.ui()
+  ): never {
+    const ui = this.ui()
 
     ui[tone](message)
 

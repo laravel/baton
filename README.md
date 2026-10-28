@@ -16,8 +16,8 @@ CLAUDECODE=1 my-cli deploy   # an agent: JSON automatically, and never a questio
 - **The machine contract is built in.** `--json`, `--fields` filtering, secrets masked unless `--show-sensitive` is passed, stable exit codes, and errors on stderr with a `code` to branch on, all without writing any of it yourself.
 - **Forms that recover.** When your API rejects an answer, nib asks again for exactly that field, with the rejected value filled in. Headlessly, it reports what was wrong and what was sent, secrets masked, and exits with code `5`.
 - **Lists that never lie.** Tables load as you scroll and search on the server. Output stops at `--limit` and says so, and a lookup fails loudly rather than quietly returning part of a list as if it were all of it.
-- **JSON runs never pay for the UI.** Ink and React load only when there is a person to draw for, which keeps about 120ms off every headless run.
-- **Testable from both sides, by you or your agent.** `runCommand` returns what a script gets; `renderCommand` answers the prompts from a script and returns the timeline as text. An agent building your CLI can check the human side without ever seeing a terminal.
+- **JSON runs never pay for the UI.** The timeline loads only when there is a person to draw for, so a headless run starts as fast as the command layer allows.
+- **Testable from both sides, by you or your agent.** `runCommand` returns what a script gets; `renderCommand` answers the prompts from a script and returns the timeline as text. Every view, nib's and yours, is a plain function from state to lines of text, so an agent building your CLI can check the human side without ever seeing a terminal.
 - **A finished look, already decided.** Prompts, tables, callouts, help, shell completions, and "did you mean…?" for typos, all drawn on one timeline. nib is opinionated, so you spend your time on what your CLI does rather than how it looks.
 
 ```sh
@@ -60,7 +60,7 @@ A person wants beautiful prompts, clear output, and a gentle hand when they mist
 
 nib serves all three from a single code path. You write each command once, and nib decides how it should behave for whoever is running it.
 
-nib is built on [Ink](https://github.com/vadimdemedes/ink) and [oclif](https://oclif.io), and it is opinionated. The timeline, the colors, the wording of confirmations, and the shape of every JSON error have already been decided, so you may spend your time on what your CLI actually does.
+nib is built on [oclif](https://oclif.io), draws with a small renderer of its own, and it is opinionated. The timeline, the colors, the wording of confirmations, and the shape of every JSON error have already been decided, so you may spend your time on what your CLI actually does.
 
 <a name="installation"></a>
 
@@ -83,7 +83,7 @@ npm run dev hello --json
 If you would rather add nib to an existing oclif CLI, install it alongside its peers:
 
 ```sh
-npm install @laravel/nib @oclif/core ink react
+npm install @laravel/nib @oclif/core
 ```
 
 Then extend `BaseCommand` in your commands, and point your `package.json`'s `oclif.helpClass` and `oclif.hooks.command_not_found` at nib's `BaseHelp` and `commandNotFound`. The scaffolder's output is the best reference for a CLI wired up by hand. For your agent, point your own `AGENTS.md` or `CLAUDE.md` at the guide nib ships in `node_modules/@laravel/nib/docs/AGENTS.md`.
@@ -108,7 +108,7 @@ export default class Hello extends BaseCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(Hello)
 
-    const ui = await this.open('Say Hello', flags)
+    const ui = this.open('Say Hello', flags)
 
     const form = this.form(ui, { flags })
 
@@ -133,7 +133,7 @@ export default class Hello extends BaseCommand {
 
 There is a lot packed into these few lines, so let's walk through them.
 
-The `open` method draws the command's title and hands back `ui`, the object you will use for every prompt and every line of output. On a JSON run, `ui` is a silent stand-in: every method is still there, but nothing is drawn, and Ink is never even loaded. So you never need to check whether someone is watching before calling `ui.intro` or `ui.success`.
+The `open` method draws the command's title and hands back `ui`, the object you will use for every prompt and every line of output. On a JSON run, `ui` is a silent stand-in: every method is still there, but nothing is drawn, and the timeline is never even loaded. So you never need to check whether someone is watching before calling `ui.intro` or `ui.success`.
 
 The `form` asks for the name. If `--name` was passed, the flag answers the question. If a person is at the terminal, they are asked. If nobody is, the `fallback` answers instead.
 
@@ -180,7 +180,7 @@ Every command should open with `ui.intro` (which `open` calls for you) and, typi
 
 ### Callouts
 
-When a message needs more than a line, reach for a callout. A callout is a titled box that may hold prose, headings, bullets, numbered steps, key-value pairs, and links. The building blocks live in `@laravel/nib/callout`, which never loads Ink, so you may import them freely:
+When a message needs more than a line, reach for a callout. A callout is a titled box that may hold prose, headings, bullets, numbered steps, key-value pairs, and links. The building blocks live in `@laravel/nib/callout`:
 
 ```ts
 import { heading, link, pairs, steps } from '@laravel/nib/callout'
@@ -263,6 +263,8 @@ Anything that takes a moment deserves a spinner, and anything that costs a reque
 ```ts
 const caches = await ui.spin('Fetching caches...', () => fetchCaches())
 ```
+
+Anything you say while a spinner runs, such as `ui.info(...)`, lands above the spinner, and a prompt asked from inside the work covers the spinner until it is answered.
 
 When the work has more to say while it runs, use a task instead. A task hands your callback a logger, which is always safe to call. On a JSON run it simply goes nowhere:
 
@@ -367,7 +369,7 @@ export default class CacheList extends BaseCommand {
 
   async run(): Promise<void> {
     const { flags } = await this.parse(CacheList)
-    const ui = await this.open('Caches', flags)
+    const ui = this.open('Caches', flags)
 
     await this.browse(ui, fetchCaches, {
       label: 'Cache',
@@ -536,11 +538,7 @@ An answer is whatever the prompt would return: a string for `text`, an option's 
 
 Both helpers run one command at a time, and they only see output that goes through nib, so write with `ui` and `respond`, never with `console.log`. The scaffolder's `test/hello.test.ts` is a starting point for your own.
 
-Two mistakes get past every test and type check, so nib ships a check for them. `nib-check` follows every static import from your built entry and fails, naming the chain, if anything reaches Ink or React: one stray `import { Box } from 'ink'` in a command adds about 120ms to every JSON run. It also fails on any import of Ink's own `Text`, which prints whatever control sequences a string carries. A new CLI runs it as part of `pnpm verify`:
-
-```sh
-pnpm verify   # tsc && nib-check && tsx --test
-```
+For a view of your own, `renderView` runs it on a pretend terminal: you press keys, and read back the frame and the answer. See [Building Your Own Views](#building-your-own-views).
 
 <a name="help-completions-and-typos"></a>
 
@@ -569,31 +567,114 @@ When someone mistypes a command, `commandNotFound` suggests the closest one and 
 
 ## Building Your Own Views
 
-When your CLI needs something nib does not offer, such as a deployment monitor, you may build it from the same pieces nib uses. The `@laravel/nib/components` entry exports `Gutter`, `TitledBox`, `Text`, `Spinner`, and friends, along with the screen helpers that let your view take its turn on the timeline:
+When your CLI needs something nib does not offer, you may build it from the same pieces nib uses. There is no framework to learn: everything on the timeline is a function that returns lines of text.
+
+A **block** is written once and stays in the scrollback. Build it from the pieces in `@laravel/nib/components`, and write it with `ui.block`:
 
 ```ts
-import { contentColumns, screenInUse, withScreen } from '@laravel/nib/components'
+import { boxWidth, glyph, gutter, paint, titledBox } from '@laravel/nib/components'
+
+const usage = (used: number, quota: number) =>
+  gutter(
+    titledBox([`${paint(String(used), { color: 'green' })} of ${quota} requests`], {
+      title: 'Usage',
+      width: boxWidth(),
+    }),
+    { symbol: glyph.dot, box: true },
+  )
+
+ui.block(usage(1200, 5000))
 ```
 
-Always use nib's `Text` rather than Ink's. It strips the control sequences a hostile string could use to rewrite your user's clipboard or terminal. Then give your command's `ui` method your own surface, spreading nib's, and add a matching no-op to its headless stand-in.
+`paint` is the one door to the screen: it styles a string and strips any control sequences in it, which an API value could otherwise use to rewrite your user's terminal or clipboard. Build every visible string with it.
+
+A **view** is drawn live at the bottom of the timeline until it ends: a state, a `render` that draws it, and the things that change it. `start` runs once, for timers and work; `keypress` takes the keyboard. Show one with `ui.show`:
+
+```ts
+import { spinnerFrame, type View } from '@laravel/nib/components'
+
+const deploying = (id: string): View<{ frame: number; status: string }, string> => ({
+  state: { frame: 0, status: 'Queued' },
+  render: ({ frame, status }, columns) => spinnerFrame(`Deploying: ${status}`, frame, columns),
+  start: ({ update, done, fail }) => {
+    const spin = setInterval(() => update((state) => ({ ...state, frame: state.frame + 1 })), 80)
+    const poll = setInterval(() => {
+      fetchDeployment(id).then((deployment) => {
+        update((state) => ({ ...state, status: deployment.status }))
+
+        if (deployment.finished) {
+          done(deployment.status)
+        }
+      }, fail)
+    }, 1000)
+
+    return () => {
+      clearInterval(spin)
+      clearInterval(poll)
+    }
+  },
+})
+
+const outcome = await ui.show(deploying('dep-1'))
+```
+
+On a JSON run, a view without `keypress` still runs to its end with nothing drawn, so the command above works headlessly as written.
+
+A **prompt** is a view that asks something. Give it a `label` and ask it with `ui.ask`, which does what every built-in prompt does: it collapses the answer into the timeline, prints the canceled block on Ctrl-C, and takes a scripted answer in `renderCommand`. `promptFrame` draws the box every prompt sits in:
+
+```ts
+import { promptFrame, type Prompt } from '@laravel/nib/components'
+
+const rating: Prompt<number, number> = {
+  label: 'How was it?',
+  state: 3,
+  render: (stars) => promptFrame({ label: 'How was it?', body: ['★'.repeat(stars)], width: 40 }),
+  keypress: (stars, input, key, done) => {
+    if (key.return) {
+      done(stars)
+    }
+
+    return key.rightArrow ? Math.min(5, stars + 1) : key.leftArrow ? Math.max(1, stars - 1) : stars
+  },
+  answer: (stars) => ({ value: `${stars} stars` }),
+  headless: () => 3,
+}
+
+const stars = await ui.ask(rating)
+```
+
+Every built-in prompt is available as a value too, so you may adjust one rather than start from nothing: `ui.ask({ ...selectPrompt({ label: 'Region', options }), answer: () => null })`.
+
+Because a view is only functions, testing one needs no terminal. `renderView` presses keys and hands back the frame and the answer:
+
+```ts
+import { KEY, renderView } from '@laravel/nib/testing'
+
+const view = renderView(rating, { columns: 60 })
+
+await view.press(KEY.right, KEY.enter)
+
+view.frame() // the box, as text
+view.result() // { answered: 4 }
+```
 
 <a name="entry-points"></a>
 
 ## Entry Points
 
-nib is split so that a JSON run never pays for what it does not draw:
+| Entry                     | Holds                                                                    |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `@laravel/nib`            | Every prompt and block, plus `show`, `ask`, and `block`                  |
+| `@laravel/nib/components` | The pieces for building your own views, and every prompt as a value      |
+| `@laravel/nib/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags` |
+| `@laravel/nib/core`       | JSON, `--fields`, masking, errors, exit codes, forms, and listings       |
+| `@laravel/nib/headless`   | The silent `ui` stand-in, and the `Ui` type                              |
+| `@laravel/nib/callout`    | Callout building blocks                                                  |
+| `@laravel/nib/testing`    | `runCommand`, `renderCommand`, `inOrder`, `renderView`, `KEY`            |
+| `@laravel/nib/highlight`  | `registerLanguage`                                                       |
+| `@laravel/nib/utils`      | Truncating, relative time, and sparklines                                |
 
-| Entry                     | Holds                                                                    | Loads Ink |
-| ------------------------- | ------------------------------------------------------------------------ | --------- |
-| `@laravel/nib`            | Every prompt and block                                                   | Yes       |
-| `@laravel/nib/components` | The pieces for building your own views                                   | Yes       |
-| `@laravel/nib/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags` | No        |
-| `@laravel/nib/core`       | JSON, `--fields`, masking, errors, exit codes, forms, and listings       | No        |
-| `@laravel/nib/headless`   | The silent `ui` stand-in, and the `Ui` type                              | No        |
-| `@laravel/nib/callout`    | Callout building blocks                                                  | No        |
-| `@laravel/nib/testing`    | `runCommand`, `renderCommand`, `inOrder`                                 | Yes       |
-| `@laravel/nib/highlight`  | `registerLanguage`                                                       | No        |
-| `@laravel/nib/utils`      | Truncating, relative time, and sparklines                                | No        |
+A command reaches the timeline through `this.open()`, which loads it only when someone is watching. Importing `@laravel/nib` or `@laravel/nib/components` in a command works too, but then every run loads the timeline, JSON runs included.
 
 <a name="conventions"></a>
 

@@ -17,7 +17,7 @@ describe('reading a stdin chunk', () => {
     expect(keystrokes('ab', { ctrl: false, meta: true })).toEqual(['ab'])
   })
 
-  it('matches a Ctrl chord whether Ink parsed it or passed it raw', () => {
+  it('matches a Ctrl chord whether it was named or passed raw', () => {
     expect(ctrl('w', { ctrl: true, meta: false }, 'w')).toBe(true)
     expect(ctrl('\u0017', PLAIN, 'w')).toBe(true)
     expect(ctrl('w', PLAIN, 'w')).toBe(false)
@@ -30,7 +30,7 @@ describe('reading a stdin chunk', () => {
     expect(isCancel('c', PLAIN)).toBe(false)
   })
 
-  // A pty turns CR into CR+LF, and Ink reports that pair with no `return` flag.
+  // A pty turns CR into CR+LF, and that pair arrives with no `return` flag.
   it('sees Enter as the flag, a CR or an LF', () => {
     expect(isEnter('', { return: true })).toBe(true)
     expect(isEnter('\r\n', { return: false })).toBe(true)
