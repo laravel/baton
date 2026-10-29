@@ -105,7 +105,7 @@ CI jobs and agents run with nobody to answer. nib detects them and answers in JS
 
 When nib has no block or prompt for what you need, build one from `@laravel/nib/components`. Everything on the timeline is a function that returns lines of text, so there is nothing to mount and nothing to mock.
 
-- **A block is a function returning `Lines`**, written with `ui.block(lines)`. Compose it from `gutter`, `titledBox`, `codeSpans`, `prose`, `rule` and the width helpers (`boxWidth`, `contentColumns`).
+- **A block is a function returning `Lines`**, written with `ui.block(lines)`. `ui.writeAbove(lines)` adds to the last block instead, with no rail line between, for output that arrives in pieces. Compose it from `gutter`, `titledBox`, `codeSpans`, `prose`, `rule` and the width helpers (`boxWidth`, `contentColumns`).
 - **Build every visible string with `paint`.** It strips the control sequences a hostile string could use to rewrite the user's terminal or clipboard. Wrap text the CLI built itself, escapes and all, in `raw()` first.
 - **A live view is a `View`**: `{ state, render(state, columns), keypress?, start? }`, shown with `ui.show(view)`. `keypress(state, input, key, done)` returns the next state and calls `done(answer)` to finish. `start({ update, done, fail })` runs once for timers and work, and returns its cleanup.
 - **A question is a `Prompt`**: a view with a `label`, asked with `ui.ask(prompt)`. Give it `answer` for the box it collapses into, `canceled` for what Ctrl-C leaves, and `headless` for what a JSON run answers. Draw its box with `promptFrame`.

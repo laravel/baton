@@ -43,6 +43,7 @@ export const headlessUi: Ui = {
   details: () => {},
   change: () => {},
   block: () => {},
+  writeAbove: () => {},
 
   // A headless run answers nothing, so every prompt reports the absence of an answer rather than
   // a value someone might act on. `confirm` says no: it guards the destructive commands.

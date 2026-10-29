@@ -89,6 +89,14 @@ export function writeBlock(lines: Lines): void {
   writeAbove(`${opener}${lines.join('\n')}\n`)
 }
 
+/** Writes lines onto the end of the last block, with no separator. */
+export function extendBlock(lines: Lines): void {
+  openTimeline()
+
+  wroteFirstBlock = true
+  writeAbove(`${lines.join('\n')}\n`)
+}
+
 /**
  * A column of air at the right edge that nothing may write into.
  *

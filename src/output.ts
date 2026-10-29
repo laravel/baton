@@ -10,6 +10,7 @@ import {
   boxWidth,
   contentColumns,
   contentColumnsAt,
+  extendBlock,
   measureFor,
   openTimeline,
   usable,
@@ -234,6 +235,14 @@ export function change(label: string, was: string | null, now: string): void {
  */
 export function block(lines: Lines): void {
   writeBlock(lines)
+}
+
+/**
+ * Lines added to the last block rather than a new one, for output that arrives in pieces — a log
+ * tail's batches — and should read as one run, with no rail line between each.
+ */
+export function writeAbove(lines: Lines): void {
+  extendBlock(lines)
 }
 
 /**
