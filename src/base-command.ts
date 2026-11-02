@@ -550,7 +550,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
   }
 }
 
-/** oclif signals an exit with `ExitError`; nib's is `CommandExit`. Both carry the code. */
+/** oclif signals an exit with `ExitError`; Baton's is `CommandExit`. Both carry the code. */
 function exitCodeOf(error: unknown): number | undefined {
   if (error instanceof CommandExit) {
     return error.exitCode

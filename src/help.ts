@@ -2,7 +2,7 @@ import { CommandHelp, Help, type Command, type Config, type Interfaces } from '@
 import ansis from 'ansis'
 
 /**
- * nib's colors for oclif's own help: cyan for what can be typed, dim for what frames it, the same
+ * Baton's colors for oclif's own help: cyan for what can be typed, dim for what frames it, the same
  * roles the timeline gives them. A CLI's `oclif.theme` and a user's `theme.json` still win, key by
  * key, since those are oclif's own ways to change it.
  */

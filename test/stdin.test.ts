@@ -53,7 +53,7 @@ describe('reading piped input', () => {
   })
 
   it('reads a file, however it got there', async () => {
-    const file = join(mkdtempSync(join(tmpdir(), 'nib-stdin-')), 'token')
+    const file = join(mkdtempSync(join(tmpdir(), 'baton-stdin-')), 'token')
 
     writeFileSync(file, 'from-a-file\n')
 

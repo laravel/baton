@@ -47,7 +47,7 @@ function scheduleClose(): void {
 }
 
 /**
- * The timeline as if nothing had drawn yet, for `@laravel/nib/testing` to render one command after
+ * The timeline as if nothing had drawn yet, for `@laravel/baton/testing` to render one command after
  * another in a single process. No exit hook is left behind to stamp a cap on the test runner.
  */
 export function resetScreen(): void {

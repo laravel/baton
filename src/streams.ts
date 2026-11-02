@@ -1,11 +1,11 @@
 /**
- * Where nib's output goes: the process's own streams, or a capture while `@laravel/nib/testing`
+ * Where Baton's output goes: the process's own streams, or a capture while `@laravel/baton/testing`
  * runs a command. A test runner may report over stdout itself — Node's does, from each test
  * file's process — so a test never replaces `process.stdout.write`; it sets this instead.
  *
  * On `globalThis` for `interactivity.ts`'s reason: a command oclif opens may run on its own copy.
  */
-const SINK = Symbol.for('@laravel/nib/sink')
+const SINK = Symbol.for('@laravel/baton/sink')
 
 export type Sink = { stdout: (text: string) => void; stderr: (text: string) => void }
 

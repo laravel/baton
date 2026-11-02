@@ -1,13 +1,13 @@
 import { spawn } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { CliError } from '@laravel/nib/core'
-import { heading, steps } from '@laravel/nib/callout'
-import type { Ui } from '@laravel/nib/headless'
-import { BaseCommand, cli } from '@laravel/nib/oclif'
-import type { TaskLogger } from '@laravel/nib/utils'
+import { CliError } from '@laravel/baton/core'
+import { heading, steps } from '@laravel/baton/callout'
+import type { Ui } from '@laravel/baton/headless'
+import { BaseCommand, cli } from '@laravel/baton/oclif'
+import type { TaskLogger } from '@laravel/baton/utils'
 import { Args, Flags } from '@oclif/core'
-import { DEFAULT_NIB, files } from './templates.js'
+import { DEFAULT_BATON, files } from './templates.js'
 
 type Created = {
   name: string
@@ -20,14 +20,14 @@ type Created = {
 /** npm's rules for a package name, as far as a bin name has to follow them too. */
 const NAME = /^[a-z0-9][a-z0-9-]*$/
 
-export default class CreateNib extends BaseCommand {
-  static override description = 'Create a CLI built on nib'
+export default class CreateBaton extends BaseCommand {
+  static override description = 'Create a CLI built on Baton'
 
   static override examples = cli(
     '<%= config.bin %>',
     'my-cli',
     'my-cli --install --git --json',
-    'my-cli --link=../nib',
+    'my-cli --link=../baton',
   )
 
   static override args = {
@@ -39,11 +39,11 @@ export default class CreateNib extends BaseCommand {
     description: Flags.string({ description: 'One line on what it does' }),
     install: Flags.boolean({ description: 'Install dependencies', allowNo: true }),
     git: Flags.boolean({ description: 'Initialize a git repository', allowNo: true }),
-    link: Flags.string({ description: 'Link a local nib checkout instead of installing one' }),
+    link: Flags.string({ description: 'Link a local Baton checkout instead of installing one' }),
   }
 
   async run(): Promise<void> {
-    const { args, flags } = await this.parse(CreateNib)
+    const { args, flags } = await this.parse(CreateBaton)
     const ui = this.open('Create CLI', flags)
     const form = this.form(ui, { flags, args })
 
@@ -85,22 +85,23 @@ export default class CreateNib extends BaseCommand {
         prompt: (current) =>
           ui.text({
             label: 'Description',
-            defaultValue: current ?? 'A CLI built on nib',
+            defaultValue: current ?? 'A CLI built on Baton',
             required: true,
           }),
-        fallback: () => 'A CLI built on nib',
+        fallback: () => 'A CLI built on Baton',
       })
 
       return { name, directory, description }
     })
 
     const linked = flags.link !== undefined
-    const nib = flags.link === undefined ? DEFAULT_NIB : `link:${linkFrom(directory, flags.link)}`
+    const baton =
+      flags.link === undefined ? DEFAULT_BATON : `link:${linkFrom(directory, flags.link)}`
     const install = await this.decide(ui, flags.install, 'Install dependencies?')
     const git = await this.decide(ui, flags.git, 'Initialize a git repository?')
     const root = resolve(directory)
     const pm = packageManager(linked)
-    const written = files({ name, description, nib, pnpm: pm === 'pnpm' })
+    const written = files({ name, description, baton, pnpm: pm === 'pnpm' })
 
     await ui.task({ label: `Creating \`${name}\`` }, async (log) => {
       for (const [path, contents] of Object.entries(written)) {
@@ -177,19 +178,19 @@ export default class CreateNib extends BaseCommand {
 const isEmpty = (path: string): boolean => !existsSync(path) || readdirSync(path).length === 0
 
 /**
- * The path from the new CLI to nib, since `link:` resolves from the CLI's own directory. Relative
+ * The path from the new CLI to Baton, since `link:` resolves from the CLI's own directory. Relative
  * when they sit near each other, as sibling checkouts do; absolute when the climb would read as
  * noise.
  */
-function linkFrom(directory: string, nib: string): string {
-  const path = relative(resolve(directory), resolve(nib)) || '.'
+function linkFrom(directory: string, baton: string): string {
+  const path = relative(resolve(directory), resolve(baton)) || '.'
 
-  return path.split('/').filter((segment) => segment === '..').length > 2 ? resolve(nib) : path
+  return path.split('/').filter((segment) => segment === '..').length > 2 ? resolve(baton) : path
 }
 
 /**
  * Whichever one ran this, so the new CLI installs the way its author already does — except that
- * a linked nib is a `link:` dependency, which only pnpm understands.
+ * a linked Baton is a `link:` dependency, which only pnpm understands.
  */
 function packageManager(linked: boolean): string {
   if (linked) {

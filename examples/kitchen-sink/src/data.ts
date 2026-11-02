@@ -1,5 +1,5 @@
-import type { Page } from '@laravel/nib/core'
-import type { Columns } from '@laravel/nib/oclif'
+import type { Page } from '@laravel/baton/core'
+import type { Columns } from '@laravel/baton/oclif'
 
 /** Stands in for a request, so the spinners have something to wait on. */
 export const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))

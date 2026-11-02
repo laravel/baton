@@ -10,7 +10,7 @@ import { cells } from '../golden/cells.js'
  *
  * Every frame a test looks at, and the frame after every keystroke, is held to the snapshot for
  * the same test in `test/golden/frames`, cell by cell — first captured from the Ink renderer this
- * replaced. Set `NIB_GOLDEN=0` to skip the comparison, or `NIB_CAPTURE=1` to rewrite the snapshots
+ * replaced. Set `BATON_GOLDEN=0` to skip the comparison, or `BATON_CAPTURE=1` to rewrite the snapshots
  * from what is drawn now, after a deliberate change to how something looks.
  */
 
@@ -32,8 +32,8 @@ export const KEY = {
   ctrl: (letter: string): string => String.fromCodePoint(letter.codePointAt(0)! - 96),
 } as const
 
-const CAPTURE = process.env.NIB_CAPTURE === '1'
-const GOLDEN = process.env.NIB_GOLDEN !== '0' && !CAPTURE
+const CAPTURE = process.env.BATON_CAPTURE === '1'
+const GOLDEN = process.env.BATON_GOLDEN !== '0' && !CAPTURE
 
 // Fixed rather than beside each test, or one in `test/golden/` writes to `test/golden/golden/frames`.
 const FRAMES = join(import.meta.dirname, '..', 'golden', 'frames')

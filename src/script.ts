@@ -1,5 +1,5 @@
 /**
- * Answers for prompts, by label, set by `@laravel/nib/testing` so a command's human side runs
+ * Answers for prompts, by label, set by `@laravel/baton/testing` so a command's human side runs
  * with nobody at a terminal. Unset, which is always outside a test, every prompt asks for real.
  */
 
@@ -16,7 +16,7 @@ const isInOrder = (answer: unknown): answer is InOrder =>
 type Script = { answers: Map<string, unknown>; asked: Set<string> }
 
 // On `globalThis` for `interactivity.ts`'s reason: a command oclif opens may run on its own copy.
-const SCRIPT = Symbol.for('@laravel/nib/script')
+const SCRIPT = Symbol.for('@laravel/baton/script')
 
 const current = (): Script | undefined => (globalThis as { [SCRIPT]?: Script })[SCRIPT]
 

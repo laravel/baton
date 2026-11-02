@@ -1,5 +1,5 @@
 /**
- * nib and create-nib ship together, and create-nib scaffolds the nib it depends on, so three
+ * Baton and create-baton ship together, and create-baton scaffolds the Baton it depends on, so three
  * numbers move as one: both versions and that dependency.
  *
  *   node scripts/version.mjs 0.2.0          sets all three
@@ -7,7 +7,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const NIB = 'package.json'
+const BATON = 'package.json'
 const CREATE = 'create/package.json'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
@@ -22,21 +22,21 @@ if (version === undefined || !/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version)) {
   process.exit(1)
 }
 
-const nib = read(NIB)
+const baton = read(BATON)
 const create = read(CREATE)
 const range = `^${version}`
 
 if (checking) {
   const found = {
-    [`${NIB} version`]: nib.version,
+    [`${BATON} version`]: baton.version,
     [`${CREATE} version`]: create.version,
-    [`${CREATE} @laravel/nib`]: create.dependencies['@laravel/nib'],
+    [`${CREATE} @laravel/baton`]: create.dependencies['@laravel/baton'],
   }
   const wanted = { ...found }
 
-  wanted[`${NIB} version`] = version
+  wanted[`${BATON} version`] = version
   wanted[`${CREATE} version`] = version
-  wanted[`${CREATE} @laravel/nib`] = range
+  wanted[`${CREATE} @laravel/baton`] = range
 
   const wrong = Object.keys(found).filter((key) => found[key] !== wanted[key])
 
@@ -47,11 +47,11 @@ if (checking) {
   process.exit(wrong.length === 0 ? 0 : 1)
 }
 
-nib.version = version
+baton.version = version
 create.version = version
-create.dependencies['@laravel/nib'] = range
+create.dependencies['@laravel/baton'] = range
 
-write(NIB, nib)
+write(BATON, baton)
 write(CREATE, create)
 
-console.log(`nib and create-nib are at ${version}; create-nib depends on ${range}.`)
+console.log(`baton and create-baton are at ${version}; create-baton depends on ${range}.`)

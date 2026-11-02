@@ -6,7 +6,7 @@ import {
   promptFrame,
   valueWithCursor,
   type Prompt,
-} from '@laravel/nib/components'
+} from '@laravel/baton/components'
 
 /** 1. A slider: left/right moves by 5, shift moves by 25. */
 export function percent(label: string, start = 50): Prompt<number, number> {

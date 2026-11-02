@@ -1,21 +1,21 @@
 import { existsSync, readFileSync } from 'node:fs'
 
 /**
- * The files a new CLI starts with. Everything nib needs from a CLI is in here, so a CLI made by
+ * The files a new CLI starts with. Everything Baton needs from a CLI is in here, so a CLI made by
  * hand should end up with the same: the `oclif` block, the two bins, the command map.
  */
 
 export type Answers = {
   name: string
   description: string
-  /** `link:../nib` while nib is unpublished; a version range once it is. */
-  nib: string
+  /** `link:../baton` while Baton is unpublished; a version range once it is. */
+  baton: string
   /** pnpm reads its settings from `pnpm-workspace.yaml`, so only it gets one. */
   pnpm: boolean
 }
 
 /**
- * nib's range is whatever this package depends on, so a CLI starts on the nib it was made with.
+ * Baton's range is whatever this package depends on, so a CLI starts on the Baton it was made with.
  * `src` and `dist` both sit one level below `package.json`.
  */
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
@@ -23,9 +23,9 @@ const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.
 }
 
 /**
- * The rules for an agent working on the new CLI: nib's `docs/AGENTS.md`, copied into `dist` by
- * `build:create` so a published scaffolder carries the guide for the nib it scaffolds. Run from
- * source, it reads nib's copy directly.
+ * The rules for an agent working on the new CLI: Baton's `docs/AGENTS.md`, copied into `dist` by
+ * `build:create` so a published scaffolder carries the guide for the Baton it scaffolds. Run from
+ * source, it reads Baton's copy directly.
  */
 const built = new URL('./AGENTS.md', import.meta.url)
 const GUIDE = readFileSync(
@@ -33,9 +33,9 @@ const GUIDE = readFileSync(
   'utf8',
 )
 
-/** Kept to nib's own peer ranges, so a new CLI installs what nib was built against. */
+/** Kept to Baton's own peer ranges, so a new CLI installs what Baton was built against. */
 const VERSIONS = {
-  nib: manifest.dependencies['@laravel/nib'] ?? '*',
+  baton: manifest.dependencies['@laravel/baton'] ?? '*',
   oclif: '^5.0.0',
   typesNode: '^22.20.2',
   // Exact: from 4.23.15 tsx registers its loader relative to the file oclif imports it through,
@@ -44,7 +44,7 @@ const VERSIONS = {
   typescript: '^5.9.3',
 }
 
-export const DEFAULT_NIB = VERSIONS.nib
+export const DEFAULT_BATON = VERSIONS.baton
 
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
 
@@ -52,7 +52,7 @@ const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
 export function files(answers: Answers): Record<string, string> {
   return {
     'package.json': packageJson(answers),
-    ...(answers.pnpm ? { 'pnpm-workspace.yaml': workspace(answers.nib) } : {}),
+    ...(answers.pnpm ? { 'pnpm-workspace.yaml': workspace(answers.baton) } : {}),
     'tsconfig.json': json(TSCONFIG),
     '.gitignore': 'node_modules\ndist\n',
     'bin/run.js': RUN,
@@ -67,7 +67,7 @@ export function files(answers: Answers): Record<string, string> {
   }
 }
 
-function packageJson({ name, description, nib }: Answers): string {
+function packageJson({ name, description, baton }: Answers): string {
   return json({
     name,
     version: '0.0.0',
@@ -84,7 +84,7 @@ function packageJson({ name, description, nib }: Answers): string {
       verify: 'tsc && tsx --test',
     },
     dependencies: {
-      '@laravel/nib': nib,
+      '@laravel/baton': baton,
       '@oclif/core': VERSIONS.oclif,
     },
     devDependencies: {
@@ -108,20 +108,20 @@ function packageJson({ name, description, nib }: Answers): string {
 /**
  * pnpm runs no install script it was not told to, and `tsx` needs esbuild's to fetch its binary.
  *
- * A linked nib resolves its peer from its own `node_modules`, so a second oclif would load beside
- * the CLI's. Pointing it at nib's copy keeps one.
+ * A linked Baton resolves its peer from its own `node_modules`, so a second oclif would load beside
+ * the CLI's. Pointing it at Baton's copy keeps one.
  */
-function workspace(nib: string): string {
+function workspace(baton: string): string {
   const allow = 'allowBuilds:\n  esbuild: true\n'
 
-  if (!nib.startsWith('link:')) {
+  if (!baton.startsWith('link:')) {
     return allow
   }
 
-  const root = nib.slice('link:'.length)
+  const root = baton.slice('link:'.length)
 
   return `${allow}overrides:
-  '@laravel/nib': ${nib}
+  '@laravel/baton': ${baton}
   '@oclif/core': link:${root}/node_modules/@oclif/core
 `
 }
@@ -161,7 +161,7 @@ process.env.NODE_ENV = 'development'
 await execute({ development: true, dir: import.meta.url })
 `
 
-const INDEX = `import { BaseHelp, commandNotFound, Completions } from '@laravel/nib/oclif'
+const INDEX = `import { BaseHelp, commandNotFound, Completions } from '@laravel/baton/oclif'
 import Hello from './commands/hello.js'
 
 /** Every command, by id. \`package.json\`'s \`oclif.commands\` reads this rather than the disk. */
@@ -177,7 +177,7 @@ export const HELP = BaseHelp
 export const COMMAND_NOT_FOUND = commandNotFound
 `
 
-const HELLO = `import { BaseCommand, cli } from '@laravel/nib/oclif'
+const HELLO = `import { BaseCommand, cli } from '@laravel/baton/oclif'
 import { Flags } from '@oclif/core'
 
 export default class Hello extends BaseCommand {
@@ -215,7 +215,7 @@ export default class Hello extends BaseCommand {
  */
 const HELLO_TEST = `import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { renderCommand, runCommand } from '@laravel/nib/testing'
+import { renderCommand, runCommand } from '@laravel/baton/testing'
 import Hello from '../src/commands/hello.js'
 
 test('answers a script in JSON', async () => {
@@ -238,7 +238,7 @@ function readme({ name, description }: Answers): string {
 
 ${description}
 
-Built on nib: every command works for a person, a CI job and an agent alike.
+Built on baton: every command works for a person, a CI job and an agent alike.
 
 ## Develop
 

@@ -86,7 +86,7 @@ describe('a view of your own', () => {
     await expect(headlessUi.ask(unanswerable)).rejects.toThrow('Cannot ask "How was it?"')
   })
 
-  it('builds blocks from the same pieces as nib', () => {
+  it('builds blocks from the same pieces as Baton', () => {
     const block = gutter(
       titledBox([`${paint('1200', { color: 'green' })} of 5000 requests`], {
         title: 'Usage',

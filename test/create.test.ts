@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vite-plus/test'
-import CreateNib from '../create/src/index.js'
+import CreateBaton from '../create/src/index.js'
 import { files } from '../create/src/templates.js'
 
 const ROOT = fileURLToPath(new URL('../create', import.meta.url))
 
-const scratch = (): string => mkdtempSync(join(tmpdir(), 'create-nib-'))
+const scratch = (): string => mkdtempSync(join(tmpdir(), 'create-baton-'))
 
 /** Runs the scaffolder headlessly, returning what it wrote and the code it ended with. */
 async function create(argv: string[]) {
@@ -22,7 +22,7 @@ async function create(argv: string[]) {
   process.stderr.write = ((chunk: string) => err.push(String(chunk)) > 0) as typeof stderr
 
   try {
-    await CreateNib.run(['--json', '--no-install', '--no-git', ...argv], ROOT)
+    await CreateBaton.run(['--json', '--no-install', '--no-git', ...argv], ROOT)
   } catch (error) {
     exitCode = (error as { oclif?: { exit?: number } }).oclif?.exit
   } finally {
@@ -34,10 +34,10 @@ async function create(argv: string[]) {
 }
 
 describe('the templates', () => {
-  const pkg = (nib = '^0.0.0', pnpm = true) =>
-    JSON.parse(files({ name: 'demo', description: 'A demo', nib, pnpm })['package.json'] ?? '')
+  const pkg = (baton = '^0.0.0', pnpm = true) =>
+    JSON.parse(files({ name: 'demo', description: 'A demo', baton, pnpm })['package.json'] ?? '')
 
-  it('declare everything nib needs from a CLI', () => {
+  it('declare everything Baton needs from a CLI', () => {
     const { oclif, bin } = pkg()
 
     expect(bin).toEqual({ demo: './bin/run.js' })
@@ -56,21 +56,21 @@ describe('the templates', () => {
     expect(pkg().devDependencies.tsx).toMatch(/^\d/)
   })
 
-  it('give pnpm its settings, and a linked nib its shared peer', () => {
-    const published = files({ name: 'demo', description: '', nib: '^0.0.0', pnpm: true })
-    const linked = files({ name: 'demo', description: '', nib: 'link:../nib', pnpm: true })
-    const npm = files({ name: 'demo', description: '', nib: '^0.0.0', pnpm: false })
+  it('give pnpm its settings, and a linked Baton its shared peer', () => {
+    const published = files({ name: 'demo', description: '', baton: '^0.0.0', pnpm: true })
+    const linked = files({ name: 'demo', description: '', baton: 'link:../baton', pnpm: true })
+    const npm = files({ name: 'demo', description: '', baton: '^0.0.0', pnpm: false })
 
     expect(published['pnpm-workspace.yaml']).toBe('allowBuilds:\n  esbuild: true\n')
     expect(linked['pnpm-workspace.yaml']).toContain(
-      "'@oclif/core': link:../nib/node_modules/@oclif/core",
+      "'@oclif/core': link:../baton/node_modules/@oclif/core",
     )
     expect(linked['pnpm-workspace.yaml']).not.toContain('react')
     expect(npm['pnpm-workspace.yaml']).toBeUndefined()
   })
 })
 
-describe('create-nib, headless', () => {
+describe('create-baton, headless', () => {
   it('writes a CLI and says what it wrote', async () => {
     const directory = join(scratch(), 'demo')
     const result = await create(['demo', `--directory=${directory}`])
@@ -85,7 +85,7 @@ describe('create-nib, headless', () => {
     expect(existsSync(join(directory, 'test/hello.test.ts'))).toBe(true)
     // The rules an agent working on it needs, where Claude Code and the rest look for them.
     expect(readFileSync(join(directory, 'AGENTS.md'), 'utf8')).toContain(
-      '# Building a CLI with nib',
+      '# Building a CLI with Baton',
     )
     expect(readFileSync(join(directory, 'CLAUDE.md'), 'utf8')).toBe('@AGENTS.md\n')
     expect(statSync(join(directory, 'bin/run.js')).mode & 0o111).not.toBe(0)

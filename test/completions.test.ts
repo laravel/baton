@@ -30,7 +30,7 @@ const has = (shell: string): boolean => spawnSync('which', [shell]).status === 0
 
 /** The shell's own parse of the script, without running it: `-n` reads and stops. */
 function parses(shell: Shell, script: string): { ok: boolean; stderr: string } {
-  const file = join(mkdtempSync(join(tmpdir(), 'nib-completions-')), `script.${shell}`)
+  const file = join(mkdtempSync(join(tmpdir(), 'baton-completions-')), `script.${shell}`)
 
   writeFileSync(file, script)
 

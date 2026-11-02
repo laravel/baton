@@ -1,5 +1,5 @@
-import { CliError } from '@laravel/nib/core'
-import { BaseCommand, cli } from '@laravel/nib/oclif'
+import { CliError } from '@laravel/baton/core'
+import { BaseCommand, cli } from '@laravel/baton/oclif'
 import { Args } from '@oclif/core'
 import { REGIONS, wait } from '../data.js'
 

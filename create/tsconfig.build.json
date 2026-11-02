@@ -11,8 +11,8 @@
     "rootDir": "src",
     "outDir": "dist",
     "paths": {
-      "@laravel/nib": ["../dist/index.d.ts"],
-      "@laravel/nib/*": ["../dist/*.d.ts"]
+      "@laravel/baton": ["../dist/index.d.ts"],
+      "@laravel/baton/*": ["../dist/*.d.ts"]
     }
   },
   "include": ["src"]

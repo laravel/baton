@@ -1,18 +1,18 @@
-import { BaseHelp, commandNotFound, Completions } from '@laravel/nib/oclif'
+import { BaseHelp, commandNotFound, Completions } from '@laravel/baton/oclif'
 import Create from './commands/create.js'
 import Delete from './commands/delete.js'
 import Region from './commands/region.js'
 import Regions from './commands/regions.js'
 
 /**
- * The kitchen sink: every piece of nib, as a small oclif CLI a real one would look like.
+ * The kitchen sink: every piece of Baton, as a small oclif CLI a real one would look like.
  *
  *   pnpm kitchen-sink create                       every prompt, the task and every block
  *   pnpm kitchen-sink create --name=taken --json   a rejection, as a headless run sees it
  *   pnpm kitchen-sink regions                      a paged table that opens `region`
  *   pnpm kitchen-sink delete demo                  a confirmation, then `--force` headlessly
  *
- * It imports nib by name, as a real CLI does; nib's `tsconfig.json` points those names at `src`,
+ * It imports Baton by name, as a real CLI does; Baton's `tsconfig.json` points those names at `src`,
  * so it runs with no build. The command ids here are what `package.json`'s `oclif.commands` names.
  */
 export const COMMANDS = {

@@ -1,12 +1,12 @@
-# Building a CLI with nib
+# Building a CLI with Baton
 
-This CLI is built on nib (`@laravel/nib`), a framework for command line applications that people, CI jobs and AI agents can all use from one code path. These are the rules for working on it. Each carries its reason, because most of them exist to stop a mistake that looks harmless.
+This CLI is built on Baton (`@laravel/baton`), a framework for command line applications that people, CI jobs and AI agents can all use from one code path. These are the rules for working on it. Each carries its reason, because most of them exist to stop a mistake that looks harmless.
 
 ## You can't see the human side, so test it
 
-You are an agent, so nib treats you as one: `pnpm dev <command>` answers you in JSON and never draws the timeline. That output is right, but it is only half the command.
+You are an agent, so Baton treats you as one: `pnpm dev <command>` answers you in JSON and never draws the timeline. That output is right, but it is only half the command.
 
-- **Check both halves with `@laravel/nib/testing`.** `runCommand` returns what a script gets: `exitCode`, `json`, `error`. `renderCommand` answers the prompts from a script and returns the timeline as text, exactly as a person would see it. Read that text before calling a change to human output done.
+- **Check both halves with `@laravel/baton/testing`.** `runCommand` returns what a script gets: `exitCode`, `json`, `error`. `renderCommand` answers the prompts from a script and returns the timeline as text, exactly as a person would see it. Read that text before calling a change to human output done.
 - **Answer prompts by their label.** ``renderCommand(Deploy, [], { answers: { Environment: 'production', 'Deploy `shop`?': true } })``. A prompt asked twice, such as a name asked again after a rejection, takes `inOrder(first, second)`.
 - **A missing answer fails the run** with `No answer for "…"`, naming the label. `unasked` lists answers nothing asked for, which usually means a typo in a label.
 - **Scripted answers skip the prompt's own validation.** Test a refused value through a flag and `runCommand` instead.
@@ -16,24 +16,24 @@ You are an agent, so nib treats you as one: `pnpm dev <command>` answers you in 
 
 Import from the entry that holds what you need.
 
-| Entry                     | Holds                                                                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `@laravel/nib/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags`, `booleanFlag`, `cli`, `Columns`          |
-| `@laravel/nib/core`       | `CliError`, `CommandExit`, `EXIT_CODES`, `createForm`, `listing`, `allOf`, `feedFor`, `Page`, masking, `wantsJson` |
-| `@laravel/nib/callout`    | `heading`, `bullets`, `steps`, `pairs`, `link`                                                                     |
-| `@laravel/nib/utils`      | `truncate`, `relativeTime`, `printable`, sparklines                                                                |
-| `@laravel/nib/highlight`  | `registerLanguage`                                                                                                 |
-| `@laravel/nib/headless`   | `headlessUi`, the `Ui` type                                                                                        |
-| `@laravel/nib/testing`    | `runCommand`, `renderCommand`, `inOrder`, `renderView`, `KEY`                                                      |
-| `@laravel/nib`            | every prompt and block                                                                                             |
-| `@laravel/nib/components` | pieces for views of your own, and every prompt as a value                                                          |
+| Entry                       | Holds                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `@laravel/baton/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags`, `booleanFlag`, `cli`, `Columns`          |
+| `@laravel/baton/core`       | `CliError`, `CommandExit`, `EXIT_CODES`, `createForm`, `listing`, `allOf`, `feedFor`, `Page`, masking, `wantsJson` |
+| `@laravel/baton/callout`    | `heading`, `bullets`, `steps`, `pairs`, `link`                                                                     |
+| `@laravel/baton/utils`      | `truncate`, `relativeTime`, `printable`, sparklines                                                                |
+| `@laravel/baton/highlight`  | `registerLanguage`                                                                                                 |
+| `@laravel/baton/headless`   | `headlessUi`, the `Ui` type                                                                                        |
+| `@laravel/baton/testing`    | `runCommand`, `renderCommand`, `inOrder`, `renderView`, `KEY`                                                      |
+| `@laravel/baton`            | every prompt and block                                                                                             |
+| `@laravel/baton/components` | pieces for views of your own, and every prompt as a value                                                          |
 
-- **Reach the UI through `this.open()`, not a static import of `@laravel/nib`.** `open` loads the timeline only when someone is watching, so a JSON run never pays for it. `import type` is fine; types are erased.
+- **Reach the UI through `this.open()`, not a static import of `@laravel/baton`.** `open` loads the timeline only when someone is watching, so a JSON run never pays for it. `import type` is fine; types are erased.
 
 ## A command
 
 ```ts
-import { BaseCommand, cli } from '@laravel/nib/oclif'
+import { BaseCommand, cli } from '@laravel/baton/oclif'
 import { Args } from '@oclif/core'
 
 export default class CacheGet extends BaseCommand {
@@ -77,7 +77,7 @@ Then add it to `COMMANDS` in `src/index.ts`. The key there is the command's id.
 
 ## Every command works headlessly
 
-CI jobs and agents run with nobody to answer. nib detects them and answers in JSON, and the command has to finish without a question.
+CI jobs and agents run with nobody to answer. Baton detects them and answers in JSON, and the command has to finish without a question.
 
 - **Resolve every input with a form**, so a flag answers it, a person is asked, or a fallback stands in:
 
@@ -103,21 +103,21 @@ CI jobs and agents run with nobody to answer. nib detects them and answers in JS
 
 ## Views of your own
 
-When nib has no block or prompt for what you need, build one from `@laravel/nib/components`. Everything on the timeline is a function that returns lines of text, so there is nothing to mount and nothing to mock.
+When Baton has no block or prompt for what you need, build one from `@laravel/baton/components`. Everything on the timeline is a function that returns lines of text, so there is nothing to mount and nothing to mock.
 
 - **A block is a function returning `Lines`**, written with `ui.block(lines)`. `ui.writeAbove(lines)` adds to the last block instead, with no rail line between, for output that arrives in pieces. Compose it from `gutter`, `titledBox`, `codeSpans`, `prose`, `rule` and the width helpers (`boxWidth`, `contentColumns`).
 - **Build every visible string with `paint`.** It strips the control sequences a hostile string could use to rewrite the user's terminal or clipboard. Wrap text the CLI built itself, escapes and all, in `raw()` first.
 - **A live view is a `View`**: `{ state, render(state, columns), keypress?, start? }`, shown with `ui.show(view)`. `keypress(state, input, key, done)` returns the next state and calls `done(answer)` to finish. `start({ update, done, fail })` runs once for timers and work, and returns its cleanup.
 - **A question is a `Prompt`**: a view with a `label`, asked with `ui.ask(prompt)`. Give it `answer` for the box it collapses into, `canceled` for what Ctrl-C leaves, and `headless` for what a JSON run answers. Draw its box with `promptFrame`.
 - **Adjust a built-in prompt instead of writing one** when it is close: `ui.ask({ ...selectPrompt(options), answer: () => null })`.
-- **Test a view with `renderView`** from `@laravel/nib/testing`: `press(KEY.down, KEY.enter)`, then read `frame()` and `result()`.
+- **Test a view with `renderView`** from `@laravel/baton/testing`: `press(KEY.down, KEY.enter)`, then read `frame()` and `result()`.
 - **A view without `keypress` runs headlessly as written**; its `start` still runs to the end. A view with one is refused on a JSON run, so check `isInteractive` or use a form field with a fallback.
 
 ## Lists
 
 A list command is `this.browse(ui, fetchPage, { label, fetching, empty, id, columns, opens })`. Spread `listFlags` into its flags for `--limit`.
 
-- **A fetcher returns one `Page`** (`{ items, last, total }`) for the page it is given. nib decides how far to go.
+- **A fetcher returns one `Page`** (`{ items, last, total }`) for the page it is given. Baton decides how far to go.
 - **`Columns` describe every cell, the id first:** `{ headers: ['ID', 'Name'], row: (cache) => [cache.id, cache.name] }`. A pick collapses into the second cell.
 - **`ui.dataTable({ items, columns })` returns the chosen item,** not its row.
 

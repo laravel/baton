@@ -1,4 +1,4 @@
-import { BaseCommand, cli, listFlags } from '@laravel/nib/oclif'
+import { BaseCommand, cli, listFlags } from '@laravel/baton/oclif'
 import { fetchRegions, REGION_COLUMNS } from '../data.js'
 
 export default class Regions extends BaseCommand {

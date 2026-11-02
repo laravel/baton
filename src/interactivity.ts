@@ -15,13 +15,13 @@ export function isNonInteractiveEnvironment(): boolean {
 }
 
 /**
- * Set only by `@laravel/nib/testing`, so a test decides whether someone is watching rather than
+ * Set only by `@laravel/baton/testing`, so a test decides whether someone is watching rather than
  * the machine it runs on — an agent's own environment would otherwise always say no.
  *
  * On `globalThis` rather than in the module: a test runner and oclif can each load their own copy
- * of nib, and a command oclif opens must see what the test set.
+ * of Baton, and a command oclif opens must see what the test set.
  */
-const OVERRIDE = Symbol.for('@laravel/nib/interactive')
+const OVERRIDE = Symbol.for('@laravel/baton/interactive')
 
 type Overridable = { [OVERRIDE]?: boolean | undefined }
 

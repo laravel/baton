@@ -8,7 +8,7 @@ import { canceled, value } from './views/value.js'
 /**
  * A view that asks something: a label for it, and what it leaves on the timeline once answered.
  *
- * Every prompt nib draws is one of these, and a CLI's own are too. `ask` does the rest — the
+ * Every prompt Baton draws is one of these, and a CLI's own are too. `ask` does the rest — the
  * scripted answer in a test, the box the answer collapses into, the block Ctrl-C leaves behind.
  */
 export type Prompt<State, Result> = View<State, Result> & {
@@ -23,7 +23,7 @@ export type Prompt<State, Result> = View<State, Result> & {
   ) => { value: string; info?: string | undefined; label?: string | undefined } | null
   /** How the abandoned answer reads when Ctrl-C ends the run. */
   canceled?: (state: State) => string
-  /** A scripted answer, from `@laravel/nib/testing`, as the prompt would have submitted it. */
+  /** A scripted answer, from `@laravel/baton/testing`, as the prompt would have submitted it. */
   fromScript?: (answer: unknown) => Result
   /**
    * What a headless run answers, with nobody there to ask. Without one, asking headlessly is a

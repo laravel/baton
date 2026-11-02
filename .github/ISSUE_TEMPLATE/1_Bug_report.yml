@@ -6,8 +6,8 @@ body:
       value: 'Please read [our full contribution guide](https://laravel.com/docs/contributions#bug-reports) before submitting bug reports.'
   - type: input
     attributes:
-      label: nib Version
-      description: Provide the version of `@laravel/nib` in your CLI's lockfile.
+      label: Baton Version
+      description: Provide the version of `@laravel/baton` in your CLI's lockfile.
       placeholder: 0.1.0
     validations:
       required: true
@@ -41,6 +41,6 @@ body:
   - type: textarea
     attributes:
       label: Steps To Reproduce
-      description: Provide the smallest command that shows the problem, how you ran it, and what it printed. A CLI made with `npm create @laravel/nib` is the easiest to reproduce against.
+      description: Provide the smallest command that shows the problem, how you ran it, and what it printed. A CLI made with `npm create @laravel/baton` is the easiest to reproduce against.
     validations:
       required: true
