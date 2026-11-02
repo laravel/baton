@@ -1,17 +1,17 @@
 /**
- * Makes a CLI with create-nib, linked to this checkout, and runs it the ways its author would.
+ * Makes a CLI with create-baton, linked to this checkout, and runs it the ways its author would.
  *
  * Unit tests cannot see what broke here before: a tsx release oclif's dev mode could not load,
  * and a dev bin that quietly ran `dist` because `NODE_ENV` was unset. Only installing and running
- * a real one does. Needs nib built first, since the new CLI reads its `dist`.
+ * a real one does. Needs Baton built first, since the new CLI reads its `dist`.
  */
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const nib = process.cwd()
-const cli = join(mkdtempSync(join(tmpdir(), 'nib-scaffold-')), 'demo-cli')
+const baton = process.cwd()
+const cli = join(mkdtempSync(join(tmpdir(), 'baton-scaffold-')), 'demo-cli')
 let failed = false
 
 function run(label, command, args, { cwd = cli, expect = 0, stdout } = {}) {
@@ -47,7 +47,7 @@ const json = (predicate) => (out) => {
 }
 
 const created = run(
-  'create-nib makes the CLI, installs it and runs git init',
+  'create-baton makes the CLI, installs it and runs git init',
   'pnpm',
   [
     'exec',
@@ -55,13 +55,13 @@ const created = run(
     'create/bin/dev.ts',
     'demo-cli',
     `--directory=${cli}`,
-    `--link=${nib}`,
+    `--link=${baton}`,
     '--install',
     '--git',
     '--json',
   ],
   {
-    cwd: nib,
+    cwd: baton,
     stdout: json((out) => out.name === 'demo-cli' && out.installed && out.git),
   },
 )

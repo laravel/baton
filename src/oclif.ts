@@ -1,5 +1,5 @@
 /**
- * The command layer, on oclif. The one entry that imports it: everything else in nib works with
+ * The command layer, on oclif. The one entry that imports it: everything else in Baton works with
  * any parser, or none.
  */
 export { BaseCommand, type Masker } from './base-command.js'

@@ -1,7 +1,7 @@
 {
   "name": "kitchen-sink",
   "private": true,
-  "description": "Every piece of nib, as a small oclif CLI",
+  "description": "Every piece of Baton, as a small oclif CLI",
   "bin": {
     "kitchen-sink": "./bin/dev.ts"
   },

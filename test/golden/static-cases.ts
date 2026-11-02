@@ -122,7 +122,7 @@ const base: Omit<StaticCase, 'columns'>[] = [
   {
     name: 'copyable',
     run: () => {
-      ui.copyable('export PATH="$HOME/.nib/bin:$PATH"', { title: 'Add to `~/.zshrc`' })
+      ui.copyable('export PATH="$HOME/.baton/bin:$PATH"', { title: 'Add to `~/.zshrc`' })
       ui.copyable(`npm i -g ${'x'.repeat(90)}\nsecond`)
     },
   },

@@ -25,8 +25,8 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
 
-      # Both versions and create-nib's dependency on nib must match the tag, or create-nib would
-      # scaffold a nib that was never published. Set them with `pnpm run version:set <version>`.
+      # Both versions and create-baton's dependency on Baton must match the tag, or create-baton would
+      # scaffold a Baton that was never published. Set them with `pnpm run version:set <version>`.
       - run: node scripts/version.mjs --check "$GITHUB_REF_NAME"
 
       - run: pnpm install --frozen-lockfile
@@ -37,7 +37,7 @@ jobs:
 
       - run: pnpm run check:scaffold
 
-      # nib first: create-nib depends on the version being published beside it.
+      # Baton first: create-baton depends on the version being published beside it.
       - run: pnpm publish --no-git-checks
 
       - run: npm publish

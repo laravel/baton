@@ -42,16 +42,16 @@ export default defineConfig({
     },
   },
 
-  // The examples and the scaffolder import nib by name, as a real CLI does; `tsconfig.json` points
+  // The examples and the scaffolder import Baton by name, as a real CLI does; `tsconfig.json` points
   // those names at `src` for TypeScript and tsx, and this does the same for the tests.
   resolve: {
     alias: [
-      { find: /^@laravel\/nib$/, replacement: `${import.meta.dirname}/src/index.ts` },
+      { find: /^@laravel\/baton$/, replacement: `${import.meta.dirname}/src/index.ts` },
       {
-        find: /^@laravel\/nib\/highlight$/,
+        find: /^@laravel\/baton\/highlight$/,
         replacement: `${import.meta.dirname}/src/highlighting.ts`,
       },
-      { find: /^@laravel\/nib\/(.+)$/, replacement: `${import.meta.dirname}/src/$1.ts` },
+      { find: /^@laravel\/baton\/(.+)$/, replacement: `${import.meta.dirname}/src/$1.ts` },
     ],
   },
 

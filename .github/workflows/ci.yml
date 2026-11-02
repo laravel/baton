@@ -51,7 +51,7 @@ jobs:
 
       - run: pnpm run build:create
 
-  # A CLI made with create-nib, installed and run every way its author would. This is what caught
+  # A CLI made with create-baton, installed and run every way its author would. This is what caught
   # a tsx release oclif's dev mode could not load, which no unit test could see.
   scaffold:
     runs-on: ${{ matrix.os }}

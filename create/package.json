@@ -1,16 +1,16 @@
 {
-  "name": "@laravel/create-nib",
+  "name": "@laravel/create-baton",
   "version": "0.1.0",
-  "description": "Create a CLI built on nib",
+  "description": "Create a CLI built on Baton",
   "keywords": [
+    "baton",
     "cli",
     "create",
-    "nib",
     "oclif",
     "scaffold"
   ],
-  "homepage": "https://github.com/laravel/nib",
-  "bugs": "https://github.com/laravel/nib/issues",
+  "homepage": "https://github.com/laravel/baton",
+  "bugs": "https://github.com/laravel/baton/issues",
   "license": "MIT",
   "author": {
     "name": "Taylor Otwell",
@@ -18,11 +18,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/laravel/nib.git",
+    "url": "git+https://github.com/laravel/baton.git",
     "directory": "create"
   },
   "bin": {
-    "create-nib": "./bin/run.js"
+    "create-baton": "./bin/run.js"
   },
   "files": [
     "bin/run.js",
@@ -33,18 +33,18 @@
     "access": "public"
   },
   "dependencies": {
-    "@laravel/nib": "^0.1.0",
+    "@laravel/baton": "^0.1.0",
     "@oclif/core": "^5.0.0",
     "ink": "^7.1.1",
     "react": "^19.3.0"
   },
   "oclif": {
-    "bin": "create-nib",
+    "bin": "create-baton",
     "commands": {
       "strategy": "single",
       "target": "./dist/index.js"
     },
-    "dirname": "create-nib"
+    "dirname": "create-baton"
   },
   "engines": {
     "node": ">=22"

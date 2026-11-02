@@ -1,7 +1,7 @@
-import { CliError, feedFor } from '@laravel/nib/core'
-import { bullets, heading, pairs, link, steps } from '@laravel/nib/callout'
-import type { Ui } from '@laravel/nib/headless'
-import { BaseCommand, cli } from '@laravel/nib/oclif'
+import { CliError, feedFor } from '@laravel/baton/core'
+import { bullets, heading, pairs, link, steps } from '@laravel/baton/callout'
+import type { Ui } from '@laravel/baton/headless'
+import { BaseCommand, cli } from '@laravel/baton/oclif'
 import { Flags } from '@oclif/core'
 import {
   FEATURES,
@@ -27,7 +27,7 @@ type Project = {
 }
 
 export default class Create extends BaseCommand {
-  static override description = 'Create a pretend project, using every prompt and block nib has'
+  static override description = 'Create a pretend project, using every prompt and block Baton has'
 
   static override examples = cli(
     'create',
@@ -265,9 +265,9 @@ export default class Create extends BaseCommand {
       subtext: true,
     })
 
-    // nib highlights only what a CLI registers; this one prints TypeScript.
+    // Baton highlights only what a CLI registers; this one prints TypeScript.
     const [{ registerLanguage }, { default: typescript }] = await Promise.all([
-      import('@laravel/nib/highlight'),
+      import('@laravel/baton/highlight'),
       import('highlight.js/lib/languages/typescript'),
     ])
 

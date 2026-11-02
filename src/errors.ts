@@ -4,7 +4,7 @@ import { EXIT_CODES } from './exit-codes.js'
  * An error meant for whoever ran the command: its message is the whole report, `code` is what a
  * machine branches on instead of matching the message, and `exitCode` is how the run ends.
  *
- * The codes nib raises itself are `command_failed` (the default), `validation_failed`,
+ * The codes Baton raises itself are `command_failed` (the default), `validation_failed`,
  * `too_many_results` and `force_required`, plus `invalid_usage` for a flag the parser refused. A
  * CLI adds its own by subclassing and narrowing `code`.
  */

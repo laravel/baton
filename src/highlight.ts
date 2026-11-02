@@ -48,7 +48,7 @@ const ENTITIES: Record<string, string> = {
 const TOKEN = /<span class="([^"]*)">|<\/span>|&(?:amp|lt|gt|quot|#x27);|[^<&]+/g
 
 /**
- * Makes a language highlightable. nib registers none of its own: a CLI names the languages it
+ * Makes a language highlightable. Baton registers none of its own: a CLI names the languages it
  * prints, so it pays only for those and a bundler can drop the rest. `language` is a highlight.js
  * module (`highlight.js/lib/languages/php`), whose aliases come with it. Call it before the first
  * code block that needs it.

@@ -1,5 +1,5 @@
 /**
- * The half of nib with nothing to draw: when to answer in JSON, how secrets are masked, what the
+ * The half of Baton with nothing to draw: when to answer in JSON, how secrets are masked, what the
  * exit codes and errors mean, and the form and listing that keep those promises when a command
  * asks for input or reads a paged list. None of it draws, so every path may import it.
  */

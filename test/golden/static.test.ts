@@ -29,7 +29,7 @@ vi.mock('supports-hyperlinks', () => ({
 registerLanguage('javascript', javascript)
 
 const FIXTURE = join(import.meta.dirname, 'static.json')
-const CAPTURE = process.env.NIB_CAPTURE === '1'
+const CAPTURE = process.env.BATON_CAPTURE === '1'
 
 function draw(run: () => void, columns: number): string {
   const out: string[] = []

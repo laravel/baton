@@ -6,7 +6,7 @@ import { spinnerFrame, taskFrame } from '../../src/views/spinner.js'
 import { cells } from './cells.js'
 
 const FIXTURE = join(import.meta.dirname, 'live.json')
-const CAPTURE = process.env.NIB_CAPTURE === '1'
+const CAPTURE = process.env.BATON_CAPTURE === '1'
 const golden: Record<string, string> = CAPTURE ? {} : JSON.parse(readFileSync(FIXTURE, 'utf8'))
 
 const LONG =

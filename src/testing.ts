@@ -7,7 +7,7 @@
  * no terminal at all — which is the only way an agent building a CLI ever gets to see it.
  *
  * Both reach into process-wide state (the timeline, who is watching), so run them one at a time,
- * not concurrently. What a command writes is caught only when it goes through nib — `ui`,
+ * not concurrently. What a command writes is caught only when it goes through Baton — `ui`,
  * `respond`, a thrown error — so a command should never write with `console.log`.
  */
 import { stripVTControlCharacters } from 'node:util'
@@ -72,7 +72,7 @@ class Exited extends Error {
 }
 
 /**
- * Runs `work` with nib's output and `process.exit` caught, returning what came out of each. The
+ * Runs `work` with Baton's output and `process.exit` caught, returning what came out of each. The
  * process's own streams are left alone: a test runner may be reporting over them.
  */
 async function capture(

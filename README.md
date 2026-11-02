@@ -1,8 +1,8 @@
-# nib
+# Baton
 
 **Build command line applications that people, CI jobs, and AI agents can all use, from one code path.**
 
-Most tools give you one piece of a CLI: a command parser, a prompt library, or a terminal renderer. nib gives you the whole thing, designed around the fact that a modern CLI has three kinds of users, and only one of them is a person at a keyboard:
+Most tools give you one piece of a CLI: a command parser, a prompt library, or a terminal renderer. Baton gives you the whole thing, designed around the fact that a modern CLI has three kinds of users, and only one of them is a person at a keyboard:
 
 ```sh
 my-cli deploy                # a person: prompts, spinners, a timeline down the left
@@ -10,18 +10,18 @@ my-cli deploy --json         # a script: one line of JSON on stdout, errors on s
 CLAUDECODE=1 my-cli deploy   # an agent: JSON automatically, and never a question it can't answer
 ```
 
-## Why nib
+## Why Baton
 
-- **Every command works headlessly, automatically.** nib detects CI and more than a dozen coding agents, and answers them in JSON without the command doing anything special. A prompt nobody can answer falls back to a flag or a default instead of hanging.
+- **Every command works headlessly, automatically.** Baton detects CI and more than a dozen coding agents, and answers them in JSON without the command doing anything special. A prompt nobody can answer falls back to a flag or a default instead of hanging.
 - **The machine contract is built in.** `--json`, `--fields` filtering, secrets masked unless `--show-sensitive` is passed, stable exit codes, and errors on stderr with a `code` to branch on, all without writing any of it yourself.
-- **Forms that recover.** When your API rejects an answer, nib asks again for exactly that field, with the rejected value filled in. Headlessly, it reports what was wrong and what was sent, secrets masked, and exits with code `5`.
+- **Forms that recover.** When your API rejects an answer, Baton asks again for exactly that field, with the rejected value filled in. Headlessly, it reports what was wrong and what was sent, secrets masked, and exits with code `5`.
 - **Lists that never lie.** Tables load as you scroll and search on the server. Output stops at `--limit` and says so, and a lookup fails loudly rather than quietly returning part of a list as if it were all of it.
 - **JSON runs never pay for the UI.** The timeline loads only when there is a person to draw for, so a headless run starts as fast as the command layer allows.
-- **Testable from both sides, by you or your agent.** `runCommand` returns what a script gets; `renderCommand` answers the prompts from a script and returns the timeline as text. Every view, nib's and yours, is a plain function from state to lines of text, so an agent building your CLI can check the human side without ever seeing a terminal.
-- **A finished look, already decided.** Prompts, tables, callouts, help, shell completions, and "did you mean…?" for typos, all drawn on one timeline. nib is opinionated, so you spend your time on what your CLI does rather than how it looks.
+- **Testable from both sides, by you or your agent.** `runCommand` returns what a script gets; `renderCommand` answers the prompts from a script and returns the timeline as text. Every view, Baton's and yours, is a plain function from state to lines of text, so an agent building your CLI can check the human side without ever seeing a terminal.
+- **A finished look, already decided.** Prompts, tables, callouts, help, shell completions, and "did you mean…?" for typos, all drawn on one timeline. Baton is opinionated, so you spend your time on what your CLI does rather than how it looks.
 
 ```sh
-npm create @laravel/nib my-cli
+npm create @laravel/baton my-cli
 ```
 
 ## Contents
@@ -58,21 +58,21 @@ npm create @laravel/nib my-cli
 
 A person wants beautiful prompts, clear output, and a gentle hand when they mistype a command. A CI job wants predictable exit codes and output it can parse. An agent wants all of that, plus the confidence that a command will never stop and wait for a question nobody is there to answer. Most CLIs serve one of these audiences well and leave the other two to fend for themselves.
 
-nib serves all three from a single code path. You write each command once, and nib decides how it should behave for whoever is running it.
+Baton serves all three from a single code path. You write each command once, and Baton decides how it should behave for whoever is running it.
 
-nib is built on [oclif](https://oclif.io), draws with a small renderer of its own, and it is opinionated. The timeline, the colors, the wording of confirmations, and the shape of every JSON error have already been decided, so you may spend your time on what your CLI actually does.
+Baton is built on [oclif](https://oclif.io), draws with a small renderer of its own, and it is opinionated. The timeline, the colors, the wording of confirmations, and the shape of every JSON error have already been decided, so you may spend your time on what your CLI actually does.
 
 <a name="installation"></a>
 
 ## Installation
 
-The quickest way to start a new CLI is the `create-nib` scaffolder:
+The quickest way to start a new CLI is the `create-baton` scaffolder:
 
 ```sh
-npm create @laravel/nib my-cli
+npm create @laravel/baton my-cli
 ```
 
-The scaffolder will ask a few questions, then write a CLI with an example command and a test for it, shell completions, nib's help screen, and everything oclif needs to run it. It also writes an `AGENTS.md`, the rules an AI agent needs to work on a nib CLI, and a `CLAUDE.md` that pulls them in for Claude Code. Once it finishes, you may try your new command right away:
+The scaffolder will ask a few questions, then write a CLI with an example command and a test for it, shell completions, Baton's help screen, and everything oclif needs to run it. It also writes an `AGENTS.md`, the rules an AI agent needs to work on a Baton CLI, and a `CLAUDE.md` that pulls them in for Claude Code. Once it finishes, you may try your new command right away:
 
 ```sh
 cd my-cli
@@ -80,22 +80,22 @@ npm run dev hello
 npm run dev hello --json
 ```
 
-If you would rather add nib to an existing oclif CLI, install it alongside its peers:
+If you would rather add Baton to an existing oclif CLI, install it alongside its peers:
 
 ```sh
-npm install @laravel/nib @oclif/core
+npm install @laravel/baton @oclif/core
 ```
 
-Then extend `BaseCommand` in your commands, and point your `package.json`'s `oclif.helpClass` and `oclif.hooks.command_not_found` at nib's `BaseHelp` and `commandNotFound`. The scaffolder's output is the best reference for a CLI wired up by hand. For your agent, point your own `AGENTS.md` or `CLAUDE.md` at the guide nib ships in `node_modules/@laravel/nib/docs/AGENTS.md`.
+Then extend `BaseCommand` in your commands, and point your `package.json`'s `oclif.helpClass` and `oclif.hooks.command_not_found` at Baton's `BaseHelp` and `commandNotFound`. The scaffolder's output is the best reference for a CLI wired up by hand. For your agent, point your own `AGENTS.md` or `CLAUDE.md` at the guide Baton ships in `node_modules/@laravel/baton/docs/AGENTS.md`.
 
 <a name="your-first-command"></a>
 
 ## Your First Command
 
-Every nib command extends `BaseCommand`. Here is the `hello` command the scaffolder writes for you:
+Every Baton command extends `BaseCommand`. Here is the `hello` command the scaffolder writes for you:
 
 ```ts
-import { BaseCommand } from '@laravel/nib/oclif'
+import { BaseCommand } from '@laravel/baton/oclif'
 import { Flags } from '@oclif/core'
 
 export default class Hello extends BaseCommand {
@@ -142,7 +142,7 @@ Finally, `respond` is the command's answer on a JSON run: it writes the JSON and
 Commands are registered in your CLI's `src/index.ts`:
 
 ```ts
-import { BaseHelp, commandNotFound, Completions } from '@laravel/nib/oclif'
+import { BaseHelp, commandNotFound, Completions } from '@laravel/baton/oclif'
 import Hello from './commands/hello.js'
 
 export const COMMANDS = {
@@ -159,13 +159,13 @@ export const COMMAND_NOT_FOUND = commandNotFound
 
 ## Writing Output
 
-All of nib's output hangs off a single timeline: a gray rail down the left edge, with each block of output attached to it. The rail opens with the first block and closes once, when the process exits, so a command that runs another command still reads as one story.
+All of Baton's output hangs off a single timeline: a gray rail down the left edge, with each block of output attached to it. The rail opens with the first block and closes once, when the process exits, so a command that runs another command still reads as one story.
 
 <a name="notes"></a>
 
 ### Notes
 
-A note is a single line. nib offers one for each kind of news:
+A note is a single line. Baton offers one for each kind of news:
 
 ```ts
 ui.info('Your changes are live in about a minute.')
@@ -180,10 +180,10 @@ Every command should open with `ui.intro` (which `open` calls for you) and, typi
 
 ### Callouts
 
-When a message needs more than a line, reach for a callout. A callout is a titled box that may hold prose, headings, bullets, numbered steps, key-value pairs, and links. The building blocks live in `@laravel/nib/callout`:
+When a message needs more than a line, reach for a callout. A callout is a titled box that may hold prose, headings, bullets, numbered steps, key-value pairs, and links. The building blocks live in `@laravel/baton/callout`:
 
 ```ts
-import { heading, link, pairs, steps } from '@laravel/nib/callout'
+import { heading, link, pairs, steps } from '@laravel/baton/callout'
 
 ui.callout(
   'Your application is ready',
@@ -239,10 +239,10 @@ ui.codeBlock('php artisan migrate --force', 'bash')
 ui.codeBlock(output, 'output', { title: 'Migrations' })
 ```
 
-When no language is given, or the language is `output` or `result`, the block is shown as output. Any other language is shown as code, and it is colored once you have registered that language with highlight.js. nib registers none of its own, so your CLI only pays for the languages it prints:
+When no language is given, or the language is `output` or `result`, the block is shown as output. Any other language is shown as code, and it is colored once you have registered that language with highlight.js. Baton registers none of its own, so your CLI only pays for the languages it prints:
 
 ```ts
-import { registerLanguage } from '@laravel/nib/highlight'
+import { registerLanguage } from '@laravel/baton/highlight'
 import php from 'highlight.js/lib/languages/php'
 
 registerLanguage('php', php)
@@ -280,7 +280,7 @@ await ui.task({ label: 'Creating `sessions`', keepSummary: true }, async (log) =
 
 ## Prompts
 
-nib includes a prompt for every kind of answer:
+Baton includes a prompt for every kind of answer:
 
 ```ts
 const name = await ui.text({ label: 'Name', placeholder: 'my-app', required: true })
@@ -315,7 +315,7 @@ Given a `feed`, the table loads more items as you scroll and can search on the s
 
 ## Forms
 
-Asking questions is only half the job. Sooner or later, a server will reject one of the answers. nib's forms handle this for you: when your request is rejected, the form asks again for exactly the fields that were wrong, filled in with the rejected value, and nothing else.
+Asking questions is only half the job. Sooner or later, a server will reject one of the answers. Baton's forms handle this for you: when your request is rejected, the form asks again for exactly the fields that were wrong, filled in with the rejected value, and nothing else.
 
 Place your command's body inside `submit`, and resolve every input with `field`:
 
@@ -362,7 +362,7 @@ On a headless run, nobody can fix the answer, so the form writes a single JSON e
 A list command is a single call to `browse`. It fetches the first page under a spinner, says so when there is nothing to show, draws a table that loads as you scroll, and opens the chosen row in another command:
 
 ```ts
-import { BaseCommand, listFlags } from '@laravel/nib/oclif'
+import { BaseCommand, listFlags } from '@laravel/baton/oclif'
 
 export default class CacheList extends BaseCommand {
   static override flags = { ...listFlags }
@@ -392,7 +392,7 @@ const CACHE_COLUMNS: Columns<Cache> = {
 }
 ```
 
-Your fetcher returns one page at a time, and nib decides how far to go. Printing stops at `--limit`, which defaults to 1,000, and `--limit=0` fetches everything. A lookup that walks the whole list stops at 5,000 items and fails with `too_many_results` rather than quietly returning a partial list that reads as the whole one.
+Your fetcher returns one page at a time, and Baton decides how far to go. Printing stops at `--limit`, which defaults to 1,000, and `--limit=0` fetches everything. A lookup that walks the whole list stops at 5,000 items and fails with `too_many_results` rather than quietly returning a partial list that reads as the whole one.
 
 A `Page` is simply the items, whether it is the last page, and the total when the server knows it. So your API's pagination may look however it likes:
 
@@ -412,7 +412,7 @@ const fetchCaches = async (page: number): Promise<Page<Cache>> => {
 
 ### JSON
 
-A command answers in JSON whenever `--json` is passed, or whenever nobody is there to answer a question: in CI, with stdin or stdout piped, with `-n` or `--no-interaction`, or when an AI agent is running it. nib recognizes Claude Code, Cursor, Codex, Gemini, Copilot, and eleven others, and honors the `AI_AGENT` variable for the rest. Agent and CI detection read environment variables a person may have set too, so a person may set `MY_CLI_INTERACTIVE=1`, named for your CLI's bin, to be treated as one. A piped stdin or stdout, `--json`, and `-n` still win.
+A command answers in JSON whenever `--json` is passed, or whenever nobody is there to answer a question: in CI, with stdin or stdout piped, with `-n` or `--no-interaction`, or when an AI agent is running it. Baton recognizes Claude Code, Cursor, Codex, Gemini, Copilot, and eleven others, and honors the `AI_AGENT` variable for the rest. Agent and CI detection read environment variables a person may have set too, so a person may set `MY_CLI_INTERACTIVE=1`, named for your CLI's bin, to be treated as one. A piped stdin or stdout, `--json`, and `-n` still win.
 
 JSON goes to stdout as a single compact line, never pretty-printed or colored, so it pipes cleanly into `jq`. The `--fields` option filters it, using dots to reach into nested values and array elements alike:
 
@@ -434,10 +434,10 @@ static override jsonModel = {
 }
 ```
 
-The default is `maskSensitiveKeys`, which you may call from your own `jsonModel` with your own idea of a sensitive key, typically built on nib's:
+The default is `maskSensitiveKeys`, which you may call from your own `jsonModel` with your own idea of a sensitive key, typically built on Baton's:
 
 ```ts
-import { isSensitiveKey, maskSensitiveKeys } from '@laravel/nib/core'
+import { isSensitiveKey, maskSensitiveKeys } from '@laravel/baton/core'
 
 maskSensitiveKeys(connection, reveal, (key) => isSensitiveKey(key) || /url/i.test(key))
 ```
@@ -446,7 +446,7 @@ maskSensitiveKeys(connection, reveal, (key) => isSensitiveKey(key) || /url/i.tes
 
 ### Errors
 
-Throw a `CliError` for anything the person running your command should read. nib draws it on the timeline for people, and writes it to stderr for machines:
+Throw a `CliError` for anything the person running your command should read. Baton draws it on the timeline for people, and writes it to stderr for machines:
 
 ```ts
 throw new CliError(`No region named \`${name}\`.`, { code: 'not_found' })
@@ -456,7 +456,7 @@ throw new CliError(`No region named \`${name}\`.`, { code: 'not_found' })
 { "error": true, "message": "No region named nope.", "code": "not_found" }
 ```
 
-Notice that the JSON message has no backticks. Backticks mark what a person might type, and on stderr they are just noise, so nib writes the error's `machineMessage` instead. Scripts should branch on `code`, never on the message.
+Notice that the JSON message has no backticks. Backticks mark what a person might type, and on stderr they are just noise, so Baton writes the error's `machineMessage` instead. Scripts should branch on `code`, never on the message.
 
 <a name="exit-codes"></a>
 
@@ -503,12 +503,12 @@ await this.confirmUpdate(ui, 'cache', fromFlags)
 
 ## Testing
 
-A command has two audiences, so it has two things to check: what a script receives, and what a person sees. The `@laravel/nib/testing` entry checks both, with no terminal at all. That matters most when an agent is building your CLI, since a test is the only way it will ever see the human side of its work.
+A command has two audiences, so it has two things to check: what a script receives, and what a person sees. The `@laravel/baton/testing` entry checks both, with no terminal at all. That matters most when an agent is building your CLI, since a test is the only way it will ever see the human side of its work.
 
 `runCommand` runs a command the way a script or an agent would, whatever machine the test runs on, and hands back what it wrote and how it ended:
 
 ```ts
-import { runCommand } from '@laravel/nib/testing'
+import { runCommand } from '@laravel/baton/testing'
 
 const run = await runCommand(CacheGet, ['sessions'])
 
@@ -520,7 +520,7 @@ run.error // the JSON error on stderr, when there is one
 `renderCommand` runs it the way a person would. Each prompt is answered by its label, and the timeline comes back as plain text, exactly as a terminal would draw it:
 
 ```ts
-import { inOrder, renderCommand } from '@laravel/nib/testing'
+import { inOrder, renderCommand } from '@laravel/baton/testing'
 
 const run = await renderCommand(CacheCreate, [], {
   answers: {
@@ -536,7 +536,7 @@ run.unasked // answers nothing asked for, which usually means a typo
 
 An answer is whatever the prompt would return: a string for `text`, an option's value for `select`, a boolean for `confirm`, an array for `multiselect`, and a `Date` for `dateTime`. A `dataTable` takes a row's index, its first cell, or a function of the item. Use `inOrder` for a prompt that is asked more than once, such as a name asked again after your API rejects it. A prompt with no answer fails the run with an error naming its label, so a missing answer never passes silently.
 
-Both helpers run one command at a time, and they only see output that goes through nib, so write with `ui` and `respond`, never with `console.log`. The scaffolder's `test/hello.test.ts` is a starting point for your own.
+Both helpers run one command at a time, and they only see output that goes through Baton, so write with `ui` and `respond`, never with `console.log`. The scaffolder's `test/hello.test.ts` is a starting point for your own.
 
 For a view of your own, `renderView` runs it on a pretend terminal: you press keys, and read back the frame and the answer. See [Building Your Own Views](#building-your-own-views).
 
@@ -544,7 +544,7 @@ For a view of your own, `renderView` runs it on a pretend terminal: you press ke
 
 ## Help, Completions, and Typos
 
-nib's `BaseHelp` lists every command on one page, grouped under its topic. You may keep it as it is, or subclass it to give the page a title of your own:
+Baton's `BaseHelp` lists every command on one page, grouped under its topic. You may keep it as it is, or subclass it to give the page a title of your own:
 
 ```ts
 export default class Help extends BaseHelp {
@@ -567,12 +567,12 @@ When someone mistypes a command, `commandNotFound` suggests the closest one and 
 
 ## Building Your Own Views
 
-When your CLI needs something nib does not offer, you may build it from the same pieces nib uses. There is no framework to learn: everything on the timeline is a function that returns lines of text.
+When your CLI needs something Baton does not offer, you may build it from the same pieces Baton uses. There is no framework to learn: everything on the timeline is a function that returns lines of text.
 
-A **block** is written once and stays in the scrollback. Build it from the pieces in `@laravel/nib/components`, and write it with `ui.block`:
+A **block** is written once and stays in the scrollback. Build it from the pieces in `@laravel/baton/components`, and write it with `ui.block`:
 
 ```ts
-import { boxWidth, glyph, gutter, paint, titledBox } from '@laravel/nib/components'
+import { boxWidth, glyph, gutter, paint, titledBox } from '@laravel/baton/components'
 
 const usage = (used: number, quota: number) =>
   gutter(
@@ -591,7 +591,7 @@ ui.block(usage(1200, 5000))
 A **view** is drawn live at the bottom of the timeline until it ends: a state, a `render` that draws it, and the things that change it. `start` runs once, for timers and work; `keypress` takes the keyboard. Show one with `ui.show`:
 
 ```ts
-import { spinnerFrame, type View } from '@laravel/nib/components'
+import { spinnerFrame, type View } from '@laravel/baton/components'
 
 const deploying = (id: string): View<{ frame: number; status: string }, string> => ({
   state: { frame: 0, status: 'Queued' },
@@ -623,7 +623,7 @@ On a JSON run, a view without `keypress` still runs to its end with nothing draw
 A **prompt** is a view that asks something. Give it a `label` and ask it with `ui.ask`, which does what every built-in prompt does: it collapses the answer into the timeline, prints the canceled block on Ctrl-C, and takes a scripted answer in `renderCommand`. `promptFrame` draws the box every prompt sits in:
 
 ```ts
-import { promptFrame, type Prompt } from '@laravel/nib/components'
+import { promptFrame, type Prompt } from '@laravel/baton/components'
 
 const rating: Prompt<number, number> = {
   label: 'How was it?',
@@ -648,7 +648,7 @@ Every built-in prompt is available as a value too, so you may adjust one rather 
 Because a view is only functions, testing one needs no terminal. `renderView` presses keys and hands back the frame and the answer:
 
 ```ts
-import { KEY, renderView } from '@laravel/nib/testing'
+import { KEY, renderView } from '@laravel/baton/testing'
 
 const view = renderView(rating, { columns: 60 })
 
@@ -662,25 +662,25 @@ view.result() // { answered: 4 }
 
 ## Entry Points
 
-| Entry                     | Holds                                                                    |
-| ------------------------- | ------------------------------------------------------------------------ |
-| `@laravel/nib`            | Every prompt and block, plus `show`, `ask`, and `block`                  |
-| `@laravel/nib/components` | The pieces for building your own views, and every prompt as a value      |
-| `@laravel/nib/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags` |
-| `@laravel/nib/core`       | JSON, `--fields`, masking, errors, exit codes, forms, and listings       |
-| `@laravel/nib/headless`   | The silent `ui` stand-in, and the `Ui` type                              |
-| `@laravel/nib/callout`    | Callout building blocks                                                  |
-| `@laravel/nib/testing`    | `runCommand`, `renderCommand`, `inOrder`, `renderView`, `KEY`            |
-| `@laravel/nib/highlight`  | `registerLanguage`                                                       |
-| `@laravel/nib/utils`      | Truncating, relative time, and sparklines                                |
+| Entry                       | Holds                                                                    |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `@laravel/baton`            | Every prompt and block, plus `show`, `ask`, and `block`                  |
+| `@laravel/baton/components` | The pieces for building your own views, and every prompt as a value      |
+| `@laravel/baton/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags` |
+| `@laravel/baton/core`       | JSON, `--fields`, masking, errors, exit codes, forms, and listings       |
+| `@laravel/baton/headless`   | The silent `ui` stand-in, and the `Ui` type                              |
+| `@laravel/baton/callout`    | Callout building blocks                                                  |
+| `@laravel/baton/testing`    | `runCommand`, `renderCommand`, `inOrder`, `renderView`, `KEY`            |
+| `@laravel/baton/highlight`  | `registerLanguage`                                                       |
+| `@laravel/baton/utils`      | Truncating, relative time, and sparklines                                |
 
-A command reaches the timeline through `this.open()`, which loads it only when someone is watching. Importing `@laravel/nib` or `@laravel/nib/components` in a command works too, but then every run loads the timeline, JSON runs included.
+A command reaches the timeline through `this.open()`, which loads it only when someone is watching. Importing `@laravel/baton` or `@laravel/baton/components` in a command works too, but then every run loads the timeline, JSON runs included.
 
 <a name="conventions"></a>
 
 ## Conventions
 
-nib's output reads well because every command follows the same few rules. We encourage you to follow them too:
+Baton's output reads well because every command follows the same few rules. We encourage you to follow them too:
 
 - **An intro is the command spelled out, in Title Case.** `Create Cache`, `Cache Details`, `Caches`.
 - **A command's last word is ``Noun `name` verbed.``** For example, ``Cache `sessions` created.`` There is no need for "successfully", since the green checkmark already says so.
@@ -693,7 +693,7 @@ nib's output reads well because every command follows the same few rules. We enc
 
 ## The Kitchen Sink
 
-The `examples/kitchen-sink` directory holds a small CLI that uses every piece of nib: every prompt, every block, a form that asks again when its name is taken, a paged table, and a destructive command. It is the best place to see how nib looks and feels:
+The `examples/kitchen-sink` directory holds a small CLI that uses every piece of Baton: every prompt, every block, a form that asks again when its name is taken, a paged table, and a destructive command. It is the best place to see how Baton looks and feels:
 
 ```sh
 pnpm kitchen-sink create
@@ -705,4 +705,4 @@ pnpm kitchen-sink regions
 
 ## License
 
-nib is open-sourced software licensed under the [MIT license](LICENSE.md).
+Baton is open-sourced software licensed under the [MIT license](LICENSE.md).

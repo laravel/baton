@@ -1,4 +1,4 @@
-import { BaseCommand, cli } from '@laravel/nib/oclif'
+import { BaseCommand, cli } from '@laravel/baton/oclif'
 import { Args, Flags } from '@oclif/core'
 import { wait } from '../data.js'
 

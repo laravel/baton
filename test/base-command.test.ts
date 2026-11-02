@@ -20,7 +20,7 @@ class Show extends BaseCommand {
 
     this.open('Show', flags)
 
-    this.respond({ name: 'nib', secret: 'hunter2' })
+    this.respond({ name: 'baton', secret: 'hunter2' })
   }
 }
 
@@ -132,7 +132,7 @@ describe('a command on BaseCommand', () => {
   it('emits one masked, compact JSON line and exits 0', async () => {
     const result = await run(Show, ['--json'])
 
-    expect(result.stdout).toBe('{"name":"nib","secret":"*****"}\n')
+    expect(result.stdout).toBe('{"name":"baton","secret":"*****"}\n')
     expect(result.exitCode).toBe(0)
   })
 
@@ -217,7 +217,7 @@ describe('a command on BaseCommand', () => {
     expect(result.exitCode).toBe(2)
   })
 
-  // nib's own package.json sets no `oclif.exitCodes`, which is what these rely on not needing.
+  // Baton's own package.json sets no `oclif.exitCodes`, which is what these rely on not needing.
   describe('with no exitCodes configured', () => {
     it('reports a flag value its own parse refused as invalid usage', async () => {
       const typed = await run(Configure, ['--json', '--port=abc'])

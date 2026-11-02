@@ -78,7 +78,7 @@ export const error = noteOf('error')
  * A titled block for something that needs more than a line: prose, a list, a link. A note is the
  * one-liner; this is what to reach for when the message has steps in it.
  *
- * Content is a string or a list of parts built with the factories in `@laravel/nib/callout`.
+ * Content is a string or a list of parts built with the factories in `@laravel/baton/callout`.
  */
 export function callout(
   label: string,
@@ -230,7 +230,7 @@ export function change(label: string, was: string | null, now: string): void {
 }
 
 /**
- * A block of a CLI's own, built from the pieces in `@laravel/nib/components`, written to the
+ * A block of a CLI's own, built from the pieces in `@laravel/baton/components`, written to the
  * timeline like any of the above.
  */
 export function block(lines: Lines): void {

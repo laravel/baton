@@ -1,5 +1,5 @@
 {
-  "name": "@laravel/nib",
+  "name": "@laravel/baton",
   "version": "0.1.0",
   "description": "Terminal UI for CLIs that people, CI and agents all run",
   "keywords": [
@@ -7,8 +7,8 @@
     "prompts",
     "terminal"
   ],
-  "homepage": "https://github.com/laravel/nib",
-  "bugs": "https://github.com/laravel/nib/issues",
+  "homepage": "https://github.com/laravel/baton",
+  "bugs": "https://github.com/laravel/baton/issues",
   "license": "MIT",
   "author": {
     "name": "Taylor Otwell",
@@ -16,7 +16,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/laravel/nib.git"
+    "url": "git+https://github.com/laravel/baton.git"
   },
   "files": [
     "dist",
@@ -72,7 +72,7 @@
     "verify": "pnpm run build && vp check && pnpm run test",
     "fix": "vp lint --fix && vp fmt",
     "kitchen-sink": "tsx examples/kitchen-sink/bin/dev.ts",
-    "create-nib": "tsx create/bin/dev.ts",
+    "create-baton": "tsx create/bin/dev.ts",
     "build:create": "tsc -p create/tsconfig.build.json && cp docs/AGENTS.md create/dist/AGENTS.md",
     "check:scaffold": "node scripts/check-scaffold.mjs",
     "version:set": "node scripts/version.mjs"
