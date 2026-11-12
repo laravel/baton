@@ -58,6 +58,25 @@ const base: Omit<StaticCase, 'columns'>[] = [
     },
   },
   {
+    name: 'callout pairs with links',
+    run: () =>
+      ui.callout('Links in pairs', [
+        pairs({ URL: link('https://laravel.com'), Dashboard: link(URL), Local: '~/Dev/web' }),
+      ]),
+  },
+  {
+    name: 'callout pairs with links hyperlinked',
+    hyperlinks: true,
+    run: () =>
+      ui.callout('Links in pairs', [
+        pairs({
+          URL: link('https://laravel.com'),
+          Dashboard: link(URL, 'Open'),
+          Local: '~/Dev/web',
+        }),
+      ]),
+  },
+  {
     name: 'callout links hyperlinked',
     hyperlinks: true,
     run: () => ui.callout('Links', [link(URL, 'Dashboard'), link('https://laravel.com')]),

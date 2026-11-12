@@ -198,6 +198,12 @@ ui.callout(
 )
 ```
 
+A pair's value may be a link, which keeps its link styling and lines up with the other values:
+
+```ts
+pairs({ URL: link('https://example.com'), Dashboard: link(dashboardUrl), Local: '~/Dev/app' })
+```
+
 <a name="details-and-tables"></a>
 
 ### Details and Tables

@@ -13,7 +13,8 @@ const CODE = /(`[^`]*`)/
  * back. `wrap.ts` treats the pair as one unbreakable token for the same reason.
  *
  * `color` and `dim` style the text *around* the spans, so a name stays at full strength inside a
- * dim box title.
+ * dim box title. Inside colored text the span takes the reader's own foreground instead of cyan:
+ * cyan set in a green success line or a red title reads as two colors fighting, not as a name.
  */
 export const codeSpans = (
   text: string,
@@ -23,7 +24,7 @@ export const codeSpans = (
     .split(CODE)
     .map((part) =>
       CODE.test(part)
-        ? paint(part, { color: 'cyan' })
+        ? paint(part, options.color === undefined ? { color: 'cyan' } : {})
         : paint(part, { color: options.color, dim: options.dim }),
     )
     .join('')

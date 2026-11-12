@@ -6,12 +6,17 @@
  * That also keeps the module free of the timeline, so a JSON run can import it for nothing.
  */
 
+export type CalloutLink = { kind: 'link'; url: string; label: string | undefined }
+
+/** Text, or a link drawn the way a link of its own is. */
+export type PairValue = string | CalloutLink
+
 export type CalloutElement =
   | { kind: 'heading'; text: string }
   | { kind: 'bullets'; items: readonly string[]; spaced: boolean }
   | { kind: 'steps'; items: readonly string[]; spaced: boolean }
-  | { kind: 'pairs'; items: readonly (readonly [string, string])[] }
-  | { kind: 'link'; url: string; label: string | undefined }
+  | { kind: 'pairs'; items: readonly (readonly [string, PairValue])[] }
+  | CalloutLink
 
 /** A paragraph, or one of the elements. Backticks in any text render as inline code. */
 export type CalloutContent = string | CalloutElement
@@ -32,8 +37,11 @@ export const steps = (items: readonly string[], spaced = false): CalloutElement 
   spaced,
 })
 
-/** Keys are padded to the widest, so the values line up. Insertion order is kept. */
-export const pairs = (items: Record<string, string>): CalloutElement => ({
+/**
+ * Keys are padded to the widest, so the values line up. Insertion order is kept. A value can be a
+ * `link(...)`, which keeps its link styling in the value column.
+ */
+export const pairs = (items: Record<string, PairValue>): CalloutElement => ({
   kind: 'pairs',
   items: Object.entries(items),
 })
@@ -42,7 +50,7 @@ export const pairs = (items: Record<string, string>): CalloutElement => ({
  * A label, when the terminal can hang a link off one. Where it cannot, the URL is printed after
  * the label instead — see `Callout`, which decides that before anything is laid out.
  */
-export const link = (url: string, label?: string): CalloutElement => ({
+export const link = (url: string, label?: string): CalloutLink => ({
   kind: 'link',
   url,
   label,

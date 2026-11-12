@@ -1,6 +1,6 @@
 import stringWidth from 'string-width'
 import supportsHyperlinks from 'supports-hyperlinks'
-import type { CalloutContent, CalloutElement } from '../callout.js'
+import type { CalloutContent, CalloutElement, CalloutLink } from '../callout.js'
 import { glyph } from '../glyphs.js'
 import { printable } from '../printable.js'
 import { contentWidth, titledBox } from '../render/box.js'
@@ -35,6 +35,15 @@ function item(marker: string, text: string, width: number): Lines {
   const indent = measure(marker)
 
   return prose(text, width - indent, { columns: width - indent }).map(
+    (line, index) => `${index === 0 ? paint(marker, { dim: true }) : ' '.repeat(indent)}${line}`,
+  )
+}
+
+/** As `item`, with a link in place of the text. */
+function linkItem(marker: string, value: CalloutLink, width: number): Lines {
+  const indent = measure(marker)
+
+  return link(value.url, value.label, width - indent).map(
     (line, index) => `${index === 0 ? paint(marker, { dim: true }) : ' '.repeat(indent)}${line}`,
   )
 }
@@ -74,7 +83,11 @@ function element(part: CalloutElement, width: number): Lines {
   if (part.kind === 'pairs') {
     const widest = Math.max(0, ...part.items.map(([key]) => stringWidth(key)))
 
-    return part.items.flatMap(([key, value]) => item(`${key.padEnd(widest)}  `, value, width))
+    return part.items.flatMap(([key, value]) => {
+      const marker = `${key.padEnd(widest)}  `
+
+      return typeof value === 'string' ? item(marker, value, width) : linkItem(marker, value, width)
+    })
   }
 
   return link(part.url, part.label, width)
@@ -142,7 +155,13 @@ export function calloutMeasure(content: readonly CalloutContent[]): number {
     if (part.kind === 'pairs') {
       const keys = Math.max(0, ...part.items.map(([key]) => stringWidth(key))) + 2
 
-      return Math.max(0, ...part.items.map(([, value]) => longestToken(value) + keys))
+      return Math.max(
+        0,
+        ...part.items.map(
+          ([, value]) =>
+            (typeof value === 'string' ? longestToken(value) : stringWidth(value.url)) + keys,
+        ),
+      )
     }
 
     // The URL gets a line of its own when the label will not fit beside it, so the URL alone is

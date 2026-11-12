@@ -142,8 +142,8 @@ importers:
         version: 10.0.2
     devDependencies:
       '@oclif/core':
-        specifier: 5.0.0
-        version: 5.0.0
+        specifier: 5.1.10
+        version: 5.1.10
       '@types/node':
         specifier: 22.20.2
         version: 22.20.2
@@ -339,8 +339,8 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@oclif/core@5.0.0':
-    resolution: {integrity: sha512-24ZsN528VButCtvqjBoHw7cEpqXZZILH7Zp0d8oFKrWbqU2BqYrxLd5aGU8LyqRev7CCjAHg+/m1Bewz4V7AmQ==}
+  '@oclif/core@5.1.10':
+    resolution: {integrity: sha512-iO+Ga2ve3x0QDeqKVvVEYbb+YPVV7A0rbliCO+ZcUdZ/5Sfv+kHz2G247ExAw5aSAEXn9gX6H4jjON2mcJivqw==}
     engines: {node: '>=22.0.0'}
 
   '@oxc-project/runtime@0.148.0':
@@ -1564,7 +1564,7 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@oclif/core@5.0.0':
+  '@oclif/core@5.1.10':
     dependencies:
       ansi-escapes: 4.3.2
       ansis: 3.17.0

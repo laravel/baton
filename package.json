@@ -85,7 +85,7 @@
     "wrap-ansi": "10.0.2"
   },
   "devDependencies": {
-    "@oclif/core": "5.0.0",
+    "@oclif/core": "5.1.10",
     "@types/node": "22.20.2",
     "tsx": "4.23.13",
     "typescript": "5.9.3",
