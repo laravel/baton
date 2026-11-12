@@ -21,7 +21,11 @@ const ERASE_DOWN = '\u001B[J'
 const up = (rows: number): string => (rows > 0 ? `\u001B[${rows}A` : '')
 
 export class Region {
+  /** What is on screen, the blank row under the frame included. */
   private drawn: readonly string[] = []
+
+  /** The frame as it was handed over, which is what a redraw starts from. */
+  private frame: readonly string[] = []
 
   constructor(
     private readonly columns: () => number,
@@ -60,11 +64,19 @@ export class Region {
     return lines.slice(lines.length - kept)
   }
 
+  /**
+   * A blank row goes under the frame while there is room for it. A static block ends with a
+   * newline, which leaves the cursor on an empty row beneath it; without one here, a live frame
+   * would sit a row lower, flush against the bottom of the window. A frame that fills the screen
+   * goes without, so a full-screen view keeps its top row.
+   */
   draw(lines: readonly string[]): void {
-    const frame = this.clip(lines)
+    const clipped = this.clip(lines)
+    const shown = this.height(clipped) < Math.max(1, this.rows() - 1) ? [...clipped, ''] : clipped
 
-    writeOut(`${BEGIN_SYNC}${this.rewind()}${frame.join('\n')}${END_SYNC}`)
-    this.drawn = frame
+    writeOut(`${BEGIN_SYNC}${this.rewind()}${shown.join('\n')}${END_SYNC}`)
+    this.drawn = shown
+    this.frame = lines
   }
 
   /** Takes the frame off the screen, leaving the cursor where it started. */
@@ -75,6 +87,7 @@ export class Region {
 
     writeOut(`${BEGIN_SYNC}${this.rewind()}${END_SYNC}`)
     this.drawn = []
+    this.frame = []
   }
 
   /**
@@ -82,7 +95,7 @@ export class Region {
    * line said while a spinner runs lands above the spinner rather than through it.
    */
   above(text: string): void {
-    const frame = this.drawn
+    const frame = this.frame
 
     this.clear()
     writeOut(text)
