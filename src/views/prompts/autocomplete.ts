@@ -126,7 +126,11 @@ export function autocomplete(options: AutoCompleteOptions): Prompt<AutoCompleteS
 
     // Tab and right only accept the suggestion from the end of the line; mid-line they are
     // ordinary editing keys.
-    if ((key.tab || key.rightArrow || ctrl(input, key, 'f')) && atEnd(current)) {
+    // Not on a word jump: from the end it would have nowhere to go, and taking the whole
+    // suggestion is more than a word.
+    const plainRight = key.rightArrow && !key.meta && !key.ctrl
+
+    if ((key.tab || plainRight || ctrl(input, key, 'f')) && atEnd(current)) {
       return accept(current)
     }
 

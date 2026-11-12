@@ -87,7 +87,7 @@ describe('TextInput', () => {
   it('ignores a Ctrl chord it has no use for', async () => {
     const { press, result } = await input()
 
-    await press('ab', KEY.ctrl('k'), KEY.ctrl('u'), KEY.ctrl('l'), KEY.enter)
+    await press('ab', KEY.ctrl('g'), KEY.ctrl('l'), KEY.ctrl('t'), KEY.enter)
 
     expect(result()).toEqual({ submitted: 'ab' })
   })

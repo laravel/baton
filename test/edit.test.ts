@@ -7,6 +7,8 @@ const NONE: EditKey = {
   meta: false,
   leftArrow: false,
   rightArrow: false,
+  home: false,
+  end: false,
   backspace: false,
   delete: false,
 }
@@ -91,8 +93,8 @@ describe('editing a line', () => {
 
   // A chord arriving alone is reported as its letter with `ctrl` set, not as the control code.
   it('never types the letter of a chord it has no use for', () => {
-    expect(chord(at('ab'), 'k')).toBeNull()
-    expect(chord(at('ab'), 'u')).toBeNull()
+    expect(chord(at('ab'), 'g')).toBeNull()
+    expect(chord(at('ab'), 'l')).toBeNull()
   })
 
   it('leaves keys that are not edits to the caller', () => {
@@ -100,5 +102,53 @@ describe('editing a line', () => {
     expect(edit(at('a'), 'x', { ...NONE, meta: true })).toBeNull()
     expect(edit(at('a'), '\u001B', NONE)).toBeNull()
     expect(edit(at('a'), '\r', NONE)).toBeNull()
+  })
+
+  it('jumps a word with Option-arrows in either form, and Ctrl-arrows', () => {
+    const value = 'acme/new-app'
+
+    expect(keys(at(value), { leftArrow: true, meta: true })).toEqual(at(value, 9))
+    expect(
+      keys(at(value), { leftArrow: true, meta: true }, { leftArrow: true, meta: true }),
+    ).toEqual(at(value, 5))
+    expect(keys(at(value, 0), { rightArrow: true, meta: true })).toEqual(at(value, 4))
+    expect(keys(at(value, 4), { rightArrow: true, ctrl: true })).toEqual(at(value, 8))
+    expect(keys(at(value), { leftArrow: true, ctrl: true })).toEqual(at(value, 9))
+
+    // `ESC b` and `ESC f`, which reach the editor as the letter with Option held.
+    expect(edit(at(value), 'b', { ...NONE, meta: true })).toEqual(at(value, 9))
+    expect(edit(at(value, 0), 'f', { ...NONE, meta: true })).toEqual(at(value, 4))
+  })
+
+  it('stops a word jump at either end', () => {
+    expect(keys(at('  ab', 1), { leftArrow: true, meta: true })).toEqual(at('  ab', 0))
+    expect(keys(at('ab  ', 2), { rightArrow: true, meta: true })).toEqual(at('ab  ', 4))
+  })
+
+  it('takes Home and End to the ends of the line', () => {
+    expect(keys(at('abc'), { home: true })).toEqual(at('abc', 0))
+    expect(keys(at('abc', 0), { end: true })).toEqual(at('abc', 3))
+  })
+
+  it('keeps line movement to the line the cursor is on', () => {
+    expect(chord(at('ab\ncd', 4), 'a')).toEqual(at('ab\ncd', 3))
+    expect(chord(at('ab\ncd', 1), 'e')).toEqual(at('ab\ncd', 2))
+  })
+
+  it('deletes the word before the cursor with Option-Backspace', () => {
+    expect(keys(at('acme/new-app'), { backspace: true, meta: true })).toEqual(at('acme/new-'))
+    expect(keys(at('one two', 5), { backspace: true, meta: true })).toEqual(at('one wo', 4))
+  })
+
+  it('deletes the word after the cursor with Option-Delete and Alt-D', () => {
+    expect(keys(at('one two', 3), { delete: true, meta: true })).toEqual(at('one', 3))
+    expect(edit(at('one two', 0), 'd', { ...NONE, meta: true })).toEqual(at(' two', 0))
+  })
+
+  it('deletes to either end of the line with Ctrl-U and Ctrl-K', () => {
+    expect(chord(at('abcd', 2), 'u')).toEqual(at('cd', 0))
+    expect(chord(at('abcd', 2), 'k')).toEqual(at('ab', 2))
+    expect(chord(at('ab\ncd\nef', 4), 'u')).toEqual(at('ab\nd\nef', 3))
+    expect(chord(at('ab\ncd\nef', 4), 'k')).toEqual(at('ab\nc\nef', 4))
   })
 })
