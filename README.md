@@ -444,7 +444,7 @@ my-cli environment:list --json --fields=name,database.name
 
 ### Masking Sensitive Values
 
-Every command masks its JSON by default: any value whose key names a secret is replaced with `*****` unless `--show-sensitive` is passed. That key is a password, token, credential, private key, API or access key, authorization header, cookie, session id, or DSN, and lists and objects under such a key are masked value by value.
+Every command masks its JSON by default: any value whose key names a secret is replaced with `*****` unless `--show-sensitive` is passed. That key is a password, token, credential, private key, API or access key, authorization header, cookie, session id, or DSN, and lists and objects under such a key are masked value by value. Baton matches whole words in any casing, so `db_password` and `apiKey` are masked, while `bypass_cache` and `private_network` are not.
 
 When the keys alone can't say what is secret, set a command's static `jsonModel`, which replaces the default:
 

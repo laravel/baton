@@ -6,15 +6,64 @@
 export const MASK = '*****'
 
 /**
- * Keys that name a secret outright. A URL can carry a password too, but most of them are only
+ * Words that name a secret outright. A URL can carry a password too, but most of them are only
  * addresses, so a CLI whose URLs hold credentials passes its own `isSensitive` to
  * `maskSensitiveKeys`, built on this one.
+ *
+ * Whole words, not substrings: masking `bypass_cache` or `private_network` hides data a script
+ * needs, and a `--show-sensitive` habit to work around it defeats masking altogether.
  */
-const SENSITIVE_KEY_PATTERN =
-  /pass|secret|token|credential|private|dsn|api[-_]?key|access[-_]?key|authori[sz]ation|cookie|session[-_]?id/i
+const SENSITIVE_WORDS = new Set([
+  'pass',
+  'password',
+  'passwords',
+  'passwd',
+  'passphrase',
+  'secret',
+  'secrets',
+  'token',
+  'tokens',
+  'credential',
+  'credentials',
+  'dsn',
+  'authorization',
+  'authorisation',
+  'cookie',
+  'cookies',
+  'apikey',
+  'accesskey',
+  'privatekey',
+  'sessionid',
+])
+
+/** `private`, `access` and `session` alone are ordinary words; only beside these do they name a secret. */
+const SENSITIVE_PAIRS = new Set([
+  'api key',
+  'api keys',
+  'access key',
+  'access keys',
+  'private key',
+  'private keys',
+  'session id',
+])
+
+/** `aws_access_key_id`, `apiKey` and `APIKey` all become words, whatever the casing or separator. */
+function words(key: string): string[] {
+  return key
+    .replace(/([a-z\d])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z\d]+/)
+    .filter((word) => word !== '')
+}
 
 export function isSensitiveKey(key: string): boolean {
-  return SENSITIVE_KEY_PATTERN.test(key)
+  const parts = words(key)
+
+  return parts.some(
+    (word, index) =>
+      SENSITIVE_WORDS.has(word) || SENSITIVE_PAIRS.has(`${word} ${parts[index + 1]}`),
+  )
 }
 
 /** Null passes through, so absence stays distinguishable from a masked secret. */

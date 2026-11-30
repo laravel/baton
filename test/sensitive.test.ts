@@ -17,6 +17,20 @@ describe('sensitive values', () => {
       'Authorization',
       'cookie',
       'session_id',
+      'db_pass',
+      'DB_PASSWORD',
+      'password_hint',
+      'passphrase',
+      'clientSecret',
+      'accessToken',
+      'oauth2Token',
+      'tokens',
+      'APIKey',
+      'apikey',
+      'privateKey',
+      'set-cookie',
+      'sessionId',
+      'smtp.password',
     ]) {
       expect(isSensitiveKey(key), key).toBe(true)
     }
@@ -32,6 +46,17 @@ describe('sensitive values', () => {
       'author',
       'primary_key',
       'sessions',
+      'private',
+      'private_network',
+      'is_private',
+      'bypass_cache',
+      'passenger_count',
+      'compass',
+      'tokenizer',
+      'secretary',
+      'api_version',
+      'access_level',
+      'session_timeout',
     ]) {
       expect(isSensitiveKey(key), key).toBe(false)
     }
