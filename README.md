@@ -1,27 +1,11 @@
 # Baton
 
-**Build command line applications that people, CI jobs, and AI agents can all use, from one code path.**
-
-Most tools give you one piece of a CLI: a command parser, a prompt library, or a terminal renderer. Baton gives you the whole thing, designed around the fact that a modern CLI has three kinds of users, and only one of them is a person at a keyboard:
+Baton is a TypeScript package for building beautiful command-line applications that work just as well for CI jobs and AI agents as they do for the people at the keyboard.
 
 ```sh
 my-cli deploy                # a person: prompts, spinners, a timeline down the left
 my-cli deploy --json         # a script: one line of JSON on stdout, errors on stderr
 CLAUDECODE=1 my-cli deploy   # an agent: JSON automatically, and never a question it can't answer
-```
-
-## Why Baton
-
-- **Every command works headlessly, automatically.** Baton detects CI and more than a dozen coding agents, and answers them in JSON without the command doing anything special. A prompt nobody can answer falls back to a flag or a default instead of hanging.
-- **The machine contract is built in.** `--json`, `--fields` filtering, secrets masked unless `--show-sensitive` is passed, stable exit codes, and errors on stderr with a `code` to branch on, all without writing any of it yourself.
-- **Forms that recover.** When your API rejects an answer, Baton asks again for exactly that field, with the rejected value filled in. Headlessly, it reports what was wrong and what was sent, secrets masked, and exits with code `5`.
-- **Lists that never lie.** Tables load as you scroll and search on the server. Output stops at `--limit` and says so, and a lookup fails loudly rather than quietly returning part of a list as if it were all of it.
-- **JSON runs never pay for the UI.** The timeline loads only when there is a person to draw for, so a headless run starts as fast as the command layer allows.
-- **Testable from both sides, by you or your agent.** `runCommand` returns what a script gets; `renderCommand` answers the prompts from a script and returns the timeline as text. Every view, Baton's and yours, is a plain function from state to lines of text, so an agent building your CLI can check the human side without ever seeing a terminal.
-- **A finished look, already decided.** Prompts, tables, callouts, help, shell completions, and "did you mean…?" for typos, all drawn on one timeline. Baton is opinionated, so you spend your time on what your CLI does rather than how it looks.
-
-```sh
-npm create @laravel/baton my-cli
 ```
 
 ## Contents
@@ -50,23 +34,32 @@ npm create @laravel/baton my-cli
 - [Entry Points](#entry-points)
 - [Conventions](#conventions)
 - [The Kitchen Sink](#the-kitchen-sink)
+- [Contributing](#contributing)
+- [Code of Conduct](#code-of-conduct)
+- [Security Vulnerabilities](#security-vulnerabilities)
 - [License](#license)
 
 <a name="introduction"></a>
 
 ## Introduction
 
-A person wants beautiful prompts, clear output, and a gentle hand when they mistype a command. A CI job wants predictable exit codes and output it can parse. An agent wants all of that, plus the confidence that a command will never stop and wait for a question nobody is there to answer. Most CLIs serve one of these audiences well and leave the other two to fend for themselves.
+A modern CLI has three kinds of users. A person wants beautiful prompts, clear output, and a helpful suggestion when they mistype a command. A CI job wants predictable exit codes and output it can parse. An agent wants all of that, and it needs to know a command will never stop to ask a question nobody is there to answer.
 
-Baton serves all three from a single code path. You write each command once, and Baton decides how it should behave for whoever is running it.
+Baton serves all three from a single code path. You write each command once, and Baton decides how it should behave for whoever is running it:
 
-Baton is built on [oclif](https://oclif.io), draws with a small renderer of its own, and it is opinionated. The timeline, the colors, the wording of confirmations, and the shape of every JSON error have already been decided, so you may spend your time on what your CLI actually does.
+- When CI or a coding agent runs a command, it answers in JSON, and a prompt nobody can answer falls back to a flag or a default instead of waiting forever.
+- `--json`, `--fields`, masked secrets, stable exit codes, and structured errors on stderr are built in.
+- When your API rejects an answer, a form asks again for just that field, with the rejected value filled in.
+- Tables load as you scroll, and a list never passes off part of its items as the whole thing.
+- You may test both what a script receives and what a person sees, with no terminal at all.
+
+Baton is built on [oclif](https://oclif.io) and draws with a small renderer of its own. It is also opinionated: the timeline, the colors, the wording of confirmations, and the shape of every JSON error have already been decided, so you may spend your time on what your CLI actually does.
 
 <a name="installation"></a>
 
 ## Installation
 
-The quickest way to start a new CLI is the `create-baton` scaffolder:
+Baton requires Node 22 or later. The quickest way to start a new CLI is the `create-baton` scaffolder:
 
 ```sh
 npm create @laravel/baton my-cli
@@ -86,7 +79,21 @@ If you would rather add Baton to an existing oclif CLI, install it alongside its
 npm install @laravel/baton @oclif/core
 ```
 
-Then extend `BaseCommand` in your commands, and point your `package.json`'s `oclif.helpClass` and `oclif.hooks.command_not_found` at Baton's `BaseHelp` and `commandNotFound`. The scaffolder's output is the best reference for a CLI wired up by hand. For your agent, point your own `AGENTS.md` or `CLAUDE.md` at the guide Baton ships in `node_modules/@laravel/baton/docs/AGENTS.md`.
+Next, extend `BaseCommand` in your commands, and point oclif at the command map, help class, and typo handler your `src/index.ts` exports, as shown in [Your First Command](#your-first-command):
+
+```json
+{
+  "oclif": {
+    "commands": { "strategy": "explicit", "target": "./dist/index.js", "identifier": "COMMANDS" },
+    "helpClass": { "target": "./dist/index.js", "identifier": "HELP" },
+    "hooks": {
+      "command_not_found": { "target": "./dist/index.js", "identifier": "COMMAND_NOT_FOUND" }
+    }
+  }
+}
+```
+
+The scaffolder's output is the best reference for a CLI wired up by hand. If an agent works on your CLI, point your own `AGENTS.md` or `CLAUDE.md` at the guide Baton ships in `node_modules/@laravel/baton/docs/AGENTS.md`.
 
 <a name="your-first-command"></a>
 
@@ -137,7 +144,10 @@ The `open` method draws the command's title and hands back `ui`, the object you 
 
 The `form` asks for the name. If `--name` was passed, the flag answers the question. If a person is at the terminal, they are asked. If nobody is, the `fallback` answers instead.
 
-Finally, `respond` is the command's answer on a JSON run: it writes the JSON and ends the run. For a person it does nothing at all, so everything after it is for people. It ends the run by throwing a `CommandExit`, the way oclif's `this.exit` does, so a `try` around it must let that through, or the command carries on past its answer.
+Finally, `respond` is the command's answer on a JSON run: it writes the JSON and ends the run. For a person it does nothing at all, so everything after it is for people.
+
+> [!WARNING]
+> `respond` ends the run by throwing a `CommandExit`, the way oclif's `this.exit` does. If you wrap it in a `try`, rethrow the `CommandExit`, or the command will carry on past its answer.
 
 Commands are registered in your CLI's `src/index.ts`:
 
@@ -159,7 +169,7 @@ export const COMMAND_NOT_FOUND = commandNotFound
 
 ## Writing Output
 
-All of Baton's output hangs off a single timeline: a gray rail down the left edge, with each block of output attached to it. The rail opens with the first block and closes once, when the process exits, so a command that runs another command still reads as one story.
+Baton draws all of its output on a single timeline: a gray rail down the left edge, with each block of output attached to it. The rail opens with the first block and closes once, when the process exits, so a command that runs another command still draws one continuous timeline.
 
 <a name="notes"></a>
 
@@ -208,7 +218,7 @@ pairs({ URL: link('https://example.com'), Dashboard: link(dashboardUrl), Local: 
 
 ### Details and Tables
 
-To show the details of one thing, use `details`. Each entry has a label and a value, and may have a `suffix`, drawn dim after the value, the way an id trails a name. A value may also be a list, whose items may carry suffixes of their own:
+To show the details of one thing, use `details`. Each entry has a label and a value, and may have a `suffix`, drawn dim after the value, such as an id after a name. A value may also be a list, whose items may carry suffixes of their own:
 
 ```ts
 ui.details([
@@ -272,7 +282,7 @@ const caches = await ui.spin('Fetching caches...', () => fetchCaches())
 
 Anything you say while a spinner runs, such as `ui.info(...)`, lands above the spinner, and a prompt asked from inside the work covers the spinner until it is answered.
 
-When the work has more to say while it runs, use a task instead. A task hands your callback a logger, which is always safe to call. On a JSON run it simply goes nowhere:
+When the work has more to say while it runs, use a task instead. A task hands your callback a logger, which is always safe to call. On a JSON run, it writes nothing:
 
 ```ts
 await ui.task({ label: 'Creating `sessions`', keepSummary: true }, async (log) => {
@@ -300,7 +310,7 @@ const sure = await ui.confirm({ label: 'Delete cache `sessions`?', defaultValue:
 const at = await ui.dateTime({ label: 'Restore to', earliest, latest })
 ```
 
-Once answered, each prompt collapses into a small box that shows its answer, so the timeline reads as a record of everything that was decided. You may draw the same box yourself with `ui.value('Region', 'us-east-2')`, for a value your command found rather than asked for. A `select` or `multiselect` only offers search once there are ten or more options. Below that, the whole list is already on screen.
+Once answered, each prompt collapses into a small box that shows its answer, so the timeline reads as a record of everything that was decided. You may draw the same box yourself with `ui.value('Region', 'us-east-2')`, for a value your command found rather than asked for. A `select` or `multiselect` with `searchable: true` offers search once it has ten or more options. Below that, the whole list is already on screen.
 
 The `dateTime` prompt works in the machine's local time. If every other timestamp your CLI prints is UTC, pass `utc: true`, so the one timestamp people type always agrees with the ones they read.
 
@@ -343,7 +353,7 @@ const cache = await form.submit(async () => {
 })
 ```
 
-A field keyed after a flag or argument takes that input's type, so `name` above is a `string`. A field with no input of its own, or one whose prompt answers with another type, names it: `form.field<number | null>('port', …)`.
+A field named after a flag or argument takes that input's type, so `name` above is a `string`. If a field has no matching input, or its prompt returns a different type, give the type explicitly: `form.field<number | null>('port', …)`.
 
 When `createCache` throws a rejected `CliError`, the body runs again from the top. Fields that were not rejected return their answers instantly, so only the rejected field is asked again:
 
@@ -400,7 +410,7 @@ const CACHE_COLUMNS: Columns<Cache> = {
 
 Your fetcher returns one page at a time, and Baton decides how far to go. Printing stops at `--limit`, which defaults to 1,000, and `--limit=0` fetches everything. A lookup that walks the whole list stops at 5,000 items and fails with `too_many_results` rather than quietly returning a partial list that reads as the whole one.
 
-A `Page` is simply the items, whether it is the last page, and the total when the server knows it. So your API's pagination may look however it likes:
+A `Page` holds the items, whether it is the last page, and the total when the server knows it, so your API's pagination may look however it likes:
 
 ```ts
 const fetchCaches = async (page: number): Promise<Page<Cache>> => {
@@ -414,11 +424,15 @@ const fetchCaches = async (page: number): Promise<Page<Cache>> => {
 
 ## Machine Output
 
+Scripts and agents need output they can rely on. Baton gives every command the same JSON, masking, errors, and exit codes, so you never have to write them yourself.
+
 <a name="json"></a>
 
 ### JSON
 
-A command answers in JSON whenever `--json` is passed, or whenever nobody is there to answer a question: in CI, with stdin or stdout piped, with `-n` or `--no-interaction`, or when an AI agent is running it. Baton recognizes Claude Code, Cursor, Codex, Gemini, Copilot, and eleven others, and honors the `AI_AGENT` variable for the rest. Agent and CI detection read environment variables a person may have set too, so a person may set `MY_CLI_INTERACTIVE=1`, named for your CLI's bin, to be treated as one. A piped stdin or stdout, `--json`, and `-n` still win.
+A command answers in JSON whenever `--json` is passed, or whenever nobody is there to answer a question: in CI, with stdin or stdout piped, with `-n` or `--no-interaction`, or when an AI agent is running it. Baton recognizes Claude Code, Cursor, Codex, Gemini, Copilot, and eleven others, and honors the `AI_AGENT` variable for the rest.
+
+Since agent and CI detection read environment variables, a person's own shell may set them too. In that case, they may set `MY_CLI_INTERACTIVE=1`, named for your CLI's bin, and Baton will treat them as a person. A piped stdin or stdout, `--json`, and `-n` still take priority.
 
 JSON goes to stdout as a single compact line, never pretty-printed or colored, so it pipes cleanly into `jq`. The `--fields` option filters it, using dots to reach into nested values and array elements alike:
 
@@ -468,6 +482,8 @@ Notice that the JSON message has no backticks. Backticks mark what a person migh
 
 ### Exit Codes
 
+Every command exits with one of a small set of codes, so a script may tell what happened without reading any output:
+
 | Code  | Meaning                               |
 | ----- | ------------------------------------- |
 | `0`   | Success                               |
@@ -504,6 +520,8 @@ const { fields, fromFlags } = await this.fieldsToChange(ui, flags, FIELDS, (fiel
 
 await this.confirmUpdate(ui, 'cache', fromFlags)
 ```
+
+When the changes came from flags, nobody has seen them yet, so `confirmUpdate` asks "Update the cache?" before going ahead. It asks nothing when the person just chose the fields themselves, when `--force` is passed, or on a headless run.
 
 <a name="testing"></a>
 
@@ -592,7 +610,10 @@ const usage = (used: number, quota: number) =>
 ui.block(usage(1200, 5000))
 ```
 
-`paint` is the one door to the screen: it styles a string and strips any control sequences in it, which an API value could otherwise use to rewrite your user's terminal or clipboard. Build every visible string with it.
+The `paint` function styles a string and strips any control sequences in it.
+
+> [!WARNING]
+> Build every visible string with `paint`. Without it, a value from your API could carry control sequences that rewrite your user's terminal or clipboard.
 
 A **view** is drawn live at the bottom of the timeline until it ends: a state, a `render` that draws it, and the things that change it. `start` runs once, for timers and work; `keypress` takes the keyboard. Show one with `ui.show`:
 
@@ -680,7 +701,10 @@ view.result() // { answered: 4 }
 | `@laravel/baton/highlight`  | `registerLanguage`                                                       |
 | `@laravel/baton/utils`      | Truncating, relative time, and sparklines                                |
 
-A command reaches the timeline through `this.open()`, which loads it only when someone is watching. Importing `@laravel/baton` or `@laravel/baton/components` in a command works too, but then every run loads the timeline, JSON runs included.
+A command reaches the timeline through `this.open()`, which loads it only when someone is watching.
+
+> [!NOTE]
+> Importing `@laravel/baton` or `@laravel/baton/components` in a command works too, but then every run loads the timeline, JSON runs included.
 
 <a name="conventions"></a>
 
@@ -699,13 +723,31 @@ Baton's output reads well because every command follows the same few rules. We e
 
 ## The Kitchen Sink
 
-The `examples/kitchen-sink` directory holds a small CLI that uses every piece of Baton: every prompt, every block, a form that asks again when its name is taken, a paged table, and a destructive command. It is the best place to see how Baton looks and feels:
+The `examples/kitchen-sink` directory holds a small CLI that uses every piece of Baton: every prompt, every block, a form that asks again when its name is taken, a paged table, and a destructive command. It is the best place to see how Baton looks and feels. Once you have cloned the repository and run `pnpm install`, you may try it:
 
 ```sh
 pnpm kitchen-sink create
 pnpm kitchen-sink create --name=taken --json
 pnpm kitchen-sink regions
 ```
+
+<a name="contributing"></a>
+
+## Contributing
+
+Thank you for considering contributing to Baton! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+
+<a name="code-of-conduct"></a>
+
+## Code of Conduct
+
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+
+<a name="security-vulnerabilities"></a>
+
+## Security Vulnerabilities
+
+Please review [our security policy](https://github.com/laravel/baton/security/policy) on how to report security vulnerabilities.
 
 <a name="license"></a>
 
