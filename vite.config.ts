@@ -58,6 +58,7 @@ export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
     // The golden frames were captured in color, and the comparison is of colors as well as text.
-    env: { FORCE_COLOR: '3' },
+    // They were also captured in New York, and the local-time picker draws the machine's zone.
+    env: { FORCE_COLOR: '3', TZ: 'America/New_York' },
   },
 })
