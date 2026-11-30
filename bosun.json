@@ -1,0 +1,12 @@
+{
+  "replace": [
+    { "file": "create/package.json", "pattern": "\"version\": \"([^\"]+)\"" },
+    { "file": "create/package.json", "pattern": "baton\": \"\\^([^\"]+)\"" }
+  ],
+  "build": ["pnpm run build", "pnpm run build:create"],
+  "verify": [
+    "node scripts/version.mjs --check \"$BOSUN_TAG\"",
+    "pnpm run verify",
+    "pnpm run check:scaffold"
+  ]
+}
