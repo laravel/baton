@@ -415,6 +415,7 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
     const chosen = await ui.multiselect({
       label: 'What do you want to update?',
       options: fields.map((field) => ({ value: field.key, label: label(field) })),
+      searchable: true,
     })
 
     if (chosen.length === 0) {
