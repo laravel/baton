@@ -4,6 +4,7 @@ import { BaseCommand } from '../src/base-command.js'
 import { Config, Flags } from '@oclif/core'
 import { CliError } from '../src/errors.js'
 import { overrideInteractive } from '../src/interactivity.js'
+import type { Ui } from '../src/headless.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
@@ -93,6 +94,14 @@ class Fail extends BaseCommand {
     this.open('Fail', flags)
 
     throw new CliError('No region named `nope`.', { code: 'not_allowed', exitCode: 4 })
+  }
+}
+
+class Update extends BaseCommand {
+  async run(): Promise<void> {}
+
+  pick(ui: Ui, fields: { key: string }[]) {
+    return this.fieldsToChange(ui, {}, fields, (field) => field.key)
   }
 }
 
@@ -248,5 +257,29 @@ describe('a command on BaseCommand', () => {
       expect(JSON.parse(result.stdout)).toMatchObject({ port: 8080, region: 'us-east-2' })
       expect(result.exitCode).toBe(0)
     })
+  })
+
+  // `multiselect` turns search on only from ten options, so asking costs a short list nothing.
+  it('asks which fields to update with a searchable multiselect', async () => {
+    const asked: unknown[] = []
+    const ui = {
+      multiselect: async (options: unknown) => {
+        asked.push(options)
+
+        return ['name']
+      },
+    } as unknown as Ui
+
+    overrideInteractive(true)
+
+    try {
+      const command = new Update([], await Config.load(ROOT))
+      const result = await command.pick(ui, [{ key: 'name' }, { key: 'branch' }])
+
+      expect(result).toEqual({ fields: [{ key: 'name' }], fromFlags: false })
+      expect(asked).toEqual([expect.objectContaining({ searchable: true })])
+    } finally {
+      overrideInteractive(undefined)
+    }
   })
 })
