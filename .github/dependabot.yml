@@ -8,6 +8,11 @@ updates:
     # Gives a bad release time to be pulled before it merges itself.
     cooldown:
       default-days: 3
+    ignore:
+      # Its CommonJS `tsx/esm/api` entry imports a file the package doesn't ship, so oclif can't
+      # register tsx and the tests can't load the examples.
+      - dependency-name: tsx
+        versions: ['4.23.15']
     groups:
       npm:
         update-types: [minor, patch]

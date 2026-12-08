@@ -78,16 +78,16 @@
     "version:set": "node scripts/version.mjs"
   },
   "dependencies": {
-    "ansis": "4.3.1",
+    "ansis": "4.5.0",
     "highlight.js": "11.12.0",
     "string-width": "9.0.0",
     "supports-hyperlinks": "5.0.0",
     "wrap-ansi": "10.0.2"
   },
   "devDependencies": {
-    "@oclif/core": "5.1.10",
+    "@oclif/core": "5.1.15",
     "@types/node": "22.20.2",
-    "tsx": "4.23.13",
+    "tsx": "4.23.14",
     "typescript": "5.9.3",
     "vite": "catalog:",
     "vite-plus": "catalog:",
