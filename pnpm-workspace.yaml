@@ -17,3 +17,9 @@ peerDependencyRules:
   allowedVersions:
     vite: '*'
     vitest: '*'
+# oclif reads a plugin's tsconfig with the TypeScript compiler API, which TypeScript 7 no longer
+# has, to run `src` rather than `dist` under test. It gets 5.9 of its own; everything else uses 7.
+packageExtensions:
+  '@oclif/core':
+    dependencies:
+      typescript: 5.9.3
