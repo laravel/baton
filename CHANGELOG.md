@@ -8,14 +8,14 @@
 
 ### What's Changed
 
-* Bump source-map-js from 1.2.1 to 1.2.2 in /promo by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/baton/pull/1
-* Drop Ink by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/3
-* nib -> baton by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/4
-* Searchable update fields by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/7
+- Bump source-map-js from 1.2.1 to 1.2.2 in /promo by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/baton/pull/1
+- Drop Ink by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/3
+- nib -> baton by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/4
+- Searchable update fields by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/7
 
 ### New Contributors
 
-* [@dependabot](https://github.com/dependabot)[bot] made their first contribution in https://github.com/laravel/baton/pull/1
-* [@joetannenbaum](https://github.com/joetannenbaum) made their first contribution in https://github.com/laravel/baton/pull/3
+- [@dependabot](https://github.com/dependabot)[bot] made their first contribution in https://github.com/laravel/baton/pull/1
+- [@joetannenbaum](https://github.com/joetannenbaum) made their first contribution in https://github.com/laravel/baton/pull/3
 
 **Full Changelog**: https://github.com/laravel/baton/commits/v0.1.1

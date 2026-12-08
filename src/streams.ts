@@ -34,3 +34,26 @@ export function writeErr(text: string): void {
     capture.stderr(text)
   }
 }
+
+/**
+ * Resolves once everything written to the process's streams has reached the other end. Node
+ * queues a write to a full pipe, and `process.exit()` drops the queue, so a reader piping a large
+ * JSON payload got the first 64 KiB of it.
+ */
+export async function flushed(): Promise<void> {
+  if (sink() !== undefined) {
+    return
+  }
+
+  await Promise.all([process.stdout, process.stderr].map(drained))
+}
+
+function drained(stream: NodeJS.WriteStream): Promise<void> {
+  if (stream.writableLength === 0 || stream.destroyed) {
+    return Promise.resolve()
+  }
+
+  // An empty write's callback runs once the writes queued ahead of it are done, or have failed
+  // because the reader went away.
+  return new Promise((resolve) => stream.write('', () => resolve()))
+}

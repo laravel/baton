@@ -3,6 +3,7 @@ import type { Columns } from './columns.js'
 import { ExitError } from '@oclif/core/errors'
 import { CliError, CommandExit } from './errors.js'
 import { EXIT_CODES } from './exit-codes.js'
+import { flushed } from './streams.js'
 import { createForm, type Form } from './form.js'
 import { headlessUi, type Ui } from './headless.js'
 import {
@@ -472,6 +473,16 @@ export abstract class BaseCommand<U extends Ui = Ui> extends Command {
   }
 
   override async catch(error: unknown): Promise<never> {
+    // Every ending below calls `process.exit()`, and oclif waits for stdout only on a run that
+    // returns normally.
+    try {
+      return this.end(error)
+    } finally {
+      await flushed()
+    }
+  }
+
+  private end(error: unknown): never {
     if (error instanceof CommandExit) {
       return this.exit(error.exitCode) as never
     }
