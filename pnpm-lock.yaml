@@ -124,6 +124,8 @@ overrides:
   vitest@*: 5.1.2
   ws@>=8.0.0 <8.23.0: ^8.23.0
 
+packageExtensionsChecksum: sha256-Q9oDHn2xFqgTQfteFEyMm9PsE6VdGvNmWku77FKy32w=
+
 importers:
 
   .:
@@ -1436,6 +1438,11 @@ packages:
     resolution: {integrity: sha512-t0rzBq87m3fVcduHDUFhKmyyX+9eo6WQjZvf51Ea/M0Q7+T374Jp1aUiyUl0GKxp8M/OETVHSDvmkyPgvX+X2w==}
     engines: {node: '>=10'}
 
+  typescript@5.9.3:
+    resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
   typescript@7.0.2:
     resolution: {integrity: sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==}
     engines: {node: '>=16.20.0'}
@@ -1665,6 +1672,7 @@ snapshots:
       string-width: 4.2.3
       supports-color: 8.1.1
       tinyglobby: 0.2.17
+      typescript: 5.9.3
       widest-line: 3.1.0
       wordwrap: 1.0.0
       wrap-ansi: 7.0.0
@@ -2407,6 +2415,8 @@ snapshots:
       fsevents: 2.3.3
 
   type-fest@0.21.3: {}
+
+  typescript@5.9.3: {}
 
   typescript@7.0.2:
     optionalDependencies:
