@@ -1,8 +1,16 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/baton/commits/main/compare/v0.1.1...main)
+## [Unreleased](https://github.com/laravel/baton/commits/main/compare/v0.1.2...main)
 
 - Add `writeAbove`, which adds lines to the last block without a separator.
+
+## [v0.1.2](https://github.com/laravel/baton/commits/main/compare/v0.1.1...v0.1.2) - 2026-12-08
+
+### What's Changed
+
+* Flush stdout before exiting a JSON run by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/9
+
+**Full Changelog**: https://github.com/laravel/baton/compare/v0.1.1...v0.1.2
 
 ## [v0.1.1](https://github.com/laravel/baton/commits/main/compare/main...v0.1.1) - 2026-12-01
 
