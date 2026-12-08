@@ -1,8 +1,24 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/baton/commits/main/compare/v0.1.2...main)
+## [Unreleased](https://github.com/laravel/baton/commits/main/compare/v0.1.3...main)
 
 - Add `writeAbove`, which adds lines to the last block without a separator.
+
+## [v0.1.3](https://github.com/laravel/baton/commits/main/compare/v0.1.2...v0.1.3) - 2026-12-08
+
+### What's Changed
+
+* Merge Dependabot's patch and minor updates once CI passes by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/10
+* Bump the actions group with 2 updates by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/baton/pull/11
+* Bump supports-hyperlinks from 4.5.0 to 5.0.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/baton/pull/13
+* Override ws and minimatch to patched versions by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/17
+* Bump string-width from 8.2.2 to 9.0.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/baton/pull/14
+* Bump the npm group across 1 directory with 5 updates by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/baton/pull/12
+* Skip major [@types](https://github.com/types)/node updates by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/18
+* Bump [@types](https://github.com/types)/node from 22.20.2 to 22.20.7 in the npm group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/baton/pull/19
+* Bump typescript from 5.9.3 to 7.0.2 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/baton/pull/16
+
+**Full Changelog**: https://github.com/laravel/baton/compare/v0.1.2...v0.1.3
 
 ## [v0.1.2](https://github.com/laravel/baton/commits/main/compare/v0.1.1...v0.1.2) - 2026-12-08
 
