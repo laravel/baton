@@ -27,6 +27,8 @@ export default defineConfig({
     semi: false,
     printWidth: 100,
     trailingComma: 'all',
+    // The release workflow writes the changelog in its own style and pushes it straight to main.
+    ignorePatterns: ['CHANGELOG.md'],
   },
 
   lint: {
