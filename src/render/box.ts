@@ -1,4 +1,5 @@
 import { RAIL_COLOR } from '../glyphs.js'
+import { truncate } from '../truncate.js'
 import { fit, padEnd, rule, width as measure, type Lines } from './lines.js'
 import { codeSpans } from './spans.js'
 import { paint, type Color } from './style.js'
@@ -62,8 +63,10 @@ export function titledBox(content: readonly string[], options: BoxOptions): Line
   const hasFooter = footer !== undefined && footer !== ''
 
   const opening = closed ? border(hasTitle ? `${corners.topLeft}─ ` : corners.topLeft) : ''
+  // Room for the title, a space and the corner. A wider title would push the corner off the edge.
+  const fitted = hasTitle ? truncate(title, width - measure(opening) - 2) : ''
   const label = hasTitle
-    ? `${codeSpans(title, titleColor === undefined ? { dim: true } : { color: titleColor })}${border(' ')}`
+    ? `${codeSpans(fitted, titleColor === undefined ? { dim: true } : { color: titleColor })}${border(' ')}`
     : ''
   const top = `${opening}${label}`
   const topLine = `${top}${rule(width - measure(top) - 1, color)}${border(corners.topRight)}`
