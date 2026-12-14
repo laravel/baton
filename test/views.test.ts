@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from 'node:util'
+import stringWidth from 'string-width'
 import { describe, expect, it } from 'vite-plus/test'
 import {
   boxWidthAt,
@@ -97,6 +99,16 @@ describe('a view of your own', () => {
 
     expect(block).toHaveLength(3)
     expect(block[1]).toContain('1200')
+  })
+
+  it('keeps a long title inside the box, so its corner stays on the right edge', () => {
+    const box = titledBox(['body'], {
+      title: 'Add local environment variables to the Cloud environment?',
+      width: 40,
+    }).map((line) => stripVTControlCharacters(line))
+
+    expect(box.map((line) => stringWidth(line))).toEqual([40, 40, 40])
+    expect(box[0]).toBe('Add local environment variables to th… ╮')
   })
 
   it('cleans what it paints', () => {
