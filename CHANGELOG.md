@@ -1,8 +1,16 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/baton/commits/main/compare/v0.1.4...main)
+## [Unreleased](https://github.com/laravel/baton/commits/main/compare/v0.1.5...main)
 
 - Add `writeAbove`, which adds lines to the last block without a separator.
+
+## [v0.1.5](https://github.com/laravel/baton/commits/main/compare/v0.1.4...v0.1.5) - 2026-12-15
+
+### What's Changed
+
+* Draw markdown documents for views of your own by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/23
+
+**Full Changelog**: https://github.com/laravel/baton/compare/v0.1.4...v0.1.5
 
 ## [v0.1.4](https://github.com/laravel/baton/commits/main/compare/v0.1.3...v0.1.4) - 2026-12-14
 
