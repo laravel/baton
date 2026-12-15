@@ -31,6 +31,7 @@ CLAUDECODE=1 my-cli deploy   # an agent: JSON automatically, and never a questio
 - [Testing](#testing)
 - [Help, Completions, and Typos](#help-completions-and-typos)
 - [Building Your Own Views](#building-your-own-views)
+  - [Markdown](#markdown)
 - [Entry Points](#entry-points)
 - [Conventions](#conventions)
 - [The Kitchen Sink](#the-kitchen-sink)
@@ -685,6 +686,33 @@ view.frame() // the box, as text
 view.result() // { answered: 4 }
 ```
 
+<a name="markdown"></a>
+
+### Markdown
+
+When a view shows a document, such as a page of docs, release notes or a README, `@laravel/baton/markdown` draws it in Baton's own style. Code spans are cyan, links are cyan and underlined, and code is boxed and highlighted for any language you registered:
+
+```ts
+import { markdown } from '@laravel/baton/markdown'
+
+const lines = markdown(page, { width: 80, root: 'https://example.com/docs' })
+```
+
+The `root` option is where the document's links start, so a link to `/install` opens `https://example.com/docs/install`. Links are terminal hyperlinks where the terminal takes them; elsewhere the URL follows the label.
+
+A view that lets someone move through a document needs to know where things landed. `markdownDocument` returns the lines with each link and heading and the line it starts on, and draws one link as focused:
+
+```ts
+import { markdownDocument } from '@laravel/baton/markdown'
+
+const { lines, links, headings } = markdownDocument(page, { width: 80, focus: 0 })
+
+// links: [{ href: 'https://example.com/docs/install', label: 'install', line: 4 }, ...]
+// headings: [{ slug: 'getting-started', text: 'Getting started', line: 0 }, ...]
+```
+
+Headings are named by the slug an anchor uses (`#getting-started`), so a link to one can scroll to its line.
+
 <a name="entry-points"></a>
 
 ## Entry Points
@@ -697,6 +725,7 @@ view.result() // { answered: 4 }
 | `@laravel/baton/core`       | JSON, `--fields`, masking, errors, exit codes, forms, and listings       |
 | `@laravel/baton/headless`   | The silent `ui` stand-in, and the `Ui` type                              |
 | `@laravel/baton/callout`    | Callout building blocks                                                  |
+| `@laravel/baton/markdown`   | `markdown` and `markdownDocument`, for documents in views of your own    |
 | `@laravel/baton/testing`    | `runCommand`, `renderCommand`, `inOrder`, `renderView`, `KEY`            |
 | `@laravel/baton/highlight`  | `registerLanguage`                                                       |
 | `@laravel/baton/utils`      | Truncating, relative time, and sparklines                                |

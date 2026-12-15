@@ -21,6 +21,7 @@ Import from the entry that holds what you need.
 | `@laravel/baton/oclif`      | `BaseCommand`, `BaseHelp`, `Completions`, `commandNotFound`, `listFlags`, `booleanFlag`, `cli`, `Columns`          |
 | `@laravel/baton/core`       | `CliError`, `CommandExit`, `EXIT_CODES`, `createForm`, `listing`, `allOf`, `feedFor`, `Page`, masking, `wantsJson` |
 | `@laravel/baton/callout`    | `heading`, `bullets`, `steps`, `pairs`, `link`                                                                     |
+| `@laravel/baton/markdown`   | `markdown`, `markdownDocument`: a markdown document as lines, with where its links and headings landed             |
 | `@laravel/baton/utils`      | `truncate`, `relativeTime`, `printable`, sparklines                                                                |
 | `@laravel/baton/highlight`  | `registerLanguage`                                                                                                 |
 | `@laravel/baton/headless`   | `headlessUi`, the `Ui` type                                                                                        |
