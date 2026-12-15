@@ -32,6 +32,10 @@
       "types": "./dist/callout.d.ts",
       "import": "./dist/callout.js"
     },
+    "./markdown": {
+      "types": "./dist/markdown.d.ts",
+      "import": "./dist/markdown.js"
+    },
     "./components": {
       "types": "./dist/components.d.ts",
       "import": "./dist/components.js"
@@ -80,6 +84,7 @@
   "dependencies": {
     "ansis": "4.5.0",
     "highlight.js": "11.12.0",
+    "marked": "18.4.1",
     "string-width": "9.0.0",
     "supports-hyperlinks": "5.0.0",
     "wrap-ansi": "10.0.2"

@@ -7,6 +7,7 @@ export default defineConfig({
       'src/components.ts',
       'src/core.ts',
       'src/callout.ts',
+      'src/markdown.ts',
       'src/headless.ts',
       'src/highlighting.ts',
       'src/oclif.ts',
