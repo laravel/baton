@@ -177,4 +177,34 @@ describe('markdown document', () => {
     expect(inverted).toHaveLength(1)
     expect(stripVTControlCharacters(inverted[0] ?? '')).toContain('anchor')
   })
+
+  it('lists links in the order focus counts them, even where a table wraps one below the next', () => {
+    const table =
+      '| a | b |\n|---|---|\n| words words words words words [A](https://a.com) | [B](https://b.com) |'
+    const { lines, links } = markdownDocument(table, { width: 30, hyperlinks: true, focus: 0 })
+    const focusedRow = lines.findIndex((line) => line.includes('\u001B[7m'))
+
+    expect(links.map((link) => link.label)).toEqual(['A', 'B'])
+    expect(links[0]?.line).toBe(focusedRow)
+  })
+
+  it('keeps entities in a code span as written', () => {
+    expect(text('Escape it as `&amp;`.')).toEqual(['Escape it as &amp;.'])
+  })
+
+  it('leaves a link to another host without a scheme alone', () => {
+    const { links } = markdownDocument('[cdn](//cdn.example.com/a.js)', {
+      width: 40,
+      root: 'https://example.com/docs',
+    })
+
+    expect(links[0]?.href).toBe('//cdn.example.com/a.js')
+  })
+
+  it('sizes a table column for the URL that follows a link without hyperlinks', () => {
+    const table = '| Page | Link |\n|---|---|\n| Docs | [here](https://example.com/x) |'
+    const lines = text(table, 60)
+
+    expect(lines.at(-1)).toContain('here https://example.com/x')
+  })
 })

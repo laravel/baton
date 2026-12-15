@@ -33,7 +33,10 @@ export type MarkdownOptions = {
   focus?: number | undefined
 }
 
-/** A link in a drawn document: where it goes, what it says, and the line it starts on. */
+/**
+ * A link in a drawn document: where it goes, what it says, and the line it starts on, or -1 for one
+ * that did not land on a line of its own (a word too wide for the line, broken at characters).
+ */
 export type DocumentLink = { href: string; label: string; line: number }
 
 /** A heading in a drawn document, by the slug an anchor names it with (`#scale-to-zero`). */
@@ -67,7 +70,6 @@ export function markdownDocument(source: string, options: MarkdownOptions): Mark
   }
 
   const drawn = blocks(lexer(printable(source)), Math.max(10, options.width), context)
-  const links: DocumentLink[] = []
   const headings: DocumentHeading[] = []
 
   const lines = drawn.map((text, line) =>
@@ -75,9 +77,8 @@ export function markdownDocument(source: string, options: MarkdownOptions): Mark
       if (kind === 'l') {
         const link = context.links[Number(value)]
 
-        if (link !== undefined && link.found === undefined) {
-          link.found = { href: link.href, label: link.label, line }
-          links.push(link.found)
+        if (link !== undefined && link.line === undefined) {
+          link.line = line
         }
       } else {
         const [slug = '', ...text] = value.split(' ')
@@ -89,6 +90,10 @@ export function markdownDocument(source: string, options: MarkdownOptions): Mark
     }),
   )
 
+  // In the order the links were drawn, which is what `focus` counts, rather than the order their
+  // lines come in: a table cell's link can wrap below the next cell's.
+  const links = context.links.map(({ href, label, line }) => ({ href, label, line: line ?? -1 }))
+
   return { lines, links, headings }
 }
 
@@ -97,7 +102,7 @@ type Context = {
   hyperlinks: boolean
   focus: number | undefined
   /** Every link drawn so far, in document order. */
-  links: { href: string; label: string; found?: DocumentLink }[]
+  links: { href: string; label: string; line?: number }[]
   /** How often each heading slug has been used, so a repeat gets `-1`, `-2` as GitHub's do. */
   slugs: Map<string, number>
 }
@@ -284,8 +289,10 @@ function table(token: Tokens.Table, width: number, context: Context): Lines {
   const separator = paint(' │ ', { color: 'gray' })
   const available = width - (count - 1) * 3
 
-  const headers = token.header.map((cell) => plain(cell.tokens))
-  const rows = token.rows.map((row) => row.map((cell) => plain(cell.tokens)))
+  // Measured as drawn: without hyperlinks a link's URL follows its label and needs the room.
+  const measure = (cell: Tokens.TableCell): string => plain(cell.tokens, context.hyperlinks)
+  const headers = token.header.map(measure)
+  const rows = token.rows.map((row) => row.map(measure))
   const widths = computeColumnWidths(headers, rows, count, available).map((column) =>
     Math.max(1, column),
   )
@@ -340,9 +347,10 @@ function inline(tokens: readonly Token[], style: Style, context: Context): Segme
       case 'del':
         return inline((token as Tokens.Del).tokens, { ...style, strikethrough: true }, context)
       case 'codespan':
+        // Entities in code are literal: `&amp;` in a code span means those five characters.
         return [
           {
-            text: decode((token as Tokens.Codespan).text),
+            text: (token as Tokens.Codespan).text,
             style: { ...style, color: 'cyan' },
             atomic: true,
           },
@@ -414,7 +422,13 @@ function link(token: Tokens.Link, style: Style, context: Context): Segment[] {
 }
 
 const resolve = (href: string, root: string | undefined): string => {
-  if (root === undefined || /^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('#')) {
+  // A scheme, an anchor, or `//host/path`, which keeps the page's scheme: none of them is a path.
+  if (
+    root === undefined ||
+    /^[a-z][a-z0-9+.-]*:/i.test(href) ||
+    href.startsWith('#') ||
+    href.startsWith('//')
+  ) {
     return href
   }
 
@@ -585,13 +599,13 @@ function drawLine(pieces: readonly Segment[]): string {
 }
 
 /** The text alone, for measuring and for places that take no styling. */
-const plain = (tokens: readonly Token[]): string =>
+const plain = (tokens: readonly Token[], hyperlinks = true): string =>
   inline(
     tokens,
     {},
     {
       root: undefined,
-      hyperlinks: true,
+      hyperlinks,
       focus: undefined,
       links: [],
       slugs: new Map(),
