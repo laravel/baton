@@ -82,7 +82,7 @@
     "version:set": "node scripts/version.mjs"
   },
   "dependencies": {
-    "ansis": "4.5.0",
+    "ansis": "4.5.1",
     "highlight.js": "11.12.0",
     "marked": "18.4.1",
     "string-width": "9.0.0",
