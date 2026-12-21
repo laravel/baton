@@ -1,6 +1,6 @@
 {
   "name": "@laravel/baton",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Terminal UI for CLIs that people, CI and agents all run",
   "keywords": [
     "cli",
