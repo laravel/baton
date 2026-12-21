@@ -60,13 +60,26 @@ describe('reading piped input', () => {
     expect((await reading(() => {}, { file })).read).toBe('from-a-file')
   })
 
+  it('reads a writer slower than a moment without being told to expect input', async () => {
+    const { read } = await reading((stdin) => setTimeout(() => stdin.end('from-op'), 500))
+
+    expect(read).toBe('from-op')
+  })
+
+  it('does not wait out the timeout for a pipe that closes empty', async () => {
+    const { read, exitedAfter } = await reading((stdin) => stdin.end())
+
+    expect(read).toBeNull()
+    expect(exitedAfter).toBeLessThan(1000)
+  })
+
   it('waits for a slow writer when told to expect input', async () => {
-    const { read } = await reading((stdin) => setTimeout(() => stdin.end('slow'), 300), {
+    const { read } = await reading((stdin) => setTimeout(() => stdin.end('slow'), 3000), {
       wait: true,
     })
 
     expect(read).toBe('slow')
-  })
+  }, 10_000)
 
   // The timeout alone did not stop the hang: still reading, stdin kept the process alive until
   // the writer closed, which for an agent's harness may be never.
@@ -75,13 +88,13 @@ describe('reading piped input', () => {
     const run = reading((stdin) => {
       close = () => stdin.end()
     })
-    const timer = setTimeout(() => close(), 3000)
+    const timer = setTimeout(() => close(), 6000)
     const { read, exitedAfter } = await run
 
     clearTimeout(timer)
     expect(read).toBeNull()
-    expect(exitedAfter).toBeLessThan(1000)
-  })
+    expect(exitedAfter).toBeLessThan(4000)
+  }, 10_000)
 
   it('reads an empty pipe as nothing', async () => {
     expect((await reading((stdin) => stdin.end(''))).read).toBeNull()
