@@ -12,7 +12,7 @@ updates:
       # Its CommonJS `tsx/esm/api` entry imports a file the package doesn't ship, so oclif can't
       # register tsx and the tests can't load the examples.
       - dependency-name: tsx
-        versions: ['4.23.15']
+        versions: ['4.23.15', '4.23.16']
       # Held at the oldest Node in `engines`, so the types never offer an API it lacks.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']

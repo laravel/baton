@@ -92,7 +92,7 @@
   "devDependencies": {
     "@oclif/core": "5.1.18",
     "@types/node": "22.20.8",
-    "tsx": "4.23.16",
+    "tsx": "4.23.14",
     "typescript": "7.1.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
