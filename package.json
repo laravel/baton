@@ -87,7 +87,7 @@
     "marked": "18.4.2",
     "string-width": "9.0.0",
     "supports-hyperlinks": "5.1.0",
-    "wrap-ansi": "10.0.2"
+    "wrap-ansi": "11.0.0"
   },
   "devDependencies": {
     "@oclif/core": "5.1.18",
