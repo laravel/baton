@@ -8,9 +8,11 @@ import type { Socket } from 'node:net'
 
 /**
  * How long a guess waits for a pipe to say something. A non-TTY stdin that is never written and
- * never closed — an agent's harness, often — would otherwise block forever.
+ * never closed — an agent's harness, often — would otherwise block forever. Secret managers (`op
+ * read`, `vault`, `pass`) take hundreds of milliseconds before their first byte; a pipe that
+ * writes or closes sooner ends the wait at once, so only a silent one pays all of it.
  */
-const FIRST_CHUNK_TIMEOUT_MS = 50
+const FIRST_CHUNK_TIMEOUT_MS = 2000
 
 export type PipedInputOptions = {
   /**
