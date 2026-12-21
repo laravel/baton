@@ -1,8 +1,21 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/baton/commits/main/compare/v0.1.5...main)
+## [Unreleased](https://github.com/laravel/baton/commits/main/compare/v0.1.6...main)
 
 - Add `writeAbove`, which adds lines to the last block without a separator.
+
+## [v0.1.6](https://github.com/laravel/baton/commits/main/compare/v0.1.5...v0.1.6) - 2026-12-21
+
+### What's Changed
+
+* Bump tsx from 4.23.14 to 4.23.16 in the npm group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/baton/pull/24
+* Bump ansis from 4.5.0 to 4.5.1 in the npm group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/baton/pull/25
+* Wait up to two seconds for piped input to start by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/28
+* Bump the npm group with 7 updates by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/baton/pull/26
+* Bump wrap-ansi from 10.0.2 to 11.0.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/baton/pull/27
+* Pin tsx to 4.23.14 by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/29
+
+**Full Changelog**: https://github.com/laravel/baton/compare/v0.1.5...v0.1.6
 
 ## [v0.1.5](https://github.com/laravel/baton/commits/main/compare/v0.1.4...v0.1.5) - 2026-12-15
 
