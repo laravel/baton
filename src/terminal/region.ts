@@ -71,7 +71,8 @@ export class Region {
    * goes without, so a full-screen view keeps its top row.
    */
   draw(lines: readonly string[]): void {
-    const clipped = this.clip(lines)
+    // `height` counts one row per line, so a stray line break would leave rows behind on each redraw.
+    const clipped = this.clip(lines.flatMap((line) => line.split('\n')))
     const shown = this.height(clipped) < Math.max(1, this.rows() - 1) ? [...clipped, ''] : clipped
 
     writeOut(`${BEGIN_SYNC}${this.rewind()}${shown.join('\n')}${END_SYNC}`)

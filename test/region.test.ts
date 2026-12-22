@@ -65,4 +65,28 @@ describe('Region', () => {
 
     expect(writes.at(-1)).toBe('frame\n')
   })
+
+  it('erases every row of a line holding a line break', () => {
+    const writes = capture()
+    const region = new Region(
+      () => 80,
+      () => 24,
+    )
+
+    region.draw(['one\n\ntwo'])
+    region.draw(['three'])
+
+    expect(writes[1]).toBe('\r\u001B[3A\u001B[Jthree\n')
+  })
+
+  it('counts the rows a line break adds when clipping to the screen', () => {
+    const writes = capture()
+
+    new Region(
+      () => 80,
+      () => 3,
+    ).draw(['one\ntwo\nthree'])
+
+    expect(writes).toEqual(['two\nthree'])
+  })
 })
