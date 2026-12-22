@@ -1,8 +1,17 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/baton/commits/main/compare/v0.1.6...main)
+## [Unreleased](https://github.com/laravel/baton/commits/main/compare/v0.1.7...main)
 
 - Add `writeAbove`, which adds lines to the last block without a separator.
+
+## [v0.1.7](https://github.com/laravel/baton/commits/main/compare/v0.1.6...v0.1.7) - 2026-12-22
+
+### What's Changed
+
+* Bump vite-plus from 1.11.0 to 1.11.1 in the npm group across 1 directory by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/baton/pull/30
+* Count line breaks inside a line when redrawing by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/baton/pull/31
+
+**Full Changelog**: https://github.com/laravel/baton/compare/v0.1.6...v0.1.7
 
 ## [v0.1.6](https://github.com/laravel/baton/commits/main/compare/v0.1.5...v0.1.6) - 2026-12-21
 
